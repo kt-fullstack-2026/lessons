@@ -1,0 +1,412 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML 문서 구조와 자주 쓰는 태그 — 제목 · 목록 · 링크 · 이미지 · 표 · 폼 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="02_용어-정리.html" data-next="04_시맨틱-태그.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">3장 · HTML · CSS 핵심</span><span class="meta">3 / 9</span><span class="nav-btns"><a class="btn" href="02_용어-정리.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="04_시맨틱-태그.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>3장 · HTML · CSS 핵심</b><a class="" href="01_이-장에서-배우는-것.html">HTML로 짜고 CSS로 꾸민다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="cur" href="03_HTML-문서-구조와-자주-쓰는-태그.html">HTML 문서 구조와 자주 쓰는 태그 — 제목 · 목록 · 링크 · 이미지 · 표 · 폼</a><a class="" href="04_시맨틱-태그.html">시맨틱 태그 — 이름만 보고 역할을 아는 태그</a><a class="" href="05_CSS-선택자와-박스-모델.html">CSS 선택자와 박스 모델 — 고르고, 크기를 정한다</a><a class="" href="06_Flexbox로-배치하기.html">Flexbox로 배치하기 — 가로로 놓고, 간격과 정렬 맞추기</a><a class="" href="07_따라하기-자기소개-페이지.html">따라하기 — 자기소개 페이지 만들고 꾸미기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">3장. HTML · CSS 핵심</p><h1>HTML 문서 구조와 자주 쓰는 태그 — 제목 · 목록 · 링크 · 이미지 · 표 · 폼</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 40분</span><span><b>개념 지도</b>HTML — 구조</span></div><h2>한 줄 요약</h2>
+<p>HTML 문서는 <strong><code>&lt;head&gt;</code>(정보)와 <code>&lt;body&gt;</code>(내용)</strong> 두 부분으로 나뉩니다. 내용은 제목 · 문단 · 목록 · 링크 · 이미지 · 표 · 폼, 이 일곱 가지 태그로 대부분 만들 수 있습니다.</p>
+<blockquote>
+<p>실습 폴더는 2장에서 만든 <code>C:\workspace\web-basic</code>입니다. VS Code 탐색기의 <strong>새 파일</strong> 버튼으로 <code>tags.html</code>을 만들고, 이 절의 예제를 하나씩 붙여 넣어 브라우저로 확인합니다.</p>
+</blockquote>
+<hr />
+<h2>1. 문서의 기본 틀</h2>
+<p>2장에서 <code>!</code> + <code>Enter</code>로 만든 틀입니다. 한 줄씩 뜻을 봅니다.</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+    &lt;title&gt;태그 연습&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;!-- 화면에 보이는 내용은 모두 여기에 쓴다 --&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>줄</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;!DOCTYPE html&gt;</code></td>
+<td>HTML 표준 문서라는 선언</td>
+</tr>
+<tr>
+<td><code>&lt;html lang="ko"&gt;</code></td>
+<td>문서 전체. <code>lang="ko"</code>는 "한국어 문서"라는 표시(번역기 · 화면 낭독기가 쓴다)</td>
+</tr>
+<tr>
+<td><code>&lt;meta charset="UTF-8"&gt;</code></td>
+<td>글자 인코딩. 빠지면 한글이 깨질 수 있다</td>
+</tr>
+<tr>
+<td><code>&lt;meta name="viewport" ...&gt;</code></td>
+<td>스마트폰에서 화면 너비에 맞춰 보여 달라는 설정</td>
+</tr>
+<tr>
+<td><code>&lt;title&gt;</code></td>
+<td>브라우저 <strong>탭에 보이는 제목</strong></td>
+</tr>
+<tr>
+<td><code>&lt;!-- ... --&gt;</code></td>
+<td><strong>주석</strong>. 화면에 안 보인다. VS Code에서 <code>Ctrl + /</code>로 넣고 뺀다</td>
+</tr>
+</tbody>
+</table></div>
+<p>출처: <a href="https://developer.mozilla.org/ko/docs/Web/HTML/Reference/Elements">MDN — HTML 요소 참고서</a></p>
+<hr />
+<h2>2. 제목과 문단</h2>
+<pre><code class="language-html">&lt;h1&gt;나학생의 공부 기록&lt;/h1&gt;
+&lt;h2&gt;오늘 배운 것&lt;/h2&gt;
+&lt;p&gt;HTML은 &lt;strong&gt;구조&lt;/strong&gt;를, CSS는 &lt;em&gt;모양&lt;/em&gt;을 맡는다.&lt;/p&gt;
+&lt;p&gt;첫째 줄&lt;br&gt;둘째 줄&lt;/p&gt;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>태그</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;h1&gt;</code> ~ <code>&lt;h6&gt;</code></td>
+<td>제목. 숫자가 작을수록 큰 제목(heading)</td>
+</tr>
+<tr>
+<td><code>&lt;p&gt;</code></td>
+<td>문단(paragraph)</td>
+</tr>
+<tr>
+<td><code>&lt;strong&gt;</code></td>
+<td>중요한 말 (보통 굵게 보인다)</td>
+</tr>
+<tr>
+<td><code>&lt;em&gt;</code></td>
+<td>강조하는 말 (보통 기울여 보인다)</td>
+</tr>
+<tr>
+<td><code>&lt;br&gt;</code></td>
+<td>줄바꿈. 빈 요소라 닫는 태그가 없다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>제목은 크기가 아니라 순서로 고릅니다.</strong> 페이지 제목은 보통 <code>&lt;h1&gt;</code> 하나, 그 아래 큰 주제는 <code>&lt;h2&gt;</code>, 그 안의 작은 주제는 <code>&lt;h3&gt;</code>입니다. 글자를 줄이고 싶다고 <code>&lt;h4&gt;</code>를 쓰지 않고, CSS로 크기를 바꿉니다.</p>
+</div>
+<blockquote>
+<p>HTML에서는 <strong>Enter를 여러 번 쳐도 줄이 바뀌지 않습니다.</strong> 여러 칸 띄어 써도 한 칸으로 보입니다. 줄을 나누려면 <code>&lt;p&gt;</code>나 <code>&lt;br&gt;</code>을 씁니다.</p>
+</blockquote>
+<hr />
+<h2>3. 목록</h2>
+<pre><code class="language-html">&lt;h2&gt;순서 없는 목록&lt;/h2&gt;
+&lt;ul&gt;
+    &lt;li&gt;HTML&lt;/li&gt;
+    &lt;li&gt;CSS&lt;/li&gt;
+    &lt;li&gt;JavaScript
+        &lt;ul&gt;
+            &lt;li&gt;React&lt;/li&gt;
+        &lt;/ul&gt;
+    &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2&gt;순서 있는 목록&lt;/h2&gt;
+&lt;ol&gt;
+    &lt;li&gt;폴더 만들기&lt;/li&gt;
+    &lt;li&gt;파일 만들기&lt;/li&gt;
+    &lt;li&gt;브라우저로 열기&lt;/li&gt;
+&lt;/ol&gt;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>태그</th>
+<th>뜻</th>
+<th>보이는 모양</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;ul&gt;</code></td>
+<td>순서 없는 목록 (unordered list)</td>
+<td>● 점</td>
+</tr>
+<tr>
+<td><code>&lt;ol&gt;</code></td>
+<td>순서 있는 목록 (ordered list)</td>
+<td>1. 2. 3.</td>
+</tr>
+<tr>
+<td><code>&lt;li&gt;</code></td>
+<td>목록의 한 항목 (list item)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>목록 안에 목록을 넣으려면 <code>&lt;li&gt;</code> <strong>안에</strong> 새 <code>&lt;ul&gt;</code>을 넣습니다. 메뉴처럼 "여러 개가 나란히 있는 것"은 대부분 <code>&lt;ul&gt;</code>로 만듭니다(07절 메뉴, 카드).</p>
+<hr />
+<h2>4. 링크</h2>
+<pre><code class="language-html">&lt;a href=&quot;https://www.naver.com&quot;&gt;네이버로 가기&lt;/a&gt;
+&lt;a href=&quot;about.html&quot;&gt;자기소개 페이지&lt;/a&gt;
+&lt;a href=&quot;#top&quot;&gt;맨 위로&lt;/a&gt;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th><code>href</code> 값</th>
+<th>종류</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>https://www.naver.com</code></td>
+<td><strong>절대 경로</strong></td>
+<td>스킴부터 다 쓴 전체 URL. 다른 사이트로 갈 때</td>
+</tr>
+<tr>
+<td><code>about.html</code></td>
+<td><strong>상대 경로</strong></td>
+<td><strong>지금 파일이 있는 폴더</strong>를 기준으로 찾는다</td>
+</tr>
+<tr>
+<td><code>#top</code></td>
+<td>프래그먼트</td>
+<td>같은 페이지에서 <code>id="top"</code>인 요소로 이동 (2장 URL의 <code>#</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>상대 경로는 폴더 구조를 보고 씁니다.</p>
+<pre><code class="language-text">web-basic/
+├─ index.html
+├─ about.html
+└─ images/
+   └─ profile.jpg
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th><code>index.html</code>에서</th>
+<th>쓰는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>같은 폴더의 <code>about.html</code></td>
+<td><code>about.html</code></td>
+</tr>
+<tr>
+<td>아래 폴더의 <code>profile.jpg</code></td>
+<td><code>images/profile.jpg</code></td>
+</tr>
+<tr>
+<td>(<code>images</code> 안의 파일에서) 한 칸 위 폴더의 <code>index.html</code></td>
+<td><code>../index.html</code> (<code>..</code>은 한 칸 위 폴더)</td>
+</tr>
+</tbody>
+</table></div>
+<p>새 탭으로 열고 싶으면 <code>target="_blank"</code>를 붙입니다. <code>&lt;a href="https://www.naver.com" target="_blank"&gt;</code></p>
+<hr />
+<h2>5. 이미지</h2>
+<pre><code class="language-html">&lt;img src=&quot;images/profile.jpg&quot; alt=&quot;나학생의 프로필 사진&quot; width=&quot;200&quot;&gt;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>속성</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src</code></td>
+<td>이미지 파일 위치 (source). 상대 경로 규칙은 링크와 같다</td>
+</tr>
+<tr>
+<td><code>alt</code></td>
+<td>이미지를 <strong>글로 설명한 것</strong>(alternative text). 이미지가 안 열릴 때 대신 보이고, 화면 낭독기가 읽어 준다</td>
+</tr>
+<tr>
+<td><code>width</code></td>
+<td>너비(px). 높이는 비율에 맞춰 자동으로 정해진다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong><code>alt</code>는 꼭 씁니다.</strong> 앞을 보기 어려운 사용자는 화면 낭독기로 <code>alt</code>를 듣습니다. 꾸밈용 이미지처럼 설명할 것이 없으면 <code>alt=""</code>로 비워 둡니다.</p>
+</div>
+<blockquote>
+<p>이미지 파일은 Windows 탐색기에서 원하는 사진을 복사해 <code>images</code> 폴더에 붙여 넣습니다. 폴더는 VS Code 탐색기의 <strong>새 폴더</strong> 버튼으로 만듭니다. 파일 이름은 <strong>영어 소문자</strong>로 바꿔 두면 경로 오류가 줄어듭니다.</p>
+</blockquote>
+<hr />
+<h2>6. 표</h2>
+<pre><code class="language-html">&lt;table&gt;
+    &lt;thead&gt;
+        &lt;tr&gt;
+            &lt;th&gt;요일&lt;/th&gt;
+            &lt;th&gt;배운 것&lt;/th&gt;
+        &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+        &lt;tr&gt;
+            &lt;td&gt;월&lt;/td&gt;
+            &lt;td&gt;HTTP&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+            &lt;td&gt;화&lt;/td&gt;
+            &lt;td&gt;HTML · CSS&lt;/td&gt;
+        &lt;/tr&gt;
+    &lt;/tbody&gt;
+&lt;/table&gt;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>태그</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;table&gt;</code></td>
+<td>표 전체</td>
+</tr>
+<tr>
+<td><code>&lt;thead&gt;</code> · <code>&lt;tbody&gt;</code></td>
+<td>머리 부분 · 몸통 부분</td>
+</tr>
+<tr>
+<td><code>&lt;tr&gt;</code></td>
+<td>한 줄 (table row)</td>
+</tr>
+<tr>
+<td><code>&lt;th&gt;</code></td>
+<td>머리 칸 (table header). 보통 굵게, 가운데 정렬</td>
+</tr>
+<tr>
+<td><code>&lt;td&gt;</code></td>
+<td>일반 칸 (table data)</td>
+</tr>
+</tbody>
+</table></div>
+<p>처음 보면 테두리가 없습니다. 테두리는 CSS로 붙입니다(5절). <strong>표는 표 모양 데이터에만</strong> 씁니다. 화면을 나누는 배치용으로 쓰지 않습니다. 배치는 6절 Flexbox가 맡습니다.</p>
+<hr />
+<h2>7. 폼 — 입력을 모아 보내기</h2>
+<pre><code class="language-html">&lt;form action=&quot;&quot; method=&quot;get&quot;&gt;
+    &lt;label for=&quot;name&quot;&gt;이름&lt;/label&gt;
+    &lt;input type=&quot;text&quot; id=&quot;name&quot; name=&quot;name&quot; required&gt;
+
+    &lt;label for=&quot;email&quot;&gt;이메일&lt;/label&gt;
+    &lt;input type=&quot;email&quot; id=&quot;email&quot; name=&quot;email&quot;&gt;
+
+    &lt;p&gt;관심 분야&lt;/p&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;field&quot; value=&quot;front&quot;&gt; 프론트엔드&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;field&quot; value=&quot;back&quot;&gt; 백엔드&lt;/label&gt;
+
+    &lt;label for=&quot;level&quot;&gt;수준&lt;/label&gt;
+    &lt;select id=&quot;level&quot; name=&quot;level&quot;&gt;
+        &lt;option value=&quot;new&quot;&gt;처음&lt;/option&gt;
+        &lt;option value=&quot;basic&quot;&gt;기초 문법 공부함&lt;/option&gt;
+    &lt;/select&gt;
+
+    &lt;label for=&quot;memo&quot;&gt;하고 싶은 말&lt;/label&gt;
+    &lt;textarea id=&quot;memo&quot; name=&quot;memo&quot; rows=&quot;3&quot;&gt;&lt;/textarea&gt;
+
+    &lt;button type=&quot;submit&quot;&gt;보내기&lt;/button&gt;
+&lt;/form&gt;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>태그 · 속성</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;form&gt;</code></td>
+<td>입력칸을 묶는 영역. <code>action</code>은 보낼 주소(비우면 지금 페이지), <code>method</code>는 HTTP 메서드(2장)</td>
+</tr>
+<tr>
+<td><code>&lt;input type="..."&gt;</code></td>
+<td>한 줄 입력칸. <code>text</code>, <code>email</code>, <code>password</code>, <code>checkbox</code>, <code>radio</code> 등</td>
+</tr>
+<tr>
+<td><code>&lt;select&gt;</code> · <code>&lt;option&gt;</code></td>
+<td>펼쳐서 고르는 목록</td>
+</tr>
+<tr>
+<td><code>&lt;textarea&gt;</code></td>
+<td>여러 줄 입력칸</td>
+</tr>
+<tr>
+<td><code>&lt;button type="submit"&gt;</code></td>
+<td>누르면 폼을 보낸다</td>
+</tr>
+<tr>
+<td><code>&lt;label for="id"&gt;</code></td>
+<td>입력칸의 이름표. <code>for</code>와 입력칸의 <code>id</code>가 같으면 <strong>이름표를 눌러도 입력칸이 선택된다</strong></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>서버로 보낼 때 쓰는 <strong>값의 이름</strong>. 없으면 그 칸은 보내지지 않는다</td>
+</tr>
+<tr>
+<td><code>required</code></td>
+<td>비어 있으면 보내지 않고 브라우저가 안내한다</td>
+</tr>
+</tbody>
+</table></div>
+<h3>직접 보내 보기</h3>
+<p>이름에 <code>kim</code>, 이메일에 <code>kim@example.com</code>을 넣고 백엔드를 고른 뒤 <strong>보내기</strong>를 누릅니다. 페이지가 다시 열리고 주소창 끝이 아래처럼 바뀝니다.</p>
+<pre><code class="language-text">tags.html?name=kim&amp;email=kim%40example.com&amp;field=back&amp;level=new&amp;memo=
+</code></pre>
+<p>2장에서 배운 <strong>쿼리 문자열</strong>입니다. <code>method="get"</code>이면 폼의 값이 <code>name=값</code> 모양으로 <strong>URL에 붙어서</strong> 요청됩니다. <code>@</code>가 <code>%40</code>으로 바뀐 것은 URL 인코딩입니다.</p>
+<div class="box core">
+<p><strong>폼은 <code>name</code>을 이름으로, 입력한 것을 값으로 보냅니다.</strong> 지금은 받을 서버가 없어서 주소만 바뀝니다. 비밀번호처럼 주소에 보이면 안 되는 값은 <code>method="post"</code>로 보냅니다. 받는 쪽 서버는 10장에서 Spring으로 만듭니다.</p>
+</div>
+<p>출처: <a href="https://developer.mozilla.org/ko/docs/Learn_web_development/Extensions/Forms">MDN — 웹 폼</a></p>
+<hr />
+<h2>8. <code>&lt;div&gt;</code>와 <code>&lt;span&gt;</code> — 의미 없는 상자</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>태그</th>
+<th>뜻</th>
+<th>쓰는 때</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;div&gt;</code></td>
+<td>블록 상자 (division)</td>
+<td>여러 요소를 묶어 CSS를 걸 때</td>
+</tr>
+<tr>
+<td><code>&lt;span&gt;</code></td>
+<td>인라인 상자</td>
+<td>문장 일부만 색을 바꿀 때</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-html">&lt;div class=&quot;card&quot;&gt;
+    &lt;h3&gt;HTML&lt;/h3&gt;
+    &lt;p&gt;문서의 &lt;span class=&quot;point&quot;&gt;구조&lt;/span&gt;를 만든다.&lt;/p&gt;
+&lt;/div&gt;
+</code></pre>
+<p><code>&lt;div&gt;</code>와 <code>&lt;span&gt;</code>은 <strong>아무 의미가 없습니다.</strong> 그래서 의미가 있는 태그가 있으면 그것을 먼저 씁니다(4절).</p>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>문서 = <code>&lt;head&gt;</code>(정보, 안 보임) + <code>&lt;body&gt;</code>(내용, 보임).</li>
+<li>제목은 순서대로 <code>&lt;h1&gt;</code> → <code>&lt;h2&gt;</code> → <code>&lt;h3&gt;</code>. 크기는 CSS로 바꾼다.</li>
+<li>링크 <code>href</code>, 이미지 <code>src</code>의 상대 경로는 지금 파일이 있는 폴더가 기준이다.</li>
+<li>이미지에는 <code>alt</code>를 쓴다.</li>
+<li>폼은 <code>name="값"</code> 모양으로 보낸다. GET이면 URL의 쿼리 문자열이 된다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="02_용어-정리.html"><span class="lbl">← 이전 절</span>용어 정리</a><a class="nxt" href="04_시맨틱-태그.html"><span class="lbl">다음 절 →</span>시맨틱 태그 — 이름만 보고 역할을 아는 태그</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

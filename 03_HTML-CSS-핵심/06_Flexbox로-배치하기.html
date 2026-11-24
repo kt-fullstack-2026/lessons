@@ -1,0 +1,172 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flexbox로 배치하기 — 가로로 놓고, 간격과 정렬 맞추기 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="05_CSS-선택자와-박스-모델.html" data-next="07_따라하기-자기소개-페이지.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">3장 · HTML · CSS 핵심</span><span class="meta">6 / 9</span><span class="nav-btns"><a class="btn" href="05_CSS-선택자와-박스-모델.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="07_따라하기-자기소개-페이지.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>3장 · HTML · CSS 핵심</b><a class="" href="01_이-장에서-배우는-것.html">HTML로 짜고 CSS로 꾸민다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_HTML-문서-구조와-자주-쓰는-태그.html">HTML 문서 구조와 자주 쓰는 태그 — 제목 · 목록 · 링크 · 이미지 · 표 · 폼</a><a class="" href="04_시맨틱-태그.html">시맨틱 태그 — 이름만 보고 역할을 아는 태그</a><a class="" href="05_CSS-선택자와-박스-모델.html">CSS 선택자와 박스 모델 — 고르고, 크기를 정한다</a><a class="cur" href="06_Flexbox로-배치하기.html">Flexbox로 배치하기 — 가로로 놓고, 간격과 정렬 맞추기</a><a class="" href="07_따라하기-자기소개-페이지.html">따라하기 — 자기소개 페이지 만들고 꾸미기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">3장. HTML · CSS 핵심</p><h1>Flexbox로 배치하기 — 가로로 놓고, 간격과 정렬 맞추기</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 20분</span><span><b>개념 지도</b>CSS — Flexbox 배치</span></div><h2>한 줄 요약</h2>
+<p>블록 요소는 위아래로만 쌓입니다. 메뉴나 카드를 <strong>가로로 나란히</strong> 놓으려면 <strong>부모에 <code>display: flex</code></strong>를 겁니다. 그러면 자식들이 한 줄로 놓이고, 간격과 정렬을 속성 몇 개로 정할 수 있습니다.</p>
+<hr />
+<h2>1. 왜 필요한가</h2>
+<pre><code class="language-html">&lt;ul class=&quot;menu&quot;&gt;
+    &lt;li&gt;&lt;a href=&quot;#&quot;&gt;소개&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href=&quot;#&quot;&gt;기술&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href=&quot;#&quot;&gt;연락하기&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</code></pre>
+<p><code>&lt;li&gt;</code>는 블록이라 <strong>세로로</strong> 쌓입니다. 웹사이트 상단 메뉴처럼 <strong>가로로</strong> 놓고 싶습니다.</p>
+<pre><code class="language-css">.menu {
+    display: flex;
+    gap: 16px;
+    list-style: none;
+    padding: 0;
+}
+</code></pre>
+<p>세 줄이 한 줄로 바뀌고, 사이에 16px 간격이 생깁니다.</p>
+<hr />
+<h2>2. 부모와 자식, 두 개의 축</h2>
+<figure class="figure">
+<p><img alt="display: flex를 건 부모 안에 자식 세 개가 가로로 놓이고, 가로 방향이 주축(justify-content), 세로 방향이 교차축(align-items)인 그림" src="img/flex_axis.svg" /></p>
+<figcaption>flex는 부모에 겁니다. 자식들은 주축을 따라 놓입니다.</figcaption>
+</figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>말</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>플렉스 컨테이너</td>
+<td><code>display: flex</code>를 건 <strong>부모</strong></td>
+</tr>
+<tr>
+<td>플렉스 아이템</td>
+<td>그 부모의 <strong>바로 아래 자식</strong>들 (손자는 아니다)</td>
+</tr>
+<tr>
+<td>주축 (main axis)</td>
+<td>자식이 놓이는 방향. 기본은 <strong>가로</strong></td>
+</tr>
+<tr>
+<td>교차축 (cross axis)</td>
+<td>주축에 수직인 방향. 기본은 <strong>세로</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>flex는 부모에 겁니다.</strong> 자식을 옮기고 싶을 때도 부모에 <code>display: flex</code>를 겁니다. "왜 안 되지?" 싶으면 flex를 자식에 걸었는지부터 확인합니다.</p>
+</div>
+<hr />
+<h2>3. 부모에 쓰는 속성</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>속성</th>
+<th>하는 일</th>
+<th>자주 쓰는 값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>flex-direction</code></td>
+<td>주축 방향</td>
+<td><code>row</code>(가로, 기본) · <code>column</code>(세로)</td>
+</tr>
+<tr>
+<td><code>justify-content</code></td>
+<td><strong>주축</strong> 방향 정렬</td>
+<td><code>flex-start</code>(앞, 기본) · <code>center</code> · <code>space-between</code>(양 끝에 붙이고 사이를 똑같이) · <code>flex-end</code></td>
+</tr>
+<tr>
+<td><code>align-items</code></td>
+<td><strong>교차축</strong> 방향 정렬</td>
+<td><code>stretch</code>(늘림, 기본) · <code>center</code> · <code>flex-start</code> · <code>flex-end</code></td>
+</tr>
+<tr>
+<td><code>gap</code></td>
+<td>자식 사이 간격</td>
+<td><code>16px</code></td>
+</tr>
+<tr>
+<td><code>flex-wrap</code></td>
+<td>넘치면 줄바꿈할지</td>
+<td><code>nowrap</code>(안 함, 기본) · <code>wrap</code>(함)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>justify-content</code>와 <code>align-items</code>가 헷갈리면 이렇게 기억합니다.</p>
+<blockquote>
+<p><strong>justify는 주축, align은 교차축.</strong> 기본(<code>row</code>)에서는 justify가 가로, align이 세로입니다. <code>column</code>으로 바꾸면 둘이 서로 바뀝니다.</p>
+</blockquote>
+<p>출처: <a href="https://developer.mozilla.org/ko/docs/Learn_web_development/Core/CSS_layout/Flexbox">MDN — Flexbox</a></p>
+<hr />
+<h2>4. 자식에 쓰는 속성 — <code>flex: 1</code></h2>
+<p>자식에는 대부분 아무것도 쓰지 않습니다. 하나만 기억합니다.</p>
+<pre><code class="language-css">.item {
+    flex: 1;
+}
+</code></pre>
+<p><code>flex: 1</code>을 준 자식들은 <strong>남는 공간을 똑같이 나눠 가집니다.</strong> 자식 세 개에 모두 주면 세 칸이 같은 너비가 됩니다. 하나에만 주면 그 하나가 남는 공간을 다 차지합니다(예: 검색창이 넓게 늘어나는 상단 바).</p>
+<hr />
+<h2>5. 실무에서 자주 쓰는 세 가지 모양</h2>
+<h3>① 로고는 왼쪽, 메뉴는 오른쪽</h3>
+<pre><code class="language-html">&lt;header class=&quot;site-header&quot;&gt;
+    &lt;h1 class=&quot;logo&quot;&gt;나학생&lt;/h1&gt;
+    &lt;nav&gt;...&lt;/nav&gt;
+&lt;/header&gt;
+</code></pre>
+<pre><code class="language-css">.site-header {
+    display: flex;
+    justify-content: space-between; /* 양 끝으로 */
+    align-items: center;            /* 세로 가운데 */
+}
+</code></pre>
+<h3>② 정가운데 놓기</h3>
+<pre><code class="language-css">.center-box {
+    display: flex;
+    justify-content: center; /* 가로 가운데 */
+    align-items: center;     /* 세로 가운데 */
+    height: 300px;           /* 세로로 가운데를 잡으려면 부모 높이가 있어야 한다 */
+}
+</code></pre>
+<h3>③ 카드를 나란히, 넘치면 다음 줄로</h3>
+<pre><code class="language-css">.cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.card {
+    width: 180px;
+}
+</code></pre>
+<p>창을 줄이면 카드가 다음 줄로 내려갑니다. <code>flex-wrap: wrap</code>이 없으면 카드가 줄어들며 한 줄에 억지로 들어갑니다.</p>
+<h3>④ 세로로 쌓고 간격 맞추기 (폼)</h3>
+<pre><code class="language-css">.contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+</code></pre>
+<p>label과 input이 위아래로 놓이고 간격이 일정해집니다. 07절의 폼이 이 모양입니다.</p>
+<hr />
+<h2>6. 이 장에서 다루지 않는 배치</h2>
+<div class="box more">
+<p><strong>필요할 때 찾아볼 것</strong></p>
+<ul>
+<li><strong>Grid</strong> — 가로와 세로를 <strong>동시에</strong> 나누는 배치(바둑판, 대시보드). Flexbox는 한 방향, Grid는 두 방향입니다.</li>
+<li><strong>반응형 · 미디어 쿼리</strong> — <code>@media (max-width: 600px) { ... }</code>처럼 화면 너비에 따라 다른 CSS를 적용합니다.</li>
+<li><strong>position</strong> — <code>fixed</code>(스크롤해도 고정된 상단 바), <code>absolute</code>(겹쳐 놓기) 등.</li>
+</ul>
+<p>연습이 더 하고 싶으면 <a href="https://flexboxfroggy.com/">Flexbox Froggy</a>(개구리를 연잎에 옮기는 게임)를 풀어 봅니다. 화면 오른쪽 위에서 언어를 한국어로 바꿀 수 있습니다.</p>
+</div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>가로로 나란히 놓으려면 <strong>부모</strong>에 <code>display: flex</code>.</li>
+<li><code>justify-content</code>는 주축(기본 가로), <code>align-items</code>는 교차축(기본 세로).</li>
+<li>간격은 <code>gap</code>, 넘치면 <code>flex-wrap: wrap</code>, 남는 공간 나누기는 자식에 <code>flex: 1</code>.</li>
+<li>자주 쓰는 모양: 양 끝(<code>space-between</code>), 정가운데(<code>center</code> + <code>center</code>), 세로 쌓기(<code>column</code>).</li>
+</ul></div></div><div class="pager"><a class="prv" href="05_CSS-선택자와-박스-모델.html"><span class="lbl">← 이전 절</span>CSS 선택자와 박스 모델 — 고르고, 크기를 정한다</a><a class="nxt" href="07_따라하기-자기소개-페이지.html"><span class="lbl">다음 절 →</span>따라하기 — 자기소개 페이지 만들고 꾸미기</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

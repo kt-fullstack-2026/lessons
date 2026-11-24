@@ -113,7 +113,7 @@
 </div>
 <hr />
 <h2>3. 경로(Path)와 현재 위치</h2>
-<p><strong>경로</strong>는 파일이나 폴더가 어디 있는지 알려 주는 <strong>주소</strong>입니다. 탐색기 주소창에 보이는 <code>D:\workspace\my-first-repo</code>가 경로입니다.</p>
+<p><strong>경로</strong>는 파일이나 폴더가 어디 있는지 알려 주는 <strong>주소</strong>입니다. 탐색기 주소창에 보이는 <code>C:\workspace\my-first-repo</code>가 경로입니다.</p>
 <p>터미널은 항상 <strong>어느 한 폴더 안에 서 있습니다.</strong> 이것을 <strong>현재 위치</strong>(작업 디렉터리, working directory)라고 합니다. 명령은 현재 위치를 기준으로 실행됩니다. <code>git init</code>을 엉뚱한 폴더에서 치면 엉뚱한 폴더가 저장소가 됩니다. 그래서 <strong>"지금 내가 어디 있지?"를 확인하는 습관</strong>이 가장 중요합니다.</p>
 <p>Windows와 Git Bash는 같은 주소를 다르게 씁니다.</p>
 <div class="table-scroll"><table>
@@ -126,9 +126,9 @@
 </thead>
 <tbody>
 <tr>
-<td>D 드라이브의 workspace 폴더</td>
-<td><code>D:\workspace</code></td>
-<td><code>/d/workspace</code></td>
+<td>C 드라이브의 workspace 폴더</td>
+<td><code>C:\workspace</code></td>
+<td><code>/c/workspace</code></td>
 </tr>
 <tr>
 <td>내 사용자 폴더(홈)</td>
@@ -155,7 +155,7 @@
 <tr>
 <td><code>pwd</code></td>
 <td>지금 어디 있는지 보기 (print working directory)</td>
-<td><code>/d/workspace</code></td>
+<td><code>/c/workspace</code></td>
 </tr>
 <tr>
 <td><code>ls</code></td>
@@ -185,11 +185,11 @@
 </tbody>
 </table></div>
 <ul>
-<li><strong>절대 경로</strong>: 맨 위부터 전부 쓴 주소. <code>/d/workspace/my-first-repo</code></li>
-<li><strong>상대 경로</strong>: 현재 위치에서부터 쓴 주소. 지금 <code>/d/workspace</code>에 있다면 <code>my-first-repo</code>만 써도 됩니다.</li>
+<li><strong>절대 경로</strong>: 맨 위부터 전부 쓴 주소. <code>/c/workspace/my-first-repo</code></li>
+<li><strong>상대 경로</strong>: 현재 위치에서부터 쓴 주소. 지금 <code>/c/workspace</code>에 있다면 <code>my-first-repo</code>만 써도 됩니다.</li>
 </ul>
 <blockquote>
-<p>예시: 현재 위치가 <code>/d/workspace</code>일 때, 상대 경로 <code>my-first-repo/README.md</code>와 절대 경로 <code>/d/workspace/my-first-repo/README.md</code>는 같은 파일입니다.</p>
+<p>예시: 현재 위치가 <code>/c/workspace</code>일 때, 상대 경로 <code>my-first-repo/README.md</code>와 절대 경로 <code>/c/workspace/my-first-repo/README.md</code>는 같은 파일입니다.</p>
 </blockquote>
 <hr />
 <h2>4. 명령어 읽는 법</h2>
@@ -276,7 +276,7 @@
 </thead>
 <tbody>
 <tr>
-<td><strong>저장소</strong> (repository, 줄여서 <strong>repo</strong>)</td>
+<td><strong>repository</strong> (저장소, 줄여서 <strong>repo</strong>)</td>
 <td>Git이 기록을 관리하는 프로젝트 폴더. 안에 숨김 폴더 <code>.git</code>이 있고, 여기에 모든 기록이 들어 있습니다</td>
 <td>5절</td>
 </tr>
@@ -286,7 +286,7 @@
 <td>5절</td>
 </tr>
 <tr>
-<td><strong>원격 저장소</strong> (remote)</td>
+<td><strong>remote</strong> (원격 저장소)</td>
 <td>인터넷(GitHub)에 있는 저장소. 팀이 함께 씁니다</td>
 <td>7절</td>
 </tr>
@@ -324,17 +324,17 @@
 </thead>
 <tbody>
 <tr>
-<td><strong>커밋</strong> (commit)</td>
+<td><strong>commit</strong></td>
 <td>특정 시점의 프로젝트 파일 상태를 저장한 <strong>기록(스냅샷)</strong>. 누가, 언제, 왜(메시지) 저장했는지가 함께 남습니다</td>
 <td>4절</td>
 </tr>
 <tr>
-<td><strong>작업 폴더</strong> (working tree)</td>
+<td><strong>working tree</strong> (작업 폴더)</td>
 <td>지금 내가 고치고 있는 파일들</td>
 <td>4절</td>
 </tr>
 <tr>
-<td><strong>스테이징</strong> (staging, <code>add</code>)</td>
+<td><strong>staging, <code>add</code></strong></td>
 <td>다음 커밋에 넣을 변경을 <strong>고르는</strong> 단계</td>
 <td>4절</td>
 </tr>
@@ -344,7 +344,7 @@
 <td>9절</td>
 </tr>
 <tr>
-<td><strong>커밋 번호</strong> (해시, hash)</td>
+<td><strong>hash</strong> (커밋 번호)</td>
 <td>커밋마다 붙는 40글자 고유 번호. 보통 앞 7글자(<code>932e50d</code>)만 씁니다</td>
 <td>5절</td>
 </tr>
@@ -368,7 +368,7 @@
 </thead>
 <tbody>
 <tr>
-<td><strong>브랜치</strong> (branch)</td>
+<td><strong>branch</strong></td>
 <td>커밋 하나를 가리키는 <strong>이름(포인터)</strong>. 새 커밋을 만들면 그 커밋을 가리키도록 자동으로 옮겨 갑니다</td>
 <td>6절</td>
 </tr>
@@ -388,12 +388,12 @@
 <td>6절</td>
 </tr>
 <tr>
-<td><strong>충돌</strong> (conflict)</td>
+<td><strong>conflict</strong> (충돌)</td>
 <td>같은 줄을 서로 다르게 고쳐서, Git이 사람에게 <strong>골라 달라고</strong> 하는 상태</td>
 <td>8절</td>
 </tr>
 <tr>
-<td><strong>태그</strong> (tag)</td>
+<td><strong>tag</strong></td>
 <td>특정 커밋에 붙인 <strong>고정된 이름</strong>. 새 커밋을 만들어도 옮겨 가지 않습니다. 강사 코드 단계 표시에 씁니다</td>
 <td>12절</td>
 </tr>
@@ -442,7 +442,7 @@
 <td>11절</td>
 </tr>
 <tr>
-<td><strong>2단계 인증</strong> (2FA)</td>
+<td><strong>2FA</strong> (2단계 인증)</td>
 <td>비밀번호에 더해 휴대폰 앱 코드로 한 번 더 확인하는 로그인 방식</td>
 <td>3절</td>
 </tr>

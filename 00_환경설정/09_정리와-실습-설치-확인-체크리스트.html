@@ -7,7 +7,7 @@
 </head><body data-prev="08_PostgreSQL-17-설치와-pgAdmin.html" data-next="../01_Git과-GitHub로-협업하기/01_이-장에서-배우는-것.html">
 <div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">0장 · 환경설정 — 과정 전체 개발 도구 설치</span><span class="meta">9 / 9</span><span class="nav-btns"><a class="btn" href="08_PostgreSQL-17-설치와-pgAdmin.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="../01_Git과-GitHub로-협업하기/01_이-장에서-배우는-것.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>0장 · 환경설정 — 과정 전체 개발 도구 설치</b><a class="" href="01_이-장에서-배우는-것.html">도구는 한 번에 다 설치하지 않고, 쓰기 직전에 하나씩</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_설치-전-확인.html">설치 전 확인 — 확장자, 작업 폴더</a><a class="" href="04_VS-Code와-확장.html">VS Code와 확장 설치</a><a class="" href="05_Node.js-24-LTS-설치와-확인.html">Node.js 24 LTS 설치와 node -v · npm -v 확인</a><a class="" href="06_JDK-21과-IntelliJ-IDEA-설치.html">JDK 21(Eclipse Temurin)과 IntelliJ IDEA 설치</a><a class="" href="07_Docker-Desktop-설치와-hello-world.html">Docker Desktop(WSL 2) 설치와 docker run hello-world 확인</a><a class="" href="08_PostgreSQL-17-설치와-pgAdmin.html">PostgreSQL 17 설치판과 pgAdmin 4</a><a class="cur" href="09_정리와-실습-설치-확인-체크리스트.html">정리와 실습 — 설치 확인 체크리스트</a></div><div class="md"><p class="chapter-name">0장. 환경설정 — 과정 전체 개발 도구 설치</p><h1>정리와 실습 — 설치 확인 체크리스트</h1><div class="lesson-meta"><span>준비</span><span><b>시간</b>30분</span><span><b>개념 지도</b>09 설치 확인</span></div><h2>0장에서 한 것</h2>
 <ul>
-<li><strong>설치 전 확인(03절)</strong> — 파일 확장명 · 숨긴 항목 보이기, 한글 · 빈칸 없는 <code>D:\workspace</code>.</li>
+<li><strong>설치 전 확인(03절)</strong> — 파일 확장명 · 숨긴 항목 보이기, 한글 · 빈칸 없는 <code>C:\workspace</code>.</li>
 <li><strong>VS Code(04절)</strong> — User 설치, Prettier · ESLint · Live Share 확장, 저장할 때 정리, Live Share 세션 참여 3단계(온라인 수업 때).</li>
 <li><strong>Node.js 24 LTS(05절)</strong> — <code>.msi</code> 기본값 설치, 새 터미널에서 <code>node -v</code> · <code>npm -v</code>, 실행 정책 오류 풀기.</li>
 <li><strong>JDK 21 · IntelliJ IDEA(06절)</strong> — Temurin 21 설치 중 Set JAVA_HOME 켜기, 하나로 합쳐진 IntelliJ, JDK 목록에 21 확인.</li>
@@ -238,7 +238,7 @@ Docker Compose version v5.6.0
 <h3>문제 1. 설치 확인 화면 제출하기</h3>
 <p>2장 첫 수업 전에 VS Code 터미널에서 1절의 버전 명령을 치고, <strong>VS Code 창 전체</strong>가 보이게 화면을 캡처해 제출합니다. 캡처에는 아래 셋이 보여야 합니다.</p>
 <ul>
-<li>터미널 맨 앞의 경로 <code>PS D:\workspace&gt;</code> (D 드라이브가 없으면 <code>PS C:\workspace&gt;</code>)</li>
+<li>터미널 맨 앞의 경로 <code>PS C:\workspace&gt;</code></li>
 <li><code>node -v</code>의 <code>v24.</code></li>
 <li>왼쪽 Extensions의 <strong>Installed</strong> 목록에 Prettier · ESLint · Live Share</li>
 </ul>
@@ -247,7 +247,7 @@ Docker Compose version v5.6.0
 <summary>힌트 보기</summary>
 <ul>
 <li><strong>방향</strong>: 명령은 1절의 한 줄을 그대로 복사해 붙여 넣습니다. 아직 설치하지 않은 도구의 오류 줄은 있어도 됩니다.</li>
-<li><strong>볼 곳</strong>: 경로가 <code>D:\workspace</code>가 아니면 04절 4처럼 <strong>폴더를 오른쪽 클릭 → Code(으)로 열기</strong>로 다시 엽니다.</li>
+<li><strong>볼 곳</strong>: 경로가 <code>C:\workspace</code>가 아니면 04절 4처럼 <strong>폴더를 오른쪽 클릭 → Code(으)로 열기</strong>로 다시 엽니다.</li>
 <li><strong>함정</strong>: 설치하고 VS Code를 다시 켜지 않으면 <code>node</code>를 못 찾습니다. 화면 캡처는 <code>Windows 키 + Shift + S</code>로 합니다.</li>
 <li><strong>확인</strong>: 캡처를 열어 경로 · <code>v24.</code> · 확장 세 개가 모두 읽히는지 봅니다.</li>
 </ul>

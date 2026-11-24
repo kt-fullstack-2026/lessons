@@ -8,12 +8,12 @@
 <div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">0장 · 환경설정 — 과정 전체 개발 도구 설치</span><span class="meta">1 / 9</span><span class="nav-btns"><a class="btn disabled" href="#">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="02_용어-정리.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>0장 · 환경설정 — 과정 전체 개발 도구 설치</b><a class="cur" href="01_이-장에서-배우는-것.html">도구는 한 번에 다 설치하지 않고, 쓰기 직전에 하나씩</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_설치-전-확인.html">설치 전 확인 — 확장자, 작업 폴더</a><a class="" href="04_VS-Code와-확장.html">VS Code와 확장 설치</a><a class="" href="05_Node.js-24-LTS-설치와-확인.html">Node.js 24 LTS 설치와 node -v · npm -v 확인</a><a class="" href="06_JDK-21과-IntelliJ-IDEA-설치.html">JDK 21(Eclipse Temurin)과 IntelliJ IDEA 설치</a><a class="" href="07_Docker-Desktop-설치와-hello-world.html">Docker Desktop(WSL 2) 설치와 docker run hello-world 확인</a><a class="" href="08_PostgreSQL-17-설치와-pgAdmin.html">PostgreSQL 17 설치판과 pgAdmin 4</a><a class="" href="09_정리와-실습-설치-확인-체크리스트.html">정리와 실습 — 설치 확인 체크리스트</a></div><div class="md"><p class="chapter-name">0장. 환경설정 — 과정 전체 개발 도구 설치</p><h1>도구는 한 번에 다 설치하지 않고, 쓰기 직전에 하나씩</h1><div class="lesson-meta"><span>준비</span><span><b>시간</b>10분</span><span><b>개념 지도</b>전체 그림</span></div><h2>한 줄 요약</h2>
 <p>이 과정은 HTML 한 장에서 시작해 React 화면, Node.js · Spring 서버, DB, Docker까지 갑니다. 그만큼 설치할 프로그램도 많습니다. 이 장은 <strong>과정 전체에서 쓰는 개발 도구를 한곳에 모은 설치 안내서</strong>입니다. 다만 한 번에 다 설치하지 않습니다. 처음에 설치한 도구를 몇 달 동안 안 쓰면 버전이 바뀌고, 설정도 잊어버립니다. 그래서 <strong>그 도구를 처음 쓰는 장 바로 전</strong>에 해당 절만 따라 합니다. 마지막 09절의 체크리스트로 "다 잘 설치됐나"를 한 번에 확인합니다.</p>
 <blockquote>
-<p>대상은 <strong>Windows 11</strong>입니다. 작업 폴더는 <strong><code>D:\workspace</code></strong> 하나이고, 모든 장의 프로젝트가 이 아래에 생깁니다. Git과 Git Bash는 1장 03절(사전학습)에서 설치합니다.</p>
+<p>대상은 <strong>Windows 11</strong>입니다. 작업 폴더는 <strong><code>C:\workspace</code></strong> 하나이고, 모든 장의 프로젝트가 이 아래에 생깁니다. Git과 Git Bash는 1장 03절(사전학습)에서 설치합니다.</p>
 </blockquote>
 <hr />
 <h2>1. 전체 그림</h2>
 <figure class="figure">
-<p><img alt="제목은 &quot;과정 전체에서 쓰는 도구 — 언제 설치하고, 어디에 쓰나&quot;이다. 위쪽에 수업 순서 화살표가 있고 다섯 지점이 있다. 1장 사전학습: Git · Git Bash, GitHub 계정(1장 03절). 2장 첫 수업 전: 03 설치 전 확인, 04 VS Code + 확장, 05 Node.js 24(2~8장 화면 · 5장부터 npm). 9장 전: 08 PostgreSQL 17 + pgAdmin 4(9~13장 DB, 설치판). 10장 전: 06 JDK 21(Eclipse Temurin), IntelliJ IDEA(10장부터 Spring). 14장 전: 07 Docker Desktop(WSL 2, 14장부터 끝까지). 아래 상자 &quot;설치한 도구가 쓰이는 자리 — 2장의 요청과 응답 그림 위에&quot;: 화면(브라우저) 칸은 HTML · CSS · JS · React, 쓰는 곳 VS Code, 돌리는 곳 Chrome, 빌드 · 개발 서버 Node.js. 요청 화살표로 서버 칸: Node.js + Express(9 · 12장)는 VS Code에서 쓰고 Node.js로 돌린다, Spring Boot(10장~)는 IntelliJ에서 쓰고 JDK 21로 돌린다, Gradle · Spring은 따로 설치하지 않는다. SQL 화살표로 DB 칸: PostgreSQL 17(설치판, 5432번), pgAdmin 4 표를 눈으로 본다. 오른쪽 초록 점선 칸 Docker(14장~): 서버 · DB · Redis · Kafka를 설치하지 않고 컨테이너로 띄운다, postgres:17 등 이미지는 그 장에서. 맨 아래: 작업 폴더는 하나 D:\workspace(한글 · 빈칸 없는 경로), 모든 장의 프로젝트가 이 아래에 생긴다. 09절 체크리스트의 버전 명령이 모두 답하면 준비 끝. 설치가 늦어도 그 장 전에만 끝내면 된다" src="img/install_map.svg" /></p>
+<p><img alt="제목은 &quot;과정 전체에서 쓰는 도구 — 언제 설치하고, 어디에 쓰나&quot;이다. 위쪽에 수업 순서 화살표가 있고 다섯 지점이 있다. 1장 사전학습: Git · Git Bash, GitHub 계정(1장 03절). 2장 첫 수업 전: 03 설치 전 확인, 04 VS Code + 확장, 05 Node.js 24(2~8장 화면 · 5장부터 npm). 9장 전: 08 PostgreSQL 17 + pgAdmin 4(9~13장 DB, 설치판). 10장 전: 06 JDK 21(Eclipse Temurin), IntelliJ IDEA(10장부터 Spring). 14장 전: 07 Docker Desktop(WSL 2, 14장부터 끝까지). 아래 상자 &quot;설치한 도구가 쓰이는 자리 — 2장의 요청과 응답 그림 위에&quot;: 화면(브라우저) 칸은 HTML · CSS · JS · React, 쓰는 곳 VS Code, 돌리는 곳 Chrome, 빌드 · 개발 서버 Node.js. 요청 화살표로 서버 칸: Node.js + Express(9 · 12장)는 VS Code에서 쓰고 Node.js로 돌린다, Spring Boot(10장~)는 IntelliJ에서 쓰고 JDK 21로 돌린다, Gradle · Spring은 따로 설치하지 않는다. SQL 화살표로 DB 칸: PostgreSQL 17(설치판, 5432번), pgAdmin 4 표를 눈으로 본다. 오른쪽 초록 점선 칸 Docker(14장~): 서버 · DB · Redis · Kafka를 설치하지 않고 컨테이너로 띄운다, postgres:17 등 이미지는 그 장에서. 맨 아래: 작업 폴더는 하나 C:\workspace(한글 · 빈칸 없는 경로), 모든 장의 프로젝트가 이 아래에 생긴다. 09절 체크리스트의 버전 명령이 모두 답하면 준비 끝. 설치가 늦어도 그 장 전에만 끝내면 된다" src="img/install_map.svg" /></p>
 <figcaption>위 줄은 "언제 설치하는가", 아래 상자는 "설치한 도구가 어디에 쓰이는가"입니다. 절 번호는 이 장의 절입니다.</figcaption>
 </figure>
 <div class="table-scroll"><table>
@@ -28,7 +28,7 @@
 <tbody>
 <tr>
 <td>03절</td>
-<td>(설치 전 확인) 파일 확장자 보이기, <code>D:\workspace</code> 만들기</td>
+<td>(설치 전 확인) 파일 확장자 보이기, <code>C:\workspace</code> 만들기</td>
 <td>2장 첫 수업 전</td>
 <td>2장부터 모든 장</td>
 </tr>
@@ -84,8 +84,8 @@
 </thead>
 <tbody>
 <tr>
-<td><code>D:\workspace</code> 작업 폴더</td>
-<td>모든 장. 교안의 경로는 모두 <code>D:\workspace\...</code>로 적는다</td>
+<td><code>C:\workspace</code> 작업 폴더</td>
+<td>모든 장. 교안의 경로는 모두 <code>C:\workspace\...</code>로 적는다</td>
 </tr>
 <tr>
 <td>VS Code · 확장</td>
@@ -172,6 +172,6 @@
 <ul>
 <li>0장은 과정 전체에서 쓰는 개발 도구를 모은 설치 안내서다. 한 번에 다 설치하지 않고 <strong>처음 쓰는 장 바로 전</strong>에 그 절만 한다.</li>
 <li>2장 전: 03 설치 전 확인 · 04 VS Code · 05 Node.js 24. 9장 전: 08 PostgreSQL 17. 10장 전: 06 JDK 21 · IntelliJ. 14장 전: 07 Docker Desktop.</li>
-<li>작업 폴더는 <code>D:\workspace</code> 하나. 큰 번호(Node 24, JDK 21, PostgreSQL 17)만 맞춘다.</li>
+<li>작업 폴더는 <code>C:\workspace</code> 하나. 큰 번호(Node 24, JDK 21, PostgreSQL 17)만 맞춘다.</li>
 <li>설치한 뒤에는 09절의 버전 명령으로 확인한다.</li>
 </ul></div></div><div class="pager"><span class="prv off"><span class="lbl">← 이전 절</span>처음입니다</span><a class="nxt" href="02_용어-정리.html"><span class="lbl">다음 절 →</span>용어 정리</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

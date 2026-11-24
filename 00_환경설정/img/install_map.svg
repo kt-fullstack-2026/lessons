@@ -94,7 +94,7 @@
     <text x="786" y="406" fill="#6b7280">이미지는 그 장에서</text>
   </g>
 
-  <text x="20" y="466" font-size="14" font-weight="700" fill="#111827">작업 폴더는 하나: D:\workspace (한글 · 빈칸 없는 경로)</text>
+  <text x="20" y="466" font-size="14" font-weight="700" fill="#111827">작업 폴더는 하나: C:\workspace (한글 · 빈칸 없는 경로)</text>
   <text x="20" y="490" font-size="13" fill="#374151">모든 장의 프로젝트(web-basic, memo-api, board-api, board-client …)가 이 폴더 아래에 생긴다.</text>
   <text x="20" y="512" font-size="13" fill="#374151">09절 체크리스트의 버전 명령이 모두 답하면 준비 끝. 설치가 늦어도 그 장 전에만 끝내면 된다.</text>
 </svg>

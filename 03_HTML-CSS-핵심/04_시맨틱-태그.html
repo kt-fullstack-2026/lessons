@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시맨틱 태그 — 이름만 보고 역할을 아는 태그 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="03_HTML-문서-구조와-자주-쓰는-태그.html" data-next="05_CSS-선택자와-박스-모델.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">3장 · HTML · CSS 핵심</span><span class="meta">4 / 9</span><span class="nav-btns"><a class="btn" href="03_HTML-문서-구조와-자주-쓰는-태그.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="05_CSS-선택자와-박스-모델.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>3장 · HTML · CSS 핵심</b><a class="" href="01_이-장에서-배우는-것.html">HTML로 짜고 CSS로 꾸민다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_HTML-문서-구조와-자주-쓰는-태그.html">HTML 문서 구조와 자주 쓰는 태그 — 제목 · 목록 · 링크 · 이미지 · 표 · 폼</a><a class="cur" href="04_시맨틱-태그.html">시맨틱 태그 — 이름만 보고 역할을 아는 태그</a><a class="" href="05_CSS-선택자와-박스-모델.html">CSS 선택자와 박스 모델 — 고르고, 크기를 정한다</a><a class="" href="06_Flexbox로-배치하기.html">Flexbox로 배치하기 — 가로로 놓고, 간격과 정렬 맞추기</a><a class="" href="07_따라하기-자기소개-페이지.html">따라하기 — 자기소개 페이지 만들고 꾸미기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">3장. HTML · CSS 핵심</p><h1>시맨틱 태그 — 이름만 보고 역할을 아는 태그</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>40분</span><span><b>개념 지도</b>HTML — 구조</span></div><h2>한 줄 요약</h2>
+<p><strong>시맨틱 태그</strong>는 <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>처럼 <strong>이름이 곧 역할</strong>인 태그입니다. 화면 모양은 <code>&lt;div&gt;</code>와 같지만, 사람과 프로그램이 문서의 구조를 바로 알 수 있습니다.</p>
+<hr />
+<h2>1. 같은 화면, 다른 코드</h2>
+<p>두 코드는 브라우저에서 <strong>똑같이 보입니다.</strong></p>
+<p><strong><code>&lt;div&gt;</code>만 쓴 코드</strong></p>
+<pre><code class="language-html">&lt;div class=&quot;header&quot;&gt;
+    &lt;div class=&quot;menu&quot;&gt;...&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;content&quot;&gt;
+    &lt;div class=&quot;post&quot;&gt;...&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;footer&quot;&gt;...&lt;/div&gt;
+</code></pre>
+<p><strong>시맨틱 태그를 쓴 코드</strong></p>
+<pre><code class="language-html">&lt;header&gt;
+    &lt;nav&gt;...&lt;/nav&gt;
+&lt;/header&gt;
+&lt;main&gt;
+    &lt;article&gt;...&lt;/article&gt;
+&lt;/main&gt;
+&lt;footer&gt;...&lt;/footer&gt;
+</code></pre>
+<p>위 코드는 <code>class</code> 이름을 읽어야 뜻을 압니다. 아래 코드는 <strong>태그 이름만 봐도</strong> 머리글 · 메뉴 · 본문 · 글 · 바닥글인 것을 압니다.</p>
+<hr />
+<h2>2. 자주 쓰는 시맨틱 태그</h2>
+<figure class="figure">
+<p><img alt="왼쪽은 게시판 화면을 header(nav 포함), main(section 두 개, 첫 section 안에 article 두 개), aside, footer 구역으로 나눈 그림, 오른쪽은 같은 구조의 HTML 코드를 같은 색으로 표시한 것" src="img/semantic_layout.svg" /></p>
+<figcaption>화면의 구역마다 태그가 하나씩 붙습니다. 코드의 들여쓰기는 "상자 안의 상자"를 뜻합니다. main과 aside를 옆으로 나란히 놓는 것은 CSS(06절 Flexbox)가 합니다.</figcaption>
+</figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>태그</th>
+<th>역할</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;header&gt;</code></td>
+<td>머리글. 페이지나 구역의 <strong>맨 위</strong></td>
+<td>로고 + 메뉴</td>
+</tr>
+<tr>
+<td><code>&lt;nav&gt;</code></td>
+<td>주요 <strong>이동 메뉴</strong> (navigation)</td>
+<td>상단 메뉴, 목차</td>
+</tr>
+<tr>
+<td><code>&lt;main&gt;</code></td>
+<td>페이지의 <strong>핵심 내용</strong>. 한 페이지에 보이는 것은 하나</td>
+<td>게시판 목록</td>
+</tr>
+<tr>
+<td><code>&lt;section&gt;</code></td>
+<td><strong>주제로 묶은 구역</strong>. 보통 제목(<code>&lt;h2&gt;</code> 등)으로 시작한다</td>
+<td>"소개", "배우는 기술"</td>
+</tr>
+<tr>
+<td><code>&lt;article&gt;</code></td>
+<td><strong>떼어 내도 혼자 뜻이 통하는</strong> 글</td>
+<td>게시글 하나, 뉴스 기사 하나</td>
+</tr>
+<tr>
+<td><code>&lt;aside&gt;</code></td>
+<td>본문 옆의 <strong>곁다리 내용</strong></td>
+<td>광고, 관련 글 목록</td>
+</tr>
+<tr>
+<td><code>&lt;footer&gt;</code></td>
+<td>바닥글. 페이지나 구역의 <strong>맨 아래</strong></td>
+<td>저작권, 연락처</td>
+</tr>
+</tbody>
+</table></div>
+<p>출처: <a href="https://developer.mozilla.org/ko/docs/Web/HTML/Reference/Elements">MDN — HTML 요소 참고서</a> (콘텐츠 구획 항목)</p>
+<hr />
+<h2>3. 왜 쓰나</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>누가</th>
+<th>얻는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>팀원</strong></td>
+<td>코드를 열자마자 구조가 보인다. 팀 프로젝트에서 남의 코드를 읽는 시간이 준다</td>
+</tr>
+<tr>
+<td><strong>화면 낭독기</strong></td>
+<td>"메뉴로 건너뛰기", "본문으로 건너뛰기"가 된다. 앞을 보기 어려운 사용자에게 필요하다(<strong>웹 접근성</strong>)</td>
+</tr>
+<tr>
+<td><strong>검색 엔진</strong></td>
+<td>페이지에서 무엇이 본문인지 알기 쉽다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>시맨틱 태그는 모양을 바꾸지 않습니다.</strong> <code>&lt;header&gt;</code>를 써도 글자가 커지거나 색이 바뀌지 않습니다. 모양은 언제나 CSS가 맡습니다.</p>
+</div>
+<hr />
+<h2>4. 무엇을 쓸지 고르는 법</h2>
+<p>위에서부터 차례로 물어보고, 처음 "예"가 나온 태그를 씁니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>질문</th>
+<th>예이면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>페이지 맨 위 로고 · 메뉴 묶음인가?</td>
+<td><code>&lt;header&gt;</code></td>
+</tr>
+<tr>
+<td>다른 페이지로 가는 메뉴인가?</td>
+<td><code>&lt;nav&gt;</code></td>
+</tr>
+<tr>
+<td>따로 떼어 내도 뜻이 통하는 글인가? (게시글, 댓글, 상품 카드)</td>
+<td><code>&lt;article&gt;</code></td>
+</tr>
+<tr>
+<td>제목을 붙일 만한 주제 묶음인가?</td>
+<td><code>&lt;section&gt;</code></td>
+</tr>
+<tr>
+<td>본문과 직접 관계없는 곁다리인가?</td>
+<td><code>&lt;aside&gt;</code></td>
+</tr>
+<tr>
+<td>맨 아래 저작권 · 연락처인가?</td>
+<td><code>&lt;footer&gt;</code></td>
+</tr>
+<tr>
+<td>모두 아니다. <strong>꾸미려고 묶을 뿐</strong>이다</td>
+<td><code>&lt;div&gt;</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>예시 — 게시판 화면</h3>
+<pre><code class="language-html">&lt;header&gt;
+    &lt;h1&gt;자유 게시판&lt;/h1&gt;
+    &lt;nav&gt;
+        &lt;ul&gt;
+            &lt;li&gt;&lt;a href=&quot;list.html&quot;&gt;목록&lt;/a&gt;&lt;/li&gt;
+            &lt;li&gt;&lt;a href=&quot;write.html&quot;&gt;글쓰기&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+    &lt;/nav&gt;
+&lt;/header&gt;
+&lt;main&gt;
+    &lt;article&gt;
+        &lt;h2&gt;첫 글입니다&lt;/h2&gt;
+        &lt;p&gt;안녕하세요.&lt;/p&gt;
+    &lt;/article&gt;
+    &lt;article&gt;
+        &lt;h2&gt;두 번째 글&lt;/h2&gt;
+        &lt;p&gt;반갑습니다.&lt;/p&gt;
+    &lt;/article&gt;
+&lt;/main&gt;
+&lt;footer&gt;
+    &lt;p&gt;© 2026 자유 게시판&lt;/p&gt;
+&lt;/footer&gt;
+</code></pre>
+<p>게시글 하나하나는 떼어 내도 뜻이 통하므로 <code>&lt;article&gt;</code>입니다. 이 게시판은 10장에서 Spring으로, 13장에서 React로 다시 만듭니다.</p>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>시맨틱 태그 = 이름이 곧 역할인 태그. 모양은 <code>&lt;div&gt;</code>와 같다.</li>
+<li>큰 틀은 <code>&lt;header&gt;</code> · <code>&lt;nav&gt;</code> · <code>&lt;main&gt;</code> · <code>&lt;footer&gt;</code>.</li>
+<li>주제 묶음은 <code>&lt;section&gt;</code>, 혼자 뜻이 통하는 글은 <code>&lt;article&gt;</code>.</li>
+<li>꾸미려고 묶을 뿐이면 <code>&lt;div&gt;</code>.</li>
+</ul></div></div><div class="pager"><a class="prv" href="03_HTML-문서-구조와-자주-쓰는-태그.html"><span class="lbl">← 이전 절</span>HTML 문서 구조와 자주 쓰는 태그 — 제목 · 목록 · 링크 · 이미지 · 표 · 폼</a><a class="nxt" href="05_CSS-선택자와-박스-모델.html"><span class="lbl">다음 절 →</span>CSS 선택자와 박스 모델 — 고르고, 크기를 정한다</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

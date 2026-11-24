@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정리와 체크리스트 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="07_따라하기-자기소개-페이지.html" data-next="09_실습문제와-힌트.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">3장 · HTML · CSS 핵심</span><span class="meta">8 / 9</span><span class="nav-btns"><a class="btn" href="07_따라하기-자기소개-페이지.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="09_실습문제와-힌트.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>3장 · HTML · CSS 핵심</b><a class="" href="01_이-장에서-배우는-것.html">HTML로 짜고 CSS로 꾸민다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_HTML-문서-구조와-자주-쓰는-태그.html">HTML 문서 구조와 자주 쓰는 태그 — 제목 · 목록 · 링크 · 이미지 · 표 · 폼</a><a class="" href="04_시맨틱-태그.html">시맨틱 태그 — 이름만 보고 역할을 아는 태그</a><a class="" href="05_CSS-선택자와-박스-모델.html">CSS 선택자와 박스 모델 — 고르고, 크기를 정한다</a><a class="" href="06_Flexbox로-배치하기.html">Flexbox로 배치하기 — 가로로 놓고, 간격과 정렬 맞추기</a><a class="" href="07_따라하기-자기소개-페이지.html">따라하기 — 자기소개 페이지 만들고 꾸미기</a><a class="cur" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">3장. HTML · CSS 핵심</p><h1>정리와 체크리스트</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>20분</span><span><b>개념 지도</b>전체 그림</span></div><h2>3장에서 배운 것</h2>
+<ul>
+<li><strong>문서 구조</strong> — <code>&lt;head&gt;</code>는 안 보이는 정보, <code>&lt;body&gt;</code>는 보이는 내용.</li>
+<li><strong>자주 쓰는 태그</strong> — 제목 <code>h1~h6</code>, 문단 <code>p</code>, 목록 <code>ul · ol · li</code>, 링크 <code>a</code>, 이미지 <code>img</code>, 표 <code>table</code>, 폼 <code>form · input · label · button</code>.</li>
+<li><strong>시맨틱 태그</strong> — <code>header · nav · main · section · article · footer</code>. 이름이 곧 역할이다.</li>
+<li><strong>CSS</strong> — 선택자로 고르고 <code>속성: 값</code>으로 꾸민다. 꾸밀 때는 class.</li>
+<li><strong>박스 모델</strong> — content · padding · border · margin. <code>box-sizing: border-box</code>.</li>
+<li><strong>Flexbox</strong> — 부모에 <code>display: flex</code>. 주축은 <code>justify-content</code>, 교차축은 <code>align-items</code>.</li>
+</ul>
+<hr />
+<h2>한눈에 보는 핵심</h2>
+<blockquote>
+<p><strong>HTML은 무엇인가, CSS는 어떻게 보이나</strong></p>
+<p><strong>flex는 부모에 건다</strong></p>
+</blockquote>
+<hr />
+<h2>자주 쓰는 것 한 장 요약</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>하고 싶은 일</th>
+<th>방법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSS 파일 연결</td>
+<td><code>&lt;head&gt;</code>에 <code>&lt;link rel="stylesheet" href="style.css"&gt;</code></td>
+</tr>
+<tr>
+<td>같은 페이지 안으로 이동</td>
+<td><code>&lt;a href="#about"&gt;</code> + <code>id="about"</code></td>
+</tr>
+<tr>
+<td>목록 점 · 링크 밑줄 없애기</td>
+<td><code>list-style: none;</code> · <code>text-decoration: none;</code></td>
+</tr>
+<tr>
+<td>상자 크기 계산 쉽게</td>
+<td><code>*, *::before, *::after { box-sizing: border-box; }</code></td>
+</tr>
+<tr>
+<td>본문을 가운데에</td>
+<td><code>max-width: 800px; margin: 0 auto;</code></td>
+</tr>
+<tr>
+<td>가로로 나란히</td>
+<td>부모에 <code>display: flex; gap: 16px;</code></td>
+</tr>
+<tr>
+<td>양 끝으로</td>
+<td><code>justify-content: space-between;</code></td>
+</tr>
+<tr>
+<td>정가운데</td>
+<td><code>justify-content: center; align-items: center;</code></td>
+</tr>
+<tr>
+<td>세로로 쌓기</td>
+<td><code>flex-direction: column;</code></td>
+</tr>
+<tr>
+<td>넘치면 줄바꿈</td>
+<td><code>flex-wrap: wrap;</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>체크리스트</h2>
+<p>말로 설명할 수 있으면 통과입니다. 오늘 퀴즈는 이 목록에서 나옵니다.</p>
+<ul>
+<li>[ ] 요소 · 태그 · 속성을 예를 들어 구분할 수 있다.</li>
+<li>[ ] <code>&lt;head&gt;</code>와 <code>&lt;body&gt;</code>에 각각 무엇이 들어가는지 말할 수 있다.</li>
+<li>[ ] 상대 경로 <code>images/a.jpg</code>와 <code>../index.html</code>이 어디를 가리키는지 말할 수 있다.</li>
+<li>[ ] <code>&lt;img&gt;</code>에 <code>alt</code>를 쓰는 이유를 말할 수 있다.</li>
+<li>[ ] 폼을 GET으로 보내면 주소창이 어떻게 바뀌는지 말할 수 있다.</li>
+<li>[ ] <code>&lt;div&gt;</code> 대신 시맨틱 태그를 쓰는 이유를 두 가지 말할 수 있다.</li>
+<li>[ ] 태그 · class · id 선택자를 구분하고, 겹칠 때 어느 것이 이기는지 말할 수 있다.</li>
+<li>[ ] 박스 모델의 네 부분을 안쪽부터 말할 수 있다.</li>
+<li>[ ] <code>content-box</code>와 <code>border-box</code>에서 상자 너비가 어떻게 다른지 계산할 수 있다.</li>
+<li>[ ] Flexbox에서 <code>justify-content</code>와 <code>align-items</code>가 각각 어느 방향을 정렬하는지 말할 수 있다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="07_따라하기-자기소개-페이지.html"><span class="lbl">← 이전 절</span>따라하기 — 자기소개 페이지 만들고 꾸미기</a><a class="nxt" href="09_실습문제와-힌트.html"><span class="lbl">다음 절 →</span>실습문제와 힌트 — 기본 · 필수 · 도전</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

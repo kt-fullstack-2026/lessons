@@ -20,7 +20,7 @@
 <hr />
 <h2>문제 1 (기본) — 첫 저장소를 GitHub까지</h2>
 <ol>
-<li><code>D:\workspace\about-me</code> 폴더를 만들고 Git 저장소로 만든다.</li>
+<li><code>C:\workspace\about-me</code> 폴더를 만들고 Git 저장소로 만든다.</li>
 <li><code>README.md</code>에 이름, 관심 분야, 목표를 <strong>한 줄씩 나눠 추가</strong>하며 커밋 3개를 찍는다.</li>
 <li>GitHub에 빈 저장소 <code>about-me</code>를 만들고 push한다.</li>
 </ol>
@@ -28,7 +28,7 @@
 <summary>힌트 보기</summary>
 <ol>
 <li>5절 따라하기 순서를 떠올립니다. 폴더 만들기 → 저장소 만들기 → 한 줄 쓰기 → <code>add</code> → <code>commit</code>을 세 번 되풀이합니다.</li>
-<li>Git Bash에서 <code>D:\workspace</code>는 <code>/d/workspace</code>로 씁니다. 원격 연결과 첫 push는 7절의 <code>git remote add origin ...</code>과 <code>git push -u origin main</code>을 씁니다.</li>
+<li>Git Bash에서 <code>C:\workspace</code>는 <code>/c/workspace</code>로 씁니다. 원격 연결과 첫 push는 7절의 <code>git remote add origin ...</code>과 <code>git push -u origin main</code>을 씁니다.</li>
 <li><strong>함정</strong>: GitHub에서 저장소를 만들 때 <strong>README 추가를 체크하지 않습니다.</strong> 체크하면 원격에 커밋이 하나 생겨 첫 push가 거절됩니다. <code>git commit -am</code>은 <strong>이미 Git이 아는 파일</strong>의 수정만 <code>add</code>까지 한 번에 합니다. 새 파일은 반드시 <code>git add</code>를 먼저 합니다.</li>
 <li><strong>확인하는 법</strong>: <code>git log --oneline</code>에 커밋 3줄이 보이고, GitHub 저장소 화면에 <code>README.md</code>의 세 줄이 보이면 성공입니다.</li>
 </ol>

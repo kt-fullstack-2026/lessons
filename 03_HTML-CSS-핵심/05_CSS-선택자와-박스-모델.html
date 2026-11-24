@@ -1,0 +1,379 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS 선택자와 박스 모델 — 고르고, 크기를 정한다 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="04_시맨틱-태그.html" data-next="06_Flexbox로-배치하기.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">3장 · HTML · CSS 핵심</span><span class="meta">5 / 9</span><span class="nav-btns"><a class="btn" href="04_시맨틱-태그.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="06_Flexbox로-배치하기.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>3장 · HTML · CSS 핵심</b><a class="" href="01_이-장에서-배우는-것.html">HTML로 짜고 CSS로 꾸민다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_HTML-문서-구조와-자주-쓰는-태그.html">HTML 문서 구조와 자주 쓰는 태그 — 제목 · 목록 · 링크 · 이미지 · 표 · 폼</a><a class="" href="04_시맨틱-태그.html">시맨틱 태그 — 이름만 보고 역할을 아는 태그</a><a class="cur" href="05_CSS-선택자와-박스-모델.html">CSS 선택자와 박스 모델 — 고르고, 크기를 정한다</a><a class="" href="06_Flexbox로-배치하기.html">Flexbox로 배치하기 — 가로로 놓고, 간격과 정렬 맞추기</a><a class="" href="07_따라하기-자기소개-페이지.html">따라하기 — 자기소개 페이지 만들고 꾸미기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">3장. HTML · CSS 핵심</p><h1>CSS 선택자와 박스 모델 — 고르고, 크기를 정한다</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 40분</span><span><b>개념 지도</b>CSS — 모양</span></div><h2>한 줄 요약</h2>
+<p>CSS는 <strong>선택자로 요소를 고르고</strong>, <code>속성: 값</code>으로 모양을 바꿉니다. 모든 요소는 <strong>내용 · 안쪽 여백 · 테두리 · 바깥 여백</strong>으로 된 상자이고, 이 상자의 크기를 다루는 것이 배치의 시작입니다.</p>
+<hr />
+<h2>1. CSS를 넣는 세 가지 방법</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>방법</th>
+<th>모양</th>
+<th>쓰는 때</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>인라인</td>
+<td><code>&lt;p style="color: red;"&gt;</code></td>
+<td>거의 안 쓴다 (한 요소만, 다시 쓸 수 없음)</td>
+</tr>
+<tr>
+<td><code>&lt;style&gt;</code> 태그</td>
+<td><code>&lt;head&gt;</code> 안에 <code>&lt;style&gt; p { color: red; } &lt;/style&gt;</code></td>
+<td>짧은 연습</td>
+</tr>
+<tr>
+<td><strong>외부 파일</strong></td>
+<td><code>&lt;head&gt;</code> 안에 <code>&lt;link rel="stylesheet" href="style.css"&gt;</code></td>
+<td><strong>실무의 기본</strong>. 이 과정도 이것을 쓴다</td>
+</tr>
+</tbody>
+</table></div>
+<p>외부 파일을 쓰면 HTML 파일 여러 개가 <strong>CSS 파일 하나를 함께</strong> 씁니다. 디자인을 바꿀 때 CSS 파일 하나만 고치면 됩니다.</p>
+<blockquote>
+<p>실습: VS Code 탐색기의 <strong>새 파일</strong> 버튼으로 <code>style.css</code>를 만들고, <code>tags.html</code>의 <code>&lt;head&gt;</code> 안 <code>&lt;title&gt;</code> 아래에 <code>&lt;link rel="stylesheet" href="style.css"&gt;</code>를 넣습니다. 이제 이 절의 CSS는 <code>style.css</code>에 씁니다.</p>
+</blockquote>
+<hr />
+<h2>2. 선택자 — 무엇을 꾸밀까</h2>
+<pre><code class="language-html">&lt;h1 id=&quot;top&quot;&gt;나학생&lt;/h1&gt;
+&lt;p class=&quot;intro&quot;&gt;풀스택 개발자를 꿈꿉니다.&lt;/p&gt;
+&lt;p&gt;오늘은 &lt;a href=&quot;#&quot;&gt;CSS&lt;/a&gt;를 배웁니다.&lt;/p&gt;
+&lt;ul class=&quot;menu&quot;&gt;
+    &lt;li&gt;&lt;a href=&quot;#&quot;&gt;소개&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>선택자</th>
+<th>모양</th>
+<th>고르는 것</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>태그</td>
+<td><code>p</code></td>
+<td>모든 <code>&lt;p&gt;</code></td>
+<td><code>p { line-height: 1.6; }</code></td>
+</tr>
+<tr>
+<td><strong>class</strong></td>
+<td><code>.이름</code></td>
+<td><code>class="이름"</code>인 요소 전부</td>
+<td><code>.intro { color: gray; }</code></td>
+</tr>
+<tr>
+<td>id</td>
+<td><code>#이름</code></td>
+<td><code>id="이름"</code>인 요소 <strong>하나</strong></td>
+<td><code>#top { color: green; }</code></td>
+</tr>
+<tr>
+<td>자손</td>
+<td><code>A B</code> (띄어 씀)</td>
+<td>A <strong>안에 있는</strong> B</td>
+<td><code>.menu a { color: white; }</code></td>
+</tr>
+<tr>
+<td>그룹</td>
+<td><code>A, B</code></td>
+<td>A와 B 모두</td>
+<td><code>h1, h2 { margin: 0; }</code></td>
+</tr>
+<tr>
+<td>상태</td>
+<td><code>A:hover</code></td>
+<td>마우스를 <strong>올린</strong> A</td>
+<td><code>a:hover { color: red; }</code></td>
+</tr>
+<tr>
+<td>전체</td>
+<td><code>*</code></td>
+<td>모든 요소</td>
+<td><code>* { box-sizing: border-box; }</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>꾸밀 때는 class를 씁니다.</strong> class는 여러 요소에 붙일 수 있고, 한 요소에 <code>class="card big"</code>처럼 여러 개를 붙일 수도 있습니다. id는 페이지에서 하나뿐이어야 하므로, 링크 목적지(<code>#about</code>)나 폼의 <code>label for</code> 연결에 주로 씁니다.</p>
+</div>
+<p>출처: <a href="https://developer.mozilla.org/ko/docs/Web/CSS/CSS_selectors">MDN — CSS 선택자</a></p>
+<hr />
+<h2>3. 규칙이 겹치면 누가 이기나</h2>
+<p>한 요소에 규칙이 여러 개 걸리면, 아래 순서로 하나가 이깁니다.</p>
+<ol>
+<li><strong>더 구체적인 선택자</strong>가 이긴다. id &gt; class &gt; 태그 순서다.</li>
+<li>구체적인 정도가 같으면 <strong>나중에 쓴 규칙</strong>이 이긴다.</li>
+</ol>
+<pre><code class="language-css">p { color: black; }
+.intro { color: gray; }
+p { color: blue; }
+</code></pre>
+<p><code>&lt;p class="intro"&gt;</code>의 색은 <strong>gray</strong>입니다. <code>p</code>보다 <code>.intro</code>가 더 구체적이기 때문입니다. 클래스가 없는 다른 <code>&lt;p&gt;</code>는 나중에 쓴 <strong>blue</strong>가 됩니다.</p>
+<blockquote>
+<p>이 우선순위를 <strong>명시도</strong>(specificity)라고 합니다. 색이 생각과 다르면 "더 구체적인 규칙이 어딘가에 있나?"부터 찾습니다.</p>
+</blockquote>
+<p>출처: <a href="https://developer.mozilla.org/ko/docs/Web/CSS/Specificity">MDN — 명시도</a></p>
+<hr />
+<h2>4. 자주 쓰는 속성</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>속성</th>
+<th>하는 일</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>color</code></td>
+<td>글자색</td>
+<td><code>color: #1a8f45;</code></td>
+</tr>
+<tr>
+<td><code>background-color</code></td>
+<td>배경색</td>
+<td><code>background-color: white;</code></td>
+</tr>
+<tr>
+<td><code>font-size</code></td>
+<td>글자 크기</td>
+<td><code>font-size: 1.5rem;</code></td>
+</tr>
+<tr>
+<td><code>font-weight</code></td>
+<td>글자 굵기</td>
+<td><code>font-weight: bold;</code></td>
+</tr>
+<tr>
+<td><code>text-align</code></td>
+<td>글자 정렬</td>
+<td><code>text-align: center;</code></td>
+</tr>
+<tr>
+<td><code>line-height</code></td>
+<td>줄 간격</td>
+<td><code>line-height: 1.6;</code></td>
+</tr>
+<tr>
+<td><code>width</code> · <code>height</code></td>
+<td>너비 · 높이</td>
+<td><code>width: 200px;</code></td>
+</tr>
+<tr>
+<td><code>border-radius</code></td>
+<td>모서리 둥글게</td>
+<td><code>border-radius: 8px;</code></td>
+</tr>
+<tr>
+<td><code>text-decoration</code></td>
+<td>밑줄</td>
+<td><code>text-decoration: none;</code> (링크 밑줄 없애기)</td>
+</tr>
+<tr>
+<td><code>list-style</code></td>
+<td>목록 점</td>
+<td><code>list-style: none;</code> (목록 점 없애기)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>단위 · 색</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>px</code></td>
+<td>화면 점 하나 크기. 가장 많이 쓴다</td>
+</tr>
+<tr>
+<td><code>%</code></td>
+<td>부모 크기의 몇 %</td>
+</tr>
+<tr>
+<td><code>rem</code></td>
+<td>문서 기본 글자 크기의 몇 배. 기본 글자 크기는 보통 16px이라 <code>1.5rem</code>은 보통 24px</td>
+</tr>
+<tr>
+<td><code>#1a8f45</code></td>
+<td>빨강 · 초록 · 파랑을 16진수 두 자리씩 쓴 색</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>5. 박스 모델</h2>
+<figure class="figure">
+<p><img alt="바깥부터 margin, border, padding, content 순서로 겹친 상자와, width 200px에 padding 20px, border 1px일 때 content-box는 242px, border-box는 200px이 되는 계산" src="img/box_model.svg" /></p>
+<figcaption>모든 요소는 이 상자입니다. 바깥부터 margin → border → padding → content.</figcaption>
+</figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>뜻</th>
+<th>속성</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>content</td>
+<td>글자 · 이미지가 들어가는 곳</td>
+<td><code>width</code>, <code>height</code></td>
+</tr>
+<tr>
+<td>padding</td>
+<td>테두리 <strong>안쪽</strong> 여백. 배경색이 칠해진다</td>
+<td><code>padding: 20px;</code></td>
+</tr>
+<tr>
+<td>border</td>
+<td>테두리</td>
+<td><code>border: 1px solid #ddd;</code> (굵기 모양 색)</td>
+</tr>
+<tr>
+<td>margin</td>
+<td>테두리 <strong>바깥</strong> 여백. 다른 상자와의 거리</td>
+<td><code>margin: 16px;</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>네 방향 한 번에 쓰기</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>쓰는 법</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>margin: 10px;</code></td>
+<td>네 방향 모두 10px</td>
+</tr>
+<tr>
+<td><code>margin: 10px 20px;</code></td>
+<td>위아래 10px, 좌우 20px</td>
+</tr>
+<tr>
+<td><code>margin: 10px 20px 30px 40px;</code></td>
+<td>위 → 오른쪽 → 아래 → 왼쪽 (<strong>시계 방향</strong>)</td>
+</tr>
+<tr>
+<td><code>margin-top: 10px;</code></td>
+<td>한 방향만</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>padding</code>도 같은 규칙입니다.</p>
+<h3><code>box-sizing</code> — 실무는 거의 항상 <code>border-box</code></h3>
+<p>기본값(<code>content-box</code>)은 <code>width</code>가 <strong>content의 너비</strong>입니다. 그래서 padding과 border를 더하면 상자가 생각보다 커집니다. 그림의 예에서 <code>width: 200px</code>인데 실제로는 242px입니다.</p>
+<pre><code class="language-css">*, *::before, *::after {
+    box-sizing: border-box;
+}
+</code></pre>
+<p>이 규칙을 CSS 파일 <strong>맨 위</strong>에 두면, <code>width</code>가 <strong>테두리까지 포함한 너비</strong>가 됩니다. <code>width: 200px</code>이면 화면에서도 200px입니다. 계산이 쉬워서 실무 프로젝트 대부분이 이 줄로 시작합니다.</p>
+<p>출처: <a href="https://developer.mozilla.org/ko/docs/Learn_web_development/Core/Styling_basics/Box_model">MDN — 박스 모델</a></p>
+<hr />
+<h2>6. 블록과 인라인</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>블록 (block)</th>
+<th>인라인 (inline)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>놓이는 모양</td>
+<td>한 줄을 통째로 차지, <strong>위아래로</strong> 쌓인다</td>
+<td>글자처럼 <strong>옆으로</strong> 이어진다</td>
+</tr>
+<tr>
+<td><code>width</code> · <code>height</code></td>
+<td>적용된다</td>
+<td><strong>적용되지 않는다</strong></td>
+</tr>
+<tr>
+<td>예</td>
+<td><code>&lt;div&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;h1&gt;</code>, <code>&lt;ul&gt;</code>, <code>&lt;li&gt;</code>, <code>&lt;section&gt;</code></td>
+<td><code>&lt;a&gt;</code>, <code>&lt;span&gt;</code>, <code>&lt;strong&gt;</code>, <code>&lt;em&gt;</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>display</code> 속성으로 바꿀 수 있습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>값</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>display: block;</code></td>
+<td>블록으로</td>
+</tr>
+<tr>
+<td><code>display: inline-block;</code></td>
+<td>옆으로 놓이지만 <code>width</code> · <code>height</code>가 적용된다 (버튼 모양 링크)</td>
+</tr>
+<tr>
+<td><code>display: none;</code></td>
+<td>화면에서 <strong>없앤다</strong></td>
+</tr>
+<tr>
+<td><code>display: flex;</code></td>
+<td>자식들을 배치한다 (6절)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><code>&lt;a&gt;</code>에 <code>width</code>를 줬는데 안 바뀐다면 인라인이라서입니다. <code>display: inline-block;</code>을 함께 줍니다.</p>
+</blockquote>
+<hr />
+<h2>7. 가운데 정렬 두 가지</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>무엇을</th>
+<th>방법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>상자 <strong>안의 글자</strong></td>
+<td>부모에 <code>text-align: center;</code></td>
+</tr>
+<tr>
+<td><strong>블록 상자 자체</strong></td>
+<td>상자에 <code>width</code>(또는 <code>max-width</code>)를 주고 <code>margin: 0 auto;</code> (좌우 바깥 여백을 똑같이 나눔)</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-css">.container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+</code></pre>
+<p>넓은 화면에서도 본문이 800px을 넘지 않고 가운데에 놓입니다. 07절에서 이대로 씁니다. 세로 가운데 정렬은 6절 Flexbox로 합니다.</p>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>CSS는 외부 파일(<code>style.css</code>)로 만들고 <code>&lt;link&gt;</code>로 연결한다.</li>
+<li>꾸밀 때는 class 선택자(<code>.이름</code>)를 쓴다. 겹치면 더 구체적인 것, 같으면 나중 것이 이긴다.</li>
+<li>상자 = content + padding + border + margin. <code>box-sizing: border-box</code>를 맨 위에 둔다.</li>
+<li>블록은 위아래로, 인라인은 옆으로. 인라인에는 <code>width</code>가 안 먹는다.</li>
+<li>블록 상자 가운데 정렬은 <code>margin: 0 auto</code>.</li>
+</ul></div></div><div class="pager"><a class="prv" href="04_시맨틱-태그.html"><span class="lbl">← 이전 절</span>시맨틱 태그 — 이름만 보고 역할을 아는 태그</a><a class="nxt" href="06_Flexbox로-배치하기.html"><span class="lbl">다음 절 →</span>Flexbox로 배치하기 — 가로로 놓고, 간격과 정렬 맞추기</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

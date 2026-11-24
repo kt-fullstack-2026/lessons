@@ -1,0 +1,379 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>따라하기 — 자기소개 페이지 만들고 꾸미기 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="06_Flexbox로-배치하기.html" data-next="08_정리와-체크리스트.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">3장 · HTML · CSS 핵심</span><span class="meta">7 / 9</span><span class="nav-btns"><a class="btn" href="06_Flexbox로-배치하기.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="08_정리와-체크리스트.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>3장 · HTML · CSS 핵심</b><a class="" href="01_이-장에서-배우는-것.html">HTML로 짜고 CSS로 꾸민다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_HTML-문서-구조와-자주-쓰는-태그.html">HTML 문서 구조와 자주 쓰는 태그 — 제목 · 목록 · 링크 · 이미지 · 표 · 폼</a><a class="" href="04_시맨틱-태그.html">시맨틱 태그 — 이름만 보고 역할을 아는 태그</a><a class="" href="05_CSS-선택자와-박스-모델.html">CSS 선택자와 박스 모델 — 고르고, 크기를 정한다</a><a class="" href="06_Flexbox로-배치하기.html">Flexbox로 배치하기 — 가로로 놓고, 간격과 정렬 맞추기</a><a class="cur" href="07_따라하기-자기소개-페이지.html">따라하기 — 자기소개 페이지 만들고 꾸미기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">3장. HTML · CSS 핵심</p><h1>따라하기 — 자기소개 페이지 만들고 꾸미기</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 40분</span><span><b>개념 지도</b>HTML + CSS = 화면</span></div><h2>목표</h2>
+<p>01절 그림 오른쪽의 자기소개 페이지를 만듭니다. <strong>HTML만으로 내용을 다 쓴 뒤</strong>, CSS를 한 구역씩 붙여 가며 화면이 바뀌는 것을 확인합니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>하는 일</th>
+<th>배운 절</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>폴더와 파일 준비</td>
+<td>2장 05절</td>
+</tr>
+<tr>
+<td>2</td>
+<td>HTML로 구조 짜기</td>
+<td>03 · 04절</td>
+</tr>
+<tr>
+<td>3</td>
+<td>CSS 연결과 기본 설정</td>
+<td>05절</td>
+</tr>
+<tr>
+<td>4</td>
+<td>머리글: 이름 왼쪽, 메뉴 오른쪽</td>
+<td>06절</td>
+</tr>
+<tr>
+<td>5</td>
+<td>소개: 사진 옆에 글</td>
+<td>05 · 06절</td>
+</tr>
+<tr>
+<td>6</td>
+<td>기술 카드 나란히</td>
+<td>06절</td>
+</tr>
+<tr>
+<td>7</td>
+<td>폼과 바닥글</td>
+<td>03 · 06절</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. 폴더와 파일 준비</h2>
+<ol>
+<li>VS Code에서 <code>C:\workspace\web-basic</code> 폴더가 열려 있는지 확인합니다.</li>
+<li>탐색기의 <strong>새 폴더</strong> 버튼으로 <code>profile</code> 폴더를 만듭니다.</li>
+<li><code>profile</code> 폴더를 선택하고 <strong>새 파일</strong> 버튼으로 <code>index.html</code>, <code>style.css</code>를 만듭니다.</li>
+<li><code>profile</code> 안에 <strong>새 폴더</strong> 버튼으로 <code>images</code> 폴더를 만듭니다.</li>
+<li>Windows 탐색기에서 사진 한 장을 복사해 <code>C:\workspace\web-basic\profile\images</code>에 붙여 넣고, 이름을 <code>profile.jpg</code>로 바꿉니다.</li>
+</ol>
+<pre><code class="language-text">profile/
+├─ index.html
+├─ style.css
+└─ images/
+   └─ profile.jpg
+</code></pre>
+<blockquote>
+<p>사진이 없으면 아무 이미지나 괜찮습니다. 확장자가 <code>.png</code>라면 HTML의 <code>src</code>도 <code>.png</code>로 맞춥니다.</p>
+</blockquote>
+<hr />
+<h2>2. HTML로 구조 짜기</h2>
+<p><code>index.html</code>에서 <code>!</code> + <code>Enter</code>로 틀을 만들고 아래처럼 채웁니다.</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+    &lt;title&gt;나학생 — 자기소개&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;header class=&quot;site-header&quot;&gt;
+        &lt;h1 class=&quot;logo&quot;&gt;나학생&lt;/h1&gt;
+        &lt;nav&gt;
+            &lt;ul class=&quot;menu&quot;&gt;
+                &lt;li&gt;&lt;a href=&quot;#about&quot;&gt;소개&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a href=&quot;#skills&quot;&gt;배우는 기술&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a href=&quot;#contact&quot;&gt;연락하기&lt;/a&gt;&lt;/li&gt;
+            &lt;/ul&gt;
+        &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;main class=&quot;container&quot;&gt;
+        &lt;section id=&quot;about&quot; class=&quot;about&quot;&gt;
+            &lt;img src=&quot;images/profile.jpg&quot; alt=&quot;나학생의 프로필 사진&quot; class=&quot;photo&quot;&gt;
+            &lt;div&gt;
+                &lt;h2&gt;소개&lt;/h2&gt;
+                &lt;p&gt;풀스택 개발자가 되려고 공부하고 있습니다.&lt;/p&gt;
+                &lt;p&gt;관심 분야는 백엔드와 데이터입니다.&lt;/p&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+
+        &lt;section id=&quot;skills&quot;&gt;
+            &lt;h2&gt;배우는 기술&lt;/h2&gt;
+            &lt;ul class=&quot;cards&quot;&gt;
+                &lt;li class=&quot;card&quot;&gt;&lt;h3&gt;HTML · CSS&lt;/h3&gt;&lt;p&gt;3장&lt;/p&gt;&lt;/li&gt;
+                &lt;li class=&quot;card&quot;&gt;&lt;h3&gt;JavaScript&lt;/h3&gt;&lt;p&gt;4~7장&lt;/p&gt;&lt;/li&gt;
+                &lt;li class=&quot;card&quot;&gt;&lt;h3&gt;React&lt;/h3&gt;&lt;p&gt;8장&lt;/p&gt;&lt;/li&gt;
+                &lt;li class=&quot;card&quot;&gt;&lt;h3&gt;Spring&lt;/h3&gt;&lt;p&gt;10장&lt;/p&gt;&lt;/li&gt;
+            &lt;/ul&gt;
+        &lt;/section&gt;
+
+        &lt;section id=&quot;contact&quot;&gt;
+            &lt;h2&gt;연락하기&lt;/h2&gt;
+            &lt;form class=&quot;contact-form&quot;&gt;
+                &lt;label for=&quot;name&quot;&gt;이름&lt;/label&gt;
+                &lt;input type=&quot;text&quot; id=&quot;name&quot; name=&quot;name&quot; required&gt;
+
+                &lt;label for=&quot;email&quot;&gt;이메일&lt;/label&gt;
+                &lt;input type=&quot;email&quot; id=&quot;email&quot; name=&quot;email&quot; required&gt;
+
+                &lt;label for=&quot;message&quot;&gt;하고 싶은 말&lt;/label&gt;
+                &lt;textarea id=&quot;message&quot; name=&quot;message&quot; rows=&quot;4&quot;&gt;&lt;/textarea&gt;
+
+                &lt;button type=&quot;submit&quot;&gt;보내기&lt;/button&gt;
+            &lt;/form&gt;
+        &lt;/section&gt;
+    &lt;/main&gt;
+
+    &lt;footer class=&quot;site-footer&quot;&gt;
+        &lt;p&gt;© 2026 나학생&lt;/p&gt;
+    &lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>저장하고 Windows 탐색기에서 <code>index.html</code>을 더블클릭해 엽니다. <code>style.css</code>가 아직 비어 있어서 <strong>꾸밈이 하나도 없는 화면</strong>이 보입니다.</p>
+<div class="box core">
+<p><strong>꾸미기 전에 이 화면부터 확인합니다.</strong> 제목 · 목록 · 폼이 위에서 아래로 읽히면 구조가 맞은 것입니다. CSS가 없어도 내용이 읽혀야 좋은 HTML입니다.</p>
+</div>
+<p>메뉴의 <strong>소개</strong>를 눌러 봅니다. 주소 끝에 <code>#about</code>이 붙고 <code>id="about"</code>인 구역으로 이동합니다. 2장에서 배운 <strong>프래그먼트</strong>입니다.</p>
+<hr />
+<h2>3. CSS 연결과 기본 설정</h2>
+<p><code>style.css</code>에 씁니다. 저장 → 브라우저 새로고침(<code>F5</code>)을 단계마다 반복합니다.</p>
+<pre><code class="language-css">/* 1. 기본 */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: &quot;Malgun Gothic&quot;, sans-serif;
+    line-height: 1.6;
+    color: #222;
+    background-color: #f7f7f8;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+h2 {
+    color: #1a8f45;
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>규칙</th>
+<th>화면에서 바뀌는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>box-sizing</code></td>
+<td>아직 눈에 띄는 변화는 없다. 뒤에서 카드 크기 계산이 쉬워진다</td>
+</tr>
+<tr>
+<td><code>body { margin: 0; }</code></td>
+<td>브라우저가 기본으로 넣는 바깥 여백이 사라진다</td>
+</tr>
+<tr>
+<td><code>font-family</code></td>
+<td>글꼴이 맑은 고딕으로 바뀐다</td>
+</tr>
+<tr>
+<td><code>.container</code></td>
+<td>본문이 800px을 넘지 않고 가운데에 놓인다</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>화면이 그대로라면 ① <code>style.css</code>를 저장했는지 ② <code>&lt;link&gt;</code>의 <code>href</code>가 파일 이름과 같은지 확인합니다.</p>
+</blockquote>
+<hr />
+<h2>4. 머리글 — 이름 왼쪽, 메뉴 오른쪽</h2>
+<pre><code class="language-css">/* 2. 머리글 */
+.site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    background-color: #1a8f45;
+}
+
+.logo {
+    margin: 0;
+    font-size: 1.5rem;
+    color: white;
+}
+
+.menu {
+    display: flex;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.menu a {
+    color: white;
+    text-decoration: none;
+}
+
+.menu a:hover {
+    text-decoration: underline;
+}
+</code></pre>
+<p><code>display: flex</code>를 <strong>두 번</strong> 썼습니다. 바깥 <code>.site-header</code>는 이름과 메뉴를 양 끝으로, 안쪽 <code>.menu</code>는 메뉴 항목을 가로로 놓습니다. 06절 5의 ①번 모양입니다.</p>
+<hr />
+<h2>5. 소개 — 사진 옆에 글</h2>
+<pre><code class="language-css">/* 3. 소개 */
+.about {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.photo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>규칙</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.about</code>의 flex</td>
+<td>사진(<code>img</code>)과 글 묶음(<code>div</code>)이 가로로 놓인다</td>
+</tr>
+<tr>
+<td><code>border-radius: 50%</code></td>
+<td>정사각형 사진이 동그라미가 된다</td>
+</tr>
+<tr>
+<td><code>object-fit: cover</code></td>
+<td>사진 비율이 달라도 찌그러지지 않고 잘라서 채운다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>6. 기술 카드 나란히</h2>
+<pre><code class="language-css">/* 4. 기술 카드 */
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.card {
+    width: 180px;
+    padding: 16px;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.card h3 {
+    margin: 0 0 8px;
+}
+
+.card p {
+    margin: 0;
+    color: #666;
+}
+</code></pre>
+<p>브라우저 창 너비를 줄여 봅니다. 카드가 다음 줄로 내려가면 <code>flex-wrap: wrap</code>이 동작한 것입니다. <code>box-sizing: border-box</code> 덕분에 카드 너비는 padding과 border를 더해도 <strong>정확히 180px</strong>입니다.</p>
+<hr />
+<h2>7. 폼과 바닥글</h2>
+<pre><code class="language-css">/* 5. 폼 */
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 400px;
+}
+
+.contact-form input,
+.contact-form textarea {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font: inherit;
+}
+
+.contact-form button {
+    padding: 10px;
+    border: none;
+    border-radius: 4px;
+    background-color: #1a8f45;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* 6. 바닥글 */
+.site-footer {
+    margin-top: 40px;
+    padding: 16px;
+    text-align: center;
+    color: #666;
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>규칙</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>flex-direction: column</code></td>
+<td>label과 입력칸이 위아래로 쌓인다</td>
+</tr>
+<tr>
+<td><code>font: inherit</code></td>
+<td>입력칸과 버튼은 부모 글꼴을 물려받지 않는다. 이 줄로 <code>body</code> 글꼴을 쓰게 한다</td>
+</tr>
+<tr>
+<td><code>cursor: pointer</code></td>
+<td>버튼 위에서 마우스가 손가락 모양이 된다</td>
+</tr>
+</tbody>
+</table></div>
+<p>이름과 이메일을 넣고 <strong>보내기</strong>를 누릅니다. 주소창 끝에 <code>?name=...&amp;email=...&amp;message=</code>가 붙으면 성공입니다. 이메일 칸을 비우거나 <code>@</code> 없이 쓰고 보내면 브라우저가 막고 안내합니다(<code>required</code>, <code>type="email"</code>).</p>
+<hr />
+<h2>8. 확인</h2>
+<ul>
+<li>[ ] 머리글에서 이름은 왼쪽, 메뉴는 오른쪽에 있다.</li>
+<li>[ ] 메뉴를 누르면 해당 구역으로 이동한다.</li>
+<li>[ ] 사진이 동그랗고, 글이 사진 오른쪽에 있다.</li>
+<li>[ ] 카드가 가로로 놓이고, 창을 줄이면 다음 줄로 내려간다.</li>
+<li>[ ] 폼을 보내면 주소창에 쿼리 문자열이 붙는다.</li>
+</ul>
+<blockquote>
+<p>사진이 안 보이면 <code>src</code>의 경로와 파일 이름(대소문자, 확장자)을 확인합니다. 브라우저는 <code>alt</code> 글자를 대신 보여 줍니다.</p>
+</blockquote>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>HTML로 내용을 먼저 다 쓰고, CSS를 구역별로 붙인다.</li>
+<li>저장 → 새로고침을 단계마다 반복한다.</li>
+<li>이 페이지의 배치는 모두 Flexbox다. 양 끝(머리글), 가로 나란히(메뉴 · 소개 · 카드), 세로 쌓기(폼).</li>
+</ul></div></div><div class="pager"><a class="prv" href="06_Flexbox로-배치하기.html"><span class="lbl">← 이전 절</span>Flexbox로 배치하기 — 가로로 놓고, 간격과 정렬 맞추기</a><a class="nxt" href="08_정리와-체크리스트.html"><span class="lbl">다음 절 →</span>정리와 체크리스트</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>
