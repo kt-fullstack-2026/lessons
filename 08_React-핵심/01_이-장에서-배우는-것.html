@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>화면을 컴포넌트로 나누고, 데이터가 바뀌면 다시 그린다 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="../07_비동기와-fetch/09_실습문제와-힌트.html" data-next="02_용어-정리.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">8장 · React 핵심</span><span class="meta">1 / 10</span><span class="nav-btns"><a class="btn" href="../07_비동기와-fetch/09_실습문제와-힌트.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="02_용어-정리.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>8장 · React 핵심</b><a class="cur" href="01_이-장에서-배우는-것.html">화면을 컴포넌트로 나누고, 데이터가 바뀌면 다시 그린다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_Vite로-프로젝트-만들기-JSX.html">Vite로 프로젝트 만들기, JSX</a><a class="" href="04_컴포넌트와-props.html">컴포넌트와 props</a><a class="" href="05_state와-이벤트-처리.html">state와 이벤트 처리</a><a class="" href="06_리스트-조건부-렌더링-폼-입력.html">리스트 렌더링과 key, 조건부 렌더링, 폼 입력</a><a class="" href="07_useEffect로-API-불러오기.html">useEffect로 API 불러오기, 로딩 · 에러 처리</a><a class="" href="08_따라하기-메모장-화면-만들기.html">따라하기 — 메모장 화면 만들기 (목록 · 작성 · 삭제)</a><a class="" href="09_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="10_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">8장. React 핵심</p><h1>화면을 컴포넌트로 나누고, 데이터가 바뀌면 다시 그린다</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>20분</span><span><b>개념 지도</b>전체 그림</span></div><h2>한 줄 요약</h2>
+<p>6장에서는 데이터를 바꾼 뒤 <code>render()</code>를 <strong>직접</strong> 불러 화면을 다시 그렸습니다. <strong>React</strong>는 이 일을 대신 해 주는 라이브러리입니다. 화면을 <strong>컴포넌트</strong>라는 함수 조각으로 나누고, 값을 <strong>props</strong>로 넘기고, 바뀌는 값은 <strong>state</strong>에 두면 React가 알아서 다시 그립니다. 서버에서 데이터를 받는 일은 <strong>useEffect</strong> 안에서 합니다.</p>
+<blockquote>
+<p>2장 그림의 ④번(브라우저 안에서 화면 만들기)을 이제 React로 합니다. 이 장의 마지막에는 메모장 화면을 만들고, 9장에서 이 화면을 직접 만든 서버에 연결합니다.</p>
+</blockquote>
+<hr />
+<h2>1. 전체 그림</h2>
+<figure class="figure">
+<p><img alt="왼쪽은 메모장 앱의 컴포넌트 트리. 맨 위 App이 state로 메모 배열을 갖고, 아래 MemoForm과 MemoList에 props(파란 실선 화살표)로 값과 함수를 넘긴다. MemoList는 메모 수만큼 MemoItem을 만든다. 저장 · 삭제 버튼을 누르면 주황 점선 화살표처럼 onAdd · onDelete 함수를 불러 App에 알린다. 오른쪽은 같은 화면을 점선으로 나눈 모습. 그 아래 보라 상자는 07절 useEffect로 서버에서 데이터 받기(9장). 맨 아래에 03~08절 순서" src="img/react_overview.svg" /></p>
+<figcaption>화면을 컴포넌트로 나누고(04절), 값은 props로 내려보내고(04절), 바뀌는 값은 state에 둡니다(05절). 목록과 입력칸(06절), 서버 데이터(07절)를 더해 08절에서 메모장을 완성합니다.</figcaption>
+</figure>
+<hr />
+<h2>2. 이 장이 이 과정에서 하는 역할</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>이 장에서 배우는 것</th>
+<th>나중에 다시 쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vite 프로젝트 · JSX</td>
+<td>13장 React Router, 26장 Next.js(React로 서버에서 화면 만들기)</td>
+</tr>
+<tr>
+<td>컴포넌트 · props</td>
+<td>모든 프로젝트 화면. 팀원끼리 컴포넌트 단위로 나눠 만든다</td>
+</tr>
+<tr>
+<td>state · 이벤트</td>
+<td>13장 상태 관리 · 성능 최적화, 12장 실시간 채팅 화면</td>
+</tr>
+<tr>
+<td>리스트 · key · 폼</td>
+<td>13장 게시판 목록 · 글쓰기, 18장 로그인 폼</td>
+</tr>
+<tr>
+<td>useEffect · fetch</td>
+<td>9장 Node 서버 연결, 13장 Spring 연결, 23장 생성형 AI를 활용한 풀스택 개발의 응답 화면</td>
+</tr>
+<tr>
+<td>메모장 화면</td>
+<td><strong>9장 11절</strong>: 이 화면을 9장에서 만든 Node.js 서버에 그대로 연결한다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>3. 이 장에서 손으로 익힐 것과 나중에 찾아볼 것</h2>
+<div class="box impl">
+<p><strong>손으로 익힐 것</strong>: <code>npm create vite@latest</code> · <code>npm run dev</code>, JSX 규칙, 컴포넌트 파일 만들기 · <code>export default</code> · <code>import</code>, props 받기(구조 분해), <code>useState</code>, <code>onClick</code> · <code>onChange</code> · <code>onSubmit</code>, <code>map</code>과 <code>key</code>, <code>&amp;&amp;</code> · 삼항 연산자로 조건부 렌더링, 입력칸 연결(<code>value</code> + <code>onChange</code>), <code>useEffect</code>로 API 불러오기</p>
+</div>
+<div class="box more">
+<p><strong>필요할 때 찾아볼 것</strong>: <code>useRef</code> · <code>useContext</code> · <code>useReducer</code>, 커스텀 Hook, <code>React.memo</code> · <code>useMemo</code> · <code>useCallback</code>(13장), React Router(13장), 상태 관리 라이브러리(13장), TypeScript로 React 쓰기(9장 "더 알아보기"), 서버 컴포넌트(26장 Next.js). 필요해지면 <a href="https://ko.react.dev/">react.dev</a>에서 찾아봅니다.</p>
+</div>
+<div class="box core">
+<p><strong>이 장에서 가장 자주 쓰는 모양은 아래 여섯 줄입니다.</strong> 08절 메모장도 이 모양을 키운 것입니다.</p>
+<pre><code class="language-jsx">function App() {
+  const [items, setItems] = useState([]);           // 바뀌는 값은 state
+  function add(item) { setItems([...items, item]); } // 새 배열로 바꾸면 다시 그린다
+  return &lt;List items={items} onAdd={add} /&gt;;          // 값과 함수를 props로 넘긴다
+}
+</code></pre>
+</div>
+<hr />
+<h2>4. 실습 방법</h2>
+<p>이 장부터는 <strong>Vite 개발 서버</strong>에서 실습합니다. HTML 파일을 더블클릭해 여는 방식(<code>file://</code>)은 React 코드를 읽지 못합니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>절</th>
+<th>프로젝트 폴더</th>
+<th>여는 주소</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>03~07절</td>
+<td><code>C:\workspace\react-basic</code></td>
+<td><code>http://localhost:5173</code></td>
+</tr>
+<tr>
+<td>08절 따라하기, 10절 실습</td>
+<td><code>C:\workspace\react-memo</code></td>
+<td><code>http://localhost:5173</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>할 일</th>
+<th>방법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>프로젝트 만들기 · 서버 켜기</td>
+<td>VS Code 터미널에서 <code>npm</code> 명령 (5장 07절처럼 <strong>명령으로만 할 수 있는 일</strong>이라 예외로 터미널을 쓴다)</td>
+</tr>
+<tr>
+<td>코드 고치기</td>
+<td>VS Code에서 저장(<code>Ctrl + S</code>)하면 브라우저가 <strong>저절로</strong> 바뀐다</td>
+</tr>
+<tr>
+<td>결과 확인</td>
+<td>6장처럼 <strong>화면</strong>으로 본다. <code>console.log</code>는 쓰지 않는다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>5. 교재와 함께 보기</h2>
+<p>주교재 <strong>『리액트 잘하는 개발자 되기』</strong>에서 같은 주제(컴포넌트 · props · state · 이벤트 · 리스트 · useEffect)를 찾아 복습합니다. 수업에서는 핵심만 짚습니다. 교재와 이 교안의 코드가 조금 다르면(버전 · 파일 이름 등) <strong>이 교안을 기준</strong>으로 합니다.</p></div></div><div class="pager"><a class="prv" href="../07_비동기와-fetch/09_실습문제와-힌트.html"><span class="lbl">← 이전 절</span>실습문제와 힌트 — 기본 · 필수 · 도전</a><a class="nxt" href="02_용어-정리.html"><span class="lbl">다음 절 →</span>용어 정리</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

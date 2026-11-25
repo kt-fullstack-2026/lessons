@@ -1,0 +1,489 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>useEffect로 API 불러오기, 로딩 · 에러 처리 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="06_리스트-조건부-렌더링-폼-입력.html" data-next="08_따라하기-메모장-화면-만들기.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">8장 · React 핵심</span><span class="meta">7 / 10</span><span class="nav-btns"><a class="btn" href="06_리스트-조건부-렌더링-폼-입력.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="08_따라하기-메모장-화면-만들기.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>8장 · React 핵심</b><a class="" href="01_이-장에서-배우는-것.html">화면을 컴포넌트로 나누고, 데이터가 바뀌면 다시 그린다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_Vite로-프로젝트-만들기-JSX.html">Vite로 프로젝트 만들기, JSX</a><a class="" href="04_컴포넌트와-props.html">컴포넌트와 props</a><a class="" href="05_state와-이벤트-처리.html">state와 이벤트 처리</a><a class="" href="06_리스트-조건부-렌더링-폼-입력.html">리스트 렌더링과 key, 조건부 렌더링, 폼 입력</a><a class="cur" href="07_useEffect로-API-불러오기.html">useEffect로 API 불러오기, 로딩 · 에러 처리</a><a class="" href="08_따라하기-메모장-화면-만들기.html">따라하기 — 메모장 화면 만들기 (목록 · 작성 · 삭제)</a><a class="" href="09_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="10_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">8장. React 핵심</p><h1>useEffect로 API 불러오기, 로딩 · 에러 처리</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>2시간</span><span><b>개념 지도</b>07 useEffect</span></div><h2>1. 컴포넌트 본문에서 바로 fetch하면 안 되는 이유</h2>
+<p>7장 05절에서 JSONPlaceholder의 글 목록을 불러와 화면에 그렸습니다. React에서 같은 일을 하려고 컴포넌트 본문에 바로 <code>fetch</code>를 쓰면 이렇게 됩니다.</p>
+<pre><code class="language-jsx">function App() {
+  const [posts, setPosts] = useState([]);
+
+  // ✗ 이렇게 쓰지 않는다
+  fetch(&quot;https://jsonplaceholder.typicode.com/posts?_limit=5&quot;)
+    .then((response) =&gt; response.json())
+    .then((data) =&gt; setPosts(data));
+
+  return &lt;ul&gt;...&lt;/ul&gt;;
+}
+</code></pre>
+<ol>
+<li><code>App()</code> 실행 → <code>fetch</code> 요청</li>
+<li>응답 도착 → <code>setPosts(data)</code> → <strong>다시 렌더링</strong></li>
+<li><code>App()</code>이 다시 실행 → 또 <code>fetch</code> 요청 → 2번으로 → <strong>끝없이 반복</strong></li>
+</ol>
+<p>서버에 요청이 수천 번 날아갑니다. 05절에서 본 것처럼 <strong>state를 바꾸면 컴포넌트 함수 전체가 다시 실행</strong>되기 때문입니다.</p>
+<p>컴포넌트 함수는 "이 데이터면 화면은 이렇다"를 계산하는 일만 해야 합니다. 서버 요청처럼 <strong>화면 계산 밖의 일</strong>은 <code>useEffect</code>에 맡깁니다.</p>
+<hr />
+<h2>2. useEffect — 화면을 그린 뒤에 할 일</h2>
+<pre><code class="language-jsx">useEffect(() =&gt; {
+  // 화면을 그린 &quot;뒤에&quot; 실행할 코드
+}, []);
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>첫 번째 인자 (함수)</td>
+<td>할 일. React가 화면을 그린 <strong>뒤에</strong> 부른다</td>
+</tr>
+<tr>
+<td>두 번째 인자 <code>[]</code> (의존성 배열)</td>
+<td><strong>언제 다시</strong> 할지. <code>[]</code>는 "처음 한 번만"</td>
+</tr>
+</tbody>
+</table></div>
+<p>이름의 effect는 "부수 효과(side effect)"에서 왔습니다. 화면 계산이라는 본래 일 <strong>옆에서</strong> 일어나는 일(서버 요청, 타이머 등)이라는 뜻입니다.</p>
+<figure class="figure">
+<p><img alt="위 줄: ① 첫 렌더링(loading true, posts 빈 배열) 화면에는 &quot;불러오는 중...&quot; → ② 화면을 그린 뒤 useEffect가 실행되어 fetch로 서버(JSONPlaceholder)에 요청 → ③ JSON 응답이 도착해 setPosts · setLoading(false) → ④ 다시 렌더링되어 글 목록 화면. 아래 왼쪽 표: useEffect(함수, [])는 처음 한 번만, useEffect(함수, [userId])는 처음과 userId가 바뀔 때마다, useEffect(함수)는 그릴 때마다. 아래 오른쪽 경고: 컴포넌트 본문에서 바로 fetch하면 fetch → setPosts → 다시 렌더링 → 또 fetch가 끝없이 반복되므로 useEffect 안에 넣는다" src="img/effect_flow.svg" /></p>
+<figcaption>먼저 "불러오는 중..."을 그리고(①), 그 뒤에 요청을 보냅니다(②). 응답으로 state를 바꾸면(③) 목록이 그려집니다(④).</figcaption>
+</figure>
+<p>출처: <a href="https://ko.react.dev/learn/synchronizing-with-effects">React 공식 문서 — Effect로 동기화하기</a></p>
+<hr />
+<h2>3. 글 목록 불러오기 — 로딩 · 에러 · 성공</h2>
+<p>7장 05절의 "세 상태(로딩 · 성공 · 실패)"를 React의 state 세 개로 만듭니다. <code>App.jsx</code>를 아래로 바꿉니다.</p>
+<pre><code class="language-jsx">import { useEffect, useState } from &quot;react&quot;;
+
+function App() {
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() =&gt; {
+    async function loadPosts() {
+      try {
+        const response = await fetch(&quot;https://jsonplaceholder.typicode.com/posts?_limit=5&quot;);
+        if (!response.ok) throw new Error(`요청 실패: ${response.status}`);
+        const data = await response.json();
+        setPosts(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadPosts();
+  }, []);
+
+  if (loading) return &lt;p&gt;불러오는 중...&lt;/p&gt;;
+  if (error) return &lt;p&gt;에러: {error}&lt;/p&gt;;
+
+  return (
+    &lt;ul&gt;
+      {posts.map((post) =&gt; (
+        &lt;li key={post.id}&gt;
+          {post.id}. {post.title}
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}
+
+export default App;
+</code></pre>
+<p>화면 결과 (잠깐 "불러오는 중..."이 보인 뒤)</p>
+<pre><code class="language-text">• 1. sunt aut facere repellat provident occaecati excepturi optio reprehenderit
+• 2. qui est esse
+• 3. ea molestias quasi exercitationem repellat qui ipsa sit aut
+• 4. eum et est occaecati
+• 5. nesciunt quas odio
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+<th>7장에서는</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>useState(true)</code> (loading)</td>
+<td>처음에는 <strong>불러오는 중</strong></td>
+<td>버튼을 누르면 "불러오는 중..." 표시</td>
+</tr>
+<tr>
+<td><code>useState(null)</code> (error)</td>
+<td>처음에는 에러 <strong>없음</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>async function loadPosts()</code></td>
+<td>안에서 <code>await</code>를 쓰려고 만든 함수</td>
+<td>같다</td>
+</tr>
+<tr>
+<td><code>if (!response.ok) throw ...</code></td>
+<td>404 · 500도 실패로 처리</td>
+<td>같다(7장 05절)</td>
+</tr>
+<tr>
+<td><code>finally { setLoading(false); }</code></td>
+<td>성공이든 실패든 로딩 끝</td>
+<td>같다(7장 04절)</td>
+</tr>
+<tr>
+<td><code>if (loading) return ...</code></td>
+<td>화면 전체를 바꾸는 조건부 렌더링(06절 2)</td>
+<td><code>textContent</code>를 바꿨다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong><code>useEffect</code>에 넘기는 함수 자체는 <code>async</code>로 만들지 않습니다.</strong> <code>useEffect(async () =&gt; { ... })</code>처럼 쓰면 개발 서버에서 <strong>화면이 하얗게</strong> 나옵니다(React 19에서 확인). <code>useEffect</code>의 함수는 정리 함수(아래 더 알아보기)만 돌려줘야 하는데, <code>async</code> 함수는 항상 Promise를 돌려주기 때문입니다. 위처럼 <strong>안에 <code>async</code> 함수를 만들고 바로 부릅니다.</strong></p>
+</div>
+<h3>3-1. 실패 화면 확인하기</h3>
+<p>주소를 일부러 틀리게 바꿔 실패 화면을 확인합니다. <code>posts?_limit=5</code>를 <code>postss?_limit=5</code>로 바꾸고 저장합니다.</p>
+<p>화면 결과</p>
+<pre><code class="language-text">에러: 요청 실패: 404
+</code></pre>
+<p>인터넷 연결을 끊고 새로고침하면 <code>에러: Failed to fetch</code>가 나옵니다(7장 05절과 같은 메시지). 확인했으면 주소를 되돌립니다.</p>
+<hr />
+<h2>4. 의존성 배열 — 값이 바뀌면 다시 불러오기</h2>
+<p>사용자를 고르면 그 사용자의 글을 다시 불러오는 화면을 만듭니다. 이번에는 <code>userId</code>가 바뀔 때마다 요청해야 합니다.</p>
+<pre><code class="language-jsx">import { useEffect, useState } from &quot;react&quot;;
+
+function App() {
+  const [userId, setUserId] = useState(1);
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() =&gt; {
+    async function loadPosts() {
+      setLoading(true);
+      setError(null);
+      try {
+        const response = await fetch(`https://jsonplaceholder.typicode.com/posts?userId=${userId}`);
+        if (!response.ok) throw new Error(`요청 실패: ${response.status}`);
+        const data = await response.json();
+        setPosts(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadPosts();
+  }, [userId]);
+
+  return (
+    &lt;div&gt;
+      &lt;select value={userId} onChange={(event) =&gt; setUserId(Number(event.target.value))}&gt;
+        &lt;option value={1}&gt;1번 사용자&lt;/option&gt;
+        &lt;option value={2}&gt;2번 사용자&lt;/option&gt;
+        &lt;option value={3}&gt;3번 사용자&lt;/option&gt;
+      &lt;/select&gt;
+      {loading &amp;&amp; &lt;p&gt;불러오는 중...&lt;/p&gt;}
+      {error &amp;&amp; &lt;p&gt;에러: {error}&lt;/p&gt;}
+      {!loading &amp;&amp; !error &amp;&amp; (
+        &lt;&gt;
+          &lt;p&gt;{userId}번 사용자의 글 {posts.length}개&lt;/p&gt;
+          &lt;ul&gt;
+            {posts.slice(0, 3).map((post) =&gt; (
+              &lt;li key={post.id}&gt;{post.title}&lt;/li&gt;
+            ))}
+          &lt;/ul&gt;
+        &lt;/&gt;
+      )}
+    &lt;/div&gt;
+  );
+}
+
+export default App;
+</code></pre>
+<p>화면 결과 (처음, 그리고 2번 사용자를 고른 뒤)</p>
+<pre><code class="language-text">[1번 사용자 ▾]
+1번 사용자의 글 10개
+• sunt aut facere repellat provident occaecati excepturi optio reprehenderit
+• qui est esse
+• ea molestias quasi exercitationem repellat qui ipsa sit aut
+
+[2번 사용자 ▾]
+2번 사용자의 글 10개
+• et ea vero quia laudantium autem
+• in quibusdam tempore odit est dolorem
+• dolorum ut in voluptas mollitia et saepe quo animi
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>}, [userId]);</code></td>
+<td>처음 한 번 + <strong><code>userId</code>가 바뀔 때마다</strong> 다시 실행</td>
+</tr>
+<tr>
+<td><code>setLoading(true); setError(null);</code></td>
+<td>다시 불러올 때 이전 결과를 지우고 로딩 상태로</td>
+</tr>
+<tr>
+<td><code>Number(event.target.value)</code></td>
+<td><code>&lt;select&gt;</code>의 값은 항상 <strong>문자열</strong>이라 숫자로 바꾼다</td>
+</tr>
+<tr>
+<td><code>posts.slice(0, 3)</code></td>
+<td>화면이 길어지지 않게 앞의 3개만 보여 준다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>의존성 배열</th>
+<th>언제 실행되나</th>
+<th>쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[]</code></td>
+<td>처음 그린 뒤 <strong>한 번만</strong></td>
+<td>첫 화면 데이터 불러오기</td>
+</tr>
+<tr>
+<td><code>[userId]</code></td>
+<td>처음 + <code>userId</code>가 바뀔 때마다</td>
+<td>고른 값에 따라 다시 불러오기</td>
+</tr>
+<tr>
+<td>생략</td>
+<td>그릴 때마다</td>
+<td>API 요청에는 쓰지 않는다</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>useEffect 안에서 쓰는 state · props는 의존성 배열에 넣습니다.</strong> 위 코드는 <code>userId</code>를 쓰므로 <code>[userId]</code>입니다. 빠뜨리면 <code>userId</code>가 바뀌어도 다시 불러오지 않아, 화면과 데이터가 어긋납니다.</p>
+<hr />
+<h2>5. 요청이 두 번 가는 이유 — StrictMode</h2>
+<p>03절에서 본 <code>main.jsx</code>의 <code>&lt;StrictMode&gt;</code>는 <strong>개발 중에만</strong> 일부러 컴포넌트를 한 번 더 실행하고, <code>useEffect</code>도 <strong>두 번</strong> 실행합니다. 정리 코드를 빠뜨린 실수를 일찍 찾게 하려는 것입니다. 그래서 개발 서버에서는 위 예제의 요청이 서버에 두 번 갑니다. 화면 결과는 같습니다.</p>
+<p>배포용으로 빌드한 화면(15장)에서는 한 번만 실행됩니다. <strong><code>&lt;StrictMode&gt;</code>를 지우지 않습니다.</strong></p>
+<p>출처: <a href="https://ko.react.dev/reference/react/StrictMode">React 공식 문서 — StrictMode</a></p>
+<div class="box more">
+<p><strong>정리 함수와 응답 순서 문제</strong>: 1번 → 2번 사용자를 빠르게 바꾸면, 1번의 응답이 2번보다 <strong>늦게</strong> 도착할 수 있습니다. 그러면 2번을 골랐는데 1번의 글이 보입니다. <code>useEffect</code>의 함수가 <strong>정리 함수</strong>를 돌려주면, React는 다시 실행하기 전에 정리 함수를 먼저 부릅니다. 이것으로 늦게 온 응답을 버립니다.</p>
+<pre><code class="language-jsx">useEffect(() =&gt; {
+  let ignore = false;
+  async function loadPosts() {
+    const response = await fetch(`.../posts?userId=${userId}`);
+    const data = await response.json();
+    if (!ignore) setPosts(data);   // 이미 다른 사용자를 골랐으면 버린다
+  }
+  loadPosts();
+  return () =&gt; {
+    ignore = true;                 // 정리 함수
+  };
+}, [userId]);
+</code></pre>
+<p>실무에서는 이런 문제를 대신 처리해 주는 <strong>TanStack Query</strong> 같은 라이브러리를 많이 씁니다. 이 과정에서는 원리를 먼저 익히려고 <code>useEffect</code> + <code>fetch</code>로 직접 만듭니다.</p>
+<p>출처: <a href="https://ko.react.dev/learn/synchronizing-with-effects">React 공식 문서 — Effect로 데이터 가져오기</a></p>
+</div>
+<hr />
+<h2>6. 요청 상태를 값 하나로 묶기 — <code>status</code></h2>
+<h3>6-1. 불리언 두 개가 만드는 "있을 수 없는 화면"</h3>
+<p>4의 코드는 <code>loading</code>과 <code>error</code> 두 state로 요청 상태를 나타냅니다. 두 값을 합치면 조합이 네 가지 나옵니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th><code>loading</code></th>
+<th><code>error</code></th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>true</code></td>
+<td><code>null</code></td>
+<td>불러오는 중</td>
+</tr>
+<tr>
+<td><code>false</code></td>
+<td><code>null</code></td>
+<td>성공</td>
+</tr>
+<tr>
+<td><code>false</code></td>
+<td><code>"..."</code></td>
+<td>실패</td>
+</tr>
+<tr>
+<td><code>true</code></td>
+<td><code>"..."</code></td>
+<td><strong>불러오는 중이면서 실패?</strong> 있을 수 없는 상태</td>
+</tr>
+</tbody>
+</table></div>
+<p>넷째 줄은 화면에 있어서는 안 되는 상태입니다. 그런데 두 state를 <strong>따로</strong> 바꾸다 보면 실제로 생깁니다. 4의 코드에서 <code>setError(null);</code> 한 줄을 지우고 확인해 봅니다.</p>
+<ol>
+<li>처음 화면에서 1번 사용자의 글이 보이는 것을 확인합니다.</li>
+<li>인터넷 연결을 끊고 <strong>2번 사용자</strong>를 고릅니다. <code>에러: Failed to fetch</code>가 나옵니다.</li>
+<li>인터넷을 다시 연결하고 <strong>1번 사용자</strong>를 다시 고릅니다.</li>
+</ol>
+<p>화면 결과 (1번을 고른 직후, 그리고 응답이 온 뒤)</p>
+<pre><code class="language-text">[1번 사용자 ▾]
+불러오는 중...
+에러: Failed to fetch
+
+[1번 사용자 ▾]
+에러: Failed to fetch
+</code></pre>
+<p>요청은 성공했는데 목록이 나오지 않습니다. 2번에서 생긴 <code>error</code>가 지워지지 않아서, 목록을 그리는 조건 <code>!loading &amp;&amp; !error</code>가 계속 거짓이기 때문입니다. 다시 불러올 때마다 <code>setLoading(true)</code>와 <code>setError(null)</code>을 <strong>둘 다</strong> 챙겨야 하는 코드는, 한 줄만 빠져도 이렇게 어긋납니다. 확인했으면 지운 줄을 되돌립니다.</p>
+<h3>6-2. <code>status</code> 하나로 바꾸기</h3>
+<p>요청은 한순간에 <strong>한 가지 상태</strong>에만 있습니다. 그래서 상태를 글자 값 하나로 둡니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th><code>status</code> 값</th>
+<th>뜻</th>
+<th>화면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"idle"</code></td>
+<td>아직 요청하지 않았다</td>
+<td>아무것도 없음, 또는 [불러오기] 버튼</td>
+</tr>
+<tr>
+<td><code>"loading"</code></td>
+<td>응답을 기다리는 중</td>
+<td><code>불러오는 중...</code></td>
+</tr>
+<tr>
+<td><code>"success"</code></td>
+<td>성공해서 데이터가 있다</td>
+<td>목록</td>
+</tr>
+<tr>
+<td><code>"error"</code></td>
+<td>실패했다</td>
+<td>에러 문장</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>"idle"</code>은 버튼을 눌러야 요청하는 화면(저장 버튼 등)에서 씁니다. 이 예제는 화면을 그리자마자 불러오므로 <code>"loading"</code>에서 시작합니다. 4의 <code>App.jsx</code>를 아래로 바꿉니다.</p>
+<pre><code class="language-jsx">import { useEffect, useState } from &quot;react&quot;;
+
+function App() {
+  const [userId, setUserId] = useState(1);
+  const [posts, setPosts] = useState([]);
+  const [status, setStatus] = useState(&quot;loading&quot;);
+  const [error, setError] = useState(&quot;&quot;);
+
+  useEffect(() =&gt; {
+    async function loadPosts() {
+      setStatus(&quot;loading&quot;);
+      try {
+        const response = await fetch(`https://jsonplaceholder.typicode.com/posts?userId=${userId}`);
+        if (!response.ok) throw new Error(`요청 실패: ${response.status}`);
+        const data = await response.json();
+        setPosts(data);
+        setStatus(&quot;success&quot;);
+      } catch (err) {
+        setError(err.message);
+        setStatus(&quot;error&quot;);
+      }
+    }
+    loadPosts();
+  }, [userId]);
+
+  return (
+    &lt;div&gt;
+      &lt;select value={userId} onChange={(event) =&gt; setUserId(Number(event.target.value))}&gt;
+        &lt;option value={1}&gt;1번 사용자&lt;/option&gt;
+        &lt;option value={2}&gt;2번 사용자&lt;/option&gt;
+        &lt;option value={3}&gt;3번 사용자&lt;/option&gt;
+      &lt;/select&gt;
+      {status === &quot;loading&quot; &amp;&amp; &lt;p&gt;불러오는 중...&lt;/p&gt;}
+      {status === &quot;error&quot; &amp;&amp; &lt;p&gt;에러: {error}&lt;/p&gt;}
+      {status === &quot;success&quot; &amp;&amp; (
+        &lt;&gt;
+          &lt;p&gt;{userId}번 사용자의 글 {posts.length}개&lt;/p&gt;
+          &lt;ul&gt;
+            {posts.slice(0, 3).map((post) =&gt; (
+              &lt;li key={post.id}&gt;{post.title}&lt;/li&gt;
+            ))}
+          &lt;/ul&gt;
+        &lt;/&gt;
+      )}
+    &lt;/div&gt;
+  );
+}
+
+export default App;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>바뀐 곳</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>useState("loading")</code></td>
+<td><code>loading</code> · <code>error</code> 두 불리언 대신 상태 <strong>하나</strong></td>
+</tr>
+<tr>
+<td><code>setStatus("loading")</code></td>
+<td>다시 불러올 때 이 한 줄이면 된다. 지울 것을 따로 챙기지 않는다</td>
+</tr>
+<tr>
+<td><code>setStatus("success")</code> · <code>setStatus("error")</code></td>
+<td>끝나면 둘 중 <strong>하나로</strong> 바꾼다. 그래서 <code>finally</code>가 필요 없다</td>
+</tr>
+<tr>
+<td><code>status === "..." &amp;&amp;</code></td>
+<td>세 조건 중 <strong>언제나 하나만</strong> 참이다. 두 문장이 함께 보일 수 없다</td>
+</tr>
+<tr>
+<td><code>error</code> state</td>
+<td>실패 문장은 그대로 따로 둔다. 하지만 <code>status</code>가 <code>"error"</code>일 때만 보여 주므로, 지난 실패 문장이 남아 있어도 화면에 나오지 않는다</td>
+</tr>
+</tbody>
+</table></div>
+<p>6-1의 순서(1번 → 인터넷 끊고 2번 → 다시 연결하고 1번)를 그대로 해 봅니다.</p>
+<p>화면 결과 (2번을 고른 뒤, 그리고 1번을 다시 고른 뒤)</p>
+<pre><code class="language-text">[2번 사용자 ▾]
+에러: Failed to fetch
+
+[1번 사용자 ▾]
+1번 사용자의 글 10개
+• sunt aut facere repellat provident occaecati excepturi optio reprehenderit
+• qui est esse
+• ea molestias quasi exercitationem repellat qui ipsa sit aut
+</code></pre>
+<p>1번을 다시 고르면 잠깐 <code>불러오는 중...</code> <strong>한 줄만</strong> 보이고, 곧 목록이 나옵니다.</p>
+<div class="box core">
+<p><strong>한순간에 하나만 참인 상태는 값 하나로 둡니다.</strong> 불리언을 여러 개 두면 "있을 수 없는 조합"이 생길 수 있고, 그것을 막는 일은 사람이 기억해야 합니다. <code>status</code> 하나로 두면 그런 조합이 처음부터 만들어지지 않습니다. 13장 게시판의 저장 버튼처럼 "보내는 중에는 버튼을 막는다(<code>disabled={status === "loading"}</code>)" 같은 규칙도 한 줄로 쓸 수 있습니다.</p>
+</div>
+<p>출처: <a href="https://ko.react.dev/learn/choosing-the-state-structure">React 공식 문서 — State 구조 선택하기 (모순된 state 피하기)</a></p>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>서버 요청은 컴포넌트 본문이 아니라 <code>useEffect</code> 안에서 한다. 본문에서 하면 요청이 끝없이 반복된다.</li>
+<li><code>useEffect(함수, [])</code>는 처음 그린 뒤 한 번, <code>[값]</code>은 그 값이 바뀔 때마다 다시 실행한다. 안에서 쓰는 state · props는 배열에 넣는다.</li>
+<li><code>useEffect</code>에 넘기는 함수는 <code>async</code>로 만들지 않는다. 안에 <code>async</code> 함수를 만들어 바로 부른다.</li>
+<li>로딩 · 에러 · 데이터를 state 셋으로 두고, <code>try</code> · <code>catch</code> · <code>finally</code>로 바꾼다.</li>
+<li>한순간에 하나만 참인 요청 상태는 불리언 여러 개 대신 <code>status</code> 하나(<code>idle</code> · <code>loading</code> · <code>success</code> · <code>error</code>)로 두면, "불러오는 중이면서 실패" 같은 있을 수 없는 화면이 생기지 않는다.</li>
+<li>개발 중 요청이 두 번 가는 것은 StrictMode 때문이다. 배포 화면에서는 한 번이다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="06_리스트-조건부-렌더링-폼-입력.html"><span class="lbl">← 이전 절</span>리스트 렌더링과 key, 조건부 렌더링, 폼 입력</a><a class="nxt" href="08_따라하기-메모장-화면-만들기.html"><span class="lbl">다음 절 →</span>따라하기 — 메모장 화면 만들기 (목록 · 작성 · 삭제)</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

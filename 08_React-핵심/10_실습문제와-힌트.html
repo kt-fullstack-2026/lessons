@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습문제와 힌트 — 기본 · 필수 · 도전 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="09_정리와-체크리스트.html" data-next="../09_TypeScript와-Node.js-핵심/01_이-장에서-배우는-것.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">8장 · React 핵심</span><span class="meta">10 / 10</span><span class="nav-btns"><a class="btn" href="09_정리와-체크리스트.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="../09_TypeScript와-Node.js-핵심/01_이-장에서-배우는-것.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>8장 · React 핵심</b><a class="" href="01_이-장에서-배우는-것.html">화면을 컴포넌트로 나누고, 데이터가 바뀌면 다시 그린다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_Vite로-프로젝트-만들기-JSX.html">Vite로 프로젝트 만들기, JSX</a><a class="" href="04_컴포넌트와-props.html">컴포넌트와 props</a><a class="" href="05_state와-이벤트-처리.html">state와 이벤트 처리</a><a class="" href="06_리스트-조건부-렌더링-폼-입력.html">리스트 렌더링과 key, 조건부 렌더링, 폼 입력</a><a class="" href="07_useEffect로-API-불러오기.html">useEffect로 API 불러오기, 로딩 · 에러 처리</a><a class="" href="08_따라하기-메모장-화면-만들기.html">따라하기 — 메모장 화면 만들기 (목록 · 작성 · 삭제)</a><a class="" href="09_정리와-체크리스트.html">정리와 체크리스트</a><a class="cur" href="10_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">8장. React 핵심</p><h1>실습문제와 힌트 — 기본 · 필수 · 도전</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 20분</span><span><b>개념 지도</b>전체 그림</span></div><p>먼저 <strong>스스로 풀어 봅니다</strong>. 막히면 힌트를 하나씩 펼쳐 봅니다. 해답은 수업 시간에 함께 확인합니다. 입문자는 기본 → 필수, 이수자는 필수 → 도전을 목표로 합니다. 문제 1은 <code>C:\workspace\react-basic</code>, 문제 2 · 3은 08절의 <code>C:\workspace\react-memo</code>, 문제 4는 다시 <code>C:\workspace\react-basic</code>에서 풉니다. <strong>9장 11절은 08절 완성 코드에서 시작합니다.</strong> 문제 2 · 3을 풀고 수업에서 해답을 함께 확인한 뒤에는 <code>App.jsx</code>를 08절 7의 코드로 되돌려 둡니다.</p>
+<div class="levels">
+<div class="level basic">
+<p>props로 설정을 받고, 각자 state를 가진 컴포넌트를 만든다.</p>
+</div>
+<div class="level must">
+<p>메모장에 검색 기능을 붙인다(입력칸 state + 계산한 목록).</p>
+</div>
+<div class="level challenge">
+<p>메모장의 메모를 localStorage에 저장해 새로고침해도 남게 한다(<code>useEffect</code> + 의존성 배열). 요청 상태를 <code>status</code> 하나로 바꾸고 [다시 시도] 버튼을 붙인다.</p>
+</div>
+</div>
+<hr />
+<h2>문제 1 (기본) — 주문 수량 선택기</h2>
+<p><code>QuantityPicker</code> 컴포넌트를 만들어 <code>App</code>에서 두 번 씁니다.</p>
+<ul>
+<li>props: <code>label</code>(메뉴 이름), <code>max</code>(최대 수량)</li>
+<li><code>-</code> · <code>+</code> 버튼으로 수량을 1씩 바꾼다. 처음 수량은 0.</li>
+<li>0이면 <code>-</code> 버튼, <code>max</code>면 <code>+</code> 버튼을 누를 수 없다(<code>disabled</code>).</li>
+<li><code>max</code>에 닿으면 옆에 <code>(최대 3개)</code>처럼 보여 준다.</li>
+</ul>
+<p><code>src/App.jsx</code></p>
+<pre><code class="language-jsx">import QuantityPicker from &quot;./components/QuantityPicker.jsx&quot;;
+
+function App() {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;주문 수량&lt;/h1&gt;
+      &lt;QuantityPicker label=&quot;아메리카노&quot; max={3} /&gt;
+      &lt;QuantityPicker label=&quot;케이크&quot; max={2} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;
+</code></pre>
+<p>목표 화면 (아메리카노 <code>+</code>를 세 번 누른 뒤)</p>
+<pre><code class="language-text">주문 수량
+아메리카노: [-] 3 [+] (최대 3개)     ← + 버튼은 흐리게
+케이크: [-] 0 [+]                    ← - 버튼은 흐리게
+</code></pre>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>값마다 props인지 state인지 먼저 나눕니다. <code>label</code> · <code>max</code>는 부모가 정해 주는 설정이라 <strong>props</strong>(04절 3), 버튼으로 바뀌는 수량은 컴포넌트가 기억하는 <strong>state</strong>(05절 2)입니다. 함수 머리는 <code>function QuantityPicker({ label, max }) { ____ }</code> 모양입니다.</li>
+<li>버튼은 <code>onClick</code>(05절 3)에서 set 함수로 수량을 1씩 바꿉니다. 속성 값에도 <code>{ }</code> 안에 식을 쓸 수 있어서 <code>disabled={____}</code>처럼 조건을 바로 넣습니다(03절 5). <code>(최대 3개)</code>처럼 조건이 맞을 때만 보이는 글자는 <code>&amp;&amp;</code> 조건부 렌더링(06절 2)입니다.</li>
+<li>함정: 파일은 <code>src/components/QuantityPicker.jsx</code>에 만들고 <code>export default</code>를 잊지 않습니다(04절 2). 같은 컴포넌트를 두 번 쓰면 state도 <strong>따로</strong> 생깁니다. 아메리카노를 바꿔도 케이크 수량은 그대로여야 합니다.</li>
+<li>확인하는 법: 아메리카노 <code>+</code>를 세 번 누르면 위 목표 화면처럼 <code>+</code>가 흐려지고 <code>(최대 3개)</code>가 보입니다. 케이크는 <code>0</code>이고 <code>-</code>가 흐립니다. 더 해 보기: 두 메뉴의 <strong>합계</strong>를 <code>App</code>에 보여 주려면 05절 6처럼 state를 <code>App</code>으로 끌어올립니다.</li>
+</ol>
+</details>
+<hr />
+<h2>문제 2 (필수) — 메모 검색</h2>
+<p>메모장의 저장 버튼과 목록 사이에 검색 입력칸을 넣습니다.</p>
+<ul>
+<li>입력한 글자가 <strong>제목이나 내용에 들어 있는</strong> 메모만 보여 준다.</li>
+<li>영어는 대소문자를 가리지 않는다(<code>REACT</code>로도 "React 복습"이 나온다).</li>
+<li>검색어가 있을 때만 <code>검색 결과 1개</code>를 보여 준다. 공백만 넣으면 검색하지 않은 것으로 본다.</li>
+</ul>
+<p><code>App.css</code> 맨 아래에 붙여 넣을 CSS</p>
+<pre><code class="language-css">.search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+</code></pre>
+<p>목표 화면 (<code>우유</code> 입력)</p>
+<pre><code class="language-text">[우유              ]
+검색 결과 1개
+메모 1개
+장보기                     삭제
+우유, 달걀
+</code></pre>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>고칠 파일은 <code>App.jsx</code> 하나입니다. 바뀌는 곳은 세 군데로 생각합니다. ① 입력칸 글자를 담을 state 하나 ② 보여 줄 메모 목록 계산 ③ 화면에 입력칸 넣고 <code>MemoList</code>에 계산한 목록 넘기기.</li>
+<li>입력칸과 state 연결은 <code>value</code> · <code>onChange</code>(06절 3)입니다. 보여 줄 목록은 <code>memos.filter(...)</code>로 <strong>계산</strong>합니다. 원본 <code>memos</code>와 검색어만 있으면 알 수 있는 값이라 state로 만들지 않습니다(05절 6). 문자열의 <code>includes</code>, 앞뒤 공백을 지우는 <code>trim()</code>, 소문자로 바꾸는 <code>toLowerCase()</code>를 씁니다. "제목이나 내용"은 <code>||</code>입니다. 입력칸에는 <code>className="search"</code>를 줍니다.</li>
+<li>함정: 대소문자를 무시하려면 메모 쪽과 검색어 쪽을 <strong>둘 다</strong> 소문자로 바꿔서 비교합니다. 검색어가 비어 있으면 <code>includes("")</code>가 <code>true</code>라서 모든 메모가 나옵니다. 따로 <code>if</code>가 필요 없습니다. <code>검색 결과 N개</code>는 공백을 지운 검색어가 빈 문자열이 아닐 때만 <code>&amp;&amp;</code>(06절 2)로 보여 줍니다. 삭제는 원본 <code>memos</code>에서 지우는 그대로 두면 됩니다.</li>
+<li>확인하는 법: <code>우유</code>를 치면 위 목표 화면처럼 나옵니다. <code>REACT</code>로도 "React 복습"이 나와야 하고, 스페이스만 치면 <code>검색 결과</code>가 보이지 않아야 합니다. 검색한 채로 삭제해도 잘 지워지는지 봅니다. 더 해 보기: 결과가 0개일 때 "메모가 없습니다. 첫 메모를 써 보세요."는 상황에 맞지 않습니다. <code>MemoList</code>에 안내 문구를 props로 넘기도록 고쳐 봅니다(예: <code>emptyText="검색 결과가 없습니다."</code>).</li>
+</ol>
+</details>
+<hr />
+<h2>문제 3 (도전) — 새로고침해도 남는 메모장</h2>
+<p>메모가 바뀔 때마다 localStorage(7장 06절)에 저장하고, 처음 열 때 저장된 메모를 읽어 옵니다. 저장된 것이 없으면 예시 메모 두 개로 시작합니다.</p>
+<p>힌트</p>
+<ul>
+<li>저장: "<code>memos</code>가 바뀔 때마다" 할 일입니다. 07절 4의 의존성 배열을 떠올립니다.</li>
+<li>읽기: <code>useState</code>의 처음 값으로 저장된 메모를 넣습니다. 7장 06절처럼 <code>JSON.parse</code>가 필요합니다.</li>
+</ul>
+<p>목표 동작</p>
+<pre><code class="language-text">메모 &quot;저장 테스트&quot;를 추가하고 &quot;장보기&quot;를 삭제 → F5 → 그대로 &quot;저장 테스트&quot;, &quot;React 복습&quot; 두 개
+</code></pre>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>일은 둘입니다. "저장하기"(<code>memos</code>가 바뀔 때마다)와 "읽어 오기"(처음 열 때 한 번). 추가 · 삭제 함수는 하나도 고치지 않아도 됩니다. 저장을 한 곳에 모으면 됩니다.</li>
+<li>저장은 <code>useEffect</code>와 의존성 배열 <code>[memos]</code>(07절 4) 안에서 <code>localStorage.setItem</code>과 <code>JSON.stringify</code>를 씁니다. 읽기는 <code>localStorage.getItem</code>과 <code>JSON.parse</code>입니다(7장 06절 2). <code>import</code>에 <code>useEffect</code>를 추가합니다.</li>
+<li>함정: 저장된 것이 없으면 <code>getItem</code>은 <code>null</code>을 돌려줍니다. 그때는 예시 메모 <code>sampleMemos</code>를 씁니다. 또 <code>useState(JSON.parse(...))</code>처럼 바로 쓰면 <strong>렌더링할 때마다</strong> localStorage를 읽습니다. <code>useState(() =&gt; { ____ })</code>처럼 처음 값을 <strong>함수로</strong> 넘기면 React가 처음 한 번만 그 함수를 실행합니다.</li>
+<li>확인하는 법: 위 목표 동작처럼 메모를 추가 · 삭제한 뒤 새로고침해도 그대로 남아야 합니다. 이 방법은 <strong>내 브라우저에만</strong> 남습니다. 9장에서는 이 자리를 서버 요청(<code>fetch</code>)으로 바꿉니다.</li>
+</ol>
+</details>
+<hr />
+<h2>문제 4 (도전) — 요청 상태를 <code>status</code> 하나로, [다시 시도] 버튼</h2>
+<p><code>C:\workspace\react-basic</code>에서 07절 3의 글 목록 <code>App.jsx</code>를 고칩니다.</p>
+<ul>
+<li><code>loading</code> · <code>error</code> 두 state를 07절 6처럼 <code>status</code> 하나로 바꿉니다. <code>finally</code>는 쓰지 않습니다.</li>
+<li>실패하면 에러 문장 아래에 <strong>[다시 시도]</strong> 버튼을 보여 줍니다. 누르면 <code>불러오는 중...</code>을 거쳐 다시 요청합니다.</li>
+</ul>
+<p>목표 동작</p>
+<pre><code class="language-text">인터넷을 끊고 새로고침  →  에러: Failed to fetch
+                          [다시 시도]
+인터넷을 다시 연결하고 [다시 시도]  →  불러오는 중...  →  글 다섯 줄
+</code></pre>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>방향: 일은 둘입니다. ① 상태를 <code>status</code> 하나로 바꾸기 ② 버튼을 누르면 <code>useEffect</code>를 <strong>다시</strong> 실행시키기. ①은 07절 6-2의 코드를 그대로 옮기면 됩니다.</li>
+<li>볼 곳: 07절 4의 의존성 배열 표. "값이 바뀌면 다시 실행"을 쓰려면 버튼이 바꿀 값이 있어야 합니다. 몇 번째 시도인지 세는 숫자 state 하나를 만들어 버튼이 1씩 늘리고, 그 state를 의존성 배열에 넣습니다.</li>
+<li><strong>함정</strong>: 버튼의 <code>onClick</code>에서 요청 함수를 직접 부르려고 하면, 그 함수가 <code>useEffect</code> 안에 있어서 밖에서 부를 수 없습니다. 함수를 밖으로 꺼내지 말고 "다시 실행되게 할 값"을 바꾸는 쪽으로 생각합니다. 또 <code>if (status === "error")</code> 화면에서 <code>return</code>하는 JSX가 두 줄 이상(문장 + 버튼)이 되므로 하나로 감싸야 합니다(03절의 JSX 규칙).</li>
+<li>확인하는 법: 위 목표 동작처럼 됩니다. 실패 화면에 <code>불러오는 중...</code>이 함께 보이거나, 다시 시도에 성공했는데도 에러 문장이 남아 있으면 <code>status</code>를 바꾸는 줄을 빠뜨린 것입니다.</li>
+</ol>
+</details></div></div><div class="pager"><a class="prv" href="09_정리와-체크리스트.html"><span class="lbl">← 이전 절</span>정리와 체크리스트</a><a class="nxt" href="../09_TypeScript와-Node.js-핵심/01_이-장에서-배우는-것.html"><span class="lbl">다음 절 →</span>서버를 직접 만든다</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

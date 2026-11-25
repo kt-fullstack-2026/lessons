@@ -1,0 +1,582 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>리스트 렌더링과 key, 조건부 렌더링, 폼 입력 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="05_state와-이벤트-처리.html" data-next="07_useEffect로-API-불러오기.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">8장 · React 핵심</span><span class="meta">6 / 10</span><span class="nav-btns"><a class="btn" href="05_state와-이벤트-처리.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="07_useEffect로-API-불러오기.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>8장 · React 핵심</b><a class="" href="01_이-장에서-배우는-것.html">화면을 컴포넌트로 나누고, 데이터가 바뀌면 다시 그린다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_Vite로-프로젝트-만들기-JSX.html">Vite로 프로젝트 만들기, JSX</a><a class="" href="04_컴포넌트와-props.html">컴포넌트와 props</a><a class="" href="05_state와-이벤트-처리.html">state와 이벤트 처리</a><a class="cur" href="06_리스트-조건부-렌더링-폼-입력.html">리스트 렌더링과 key, 조건부 렌더링, 폼 입력</a><a class="" href="07_useEffect로-API-불러오기.html">useEffect로 API 불러오기, 로딩 · 에러 처리</a><a class="" href="08_따라하기-메모장-화면-만들기.html">따라하기 — 메모장 화면 만들기 (목록 · 작성 · 삭제)</a><a class="" href="09_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="10_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">8장. React 핵심</p><h1>리스트 렌더링과 key, 조건부 렌더링, 폼 입력</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>2시간 40분</span><span><b>개념 지도</b>06 리스트 · 폼</span></div><h2>1. 리스트 렌더링 — 배열을 map으로 화면 목록으로</h2>
+<p>6장에서는 <code>forEach</code>로 돌며 <code>createElement</code> · <code>append</code>를 했습니다. React에서는 배열을 <code>map</code>으로 <strong>JSX 배열</strong>로 바꾸면 끝입니다. JSX의 <code>{ }</code> 안에는 <code>for</code> 문을 못 넣지만(03절 규칙 ⑤), <code>map</code>은 값(새 배열)을 돌려주는 <strong>식</strong>이라서 넣을 수 있습니다.</p>
+<pre><code class="language-jsx">function App() {
+  const fruits = [
+    { id: 1, name: &quot;사과&quot;, price: 1500 },
+    { id: 2, name: &quot;바나나&quot;, price: 3000 },
+    { id: 3, name: &quot;포도&quot;, price: 7000 },
+  ];
+
+  return (
+    &lt;ul&gt;
+      {fruits.map((fruit) =&gt; (
+        &lt;li key={fruit.id}&gt;
+          {fruit.name} — {fruit.price.toLocaleString()}원
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}
+
+export default App;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text">• 사과 — 1,500원
+• 바나나 — 3,000원
+• 포도 — 7,000원
+</code></pre>
+<p><code>map</code>이 만든 결과는 <code>[&lt;li&gt;사과...&lt;/li&gt;, &lt;li&gt;바나나...&lt;/li&gt;, &lt;li&gt;포도...&lt;/li&gt;]</code>인 배열이고, React는 배열 안의 JSX를 차례로 그립니다. 5장 03절에서 "요소 4개 → 결과 4개"라고 한 <code>map</code>이 그대로 쓰입니다.</p>
+<blockquote>
+<p><code>(fruit) =&gt; ( &lt;li&gt;...&lt;/li&gt; )</code>처럼 화살표 뒤에 <strong>소괄호</strong>를 쓰면 <code>return</code> 없이 바로 돌려줍니다. 중괄호 <code>{ }</code>를 쓰면 <code>return</code>을 꼭 적어야 합니다(4장 06절). 중괄호를 쓰고 <code>return</code>을 빠뜨리면 목록이 하나도 안 나옵니다.</p>
+</blockquote>
+<h3>1-1. key — 줄마다 붙이는 이름표</h3>
+<p><code>map</code>으로 만든 각 요소의 가장 바깥 태그에는 <strong><code>key</code></strong>를 붙입니다. <code>key</code>는 화면에 보이지 않고, React가 줄을 구별하는 데만 씁니다.</p>
+<p>목록 중간의 "바나나"를 지운다고 해 봅시다. <code>key</code>가 있으면 React는 "id 2번 줄이 없어졌다"를 알고 <strong>그 줄만</strong> 지웁니다. <code>key</code>가 없으면 어느 줄이 없어졌는지 알 수 없어, 줄의 순서로 짐작합니다. 그러면 줄 안의 입력칸에 쓰던 글자나 컴포넌트가 가진 state가 <strong>엉뚱한 줄에 남는</strong> 문제가 생깁니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>key로 쓰는 값</th>
+<th>좋은가</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>데이터의 <code>id</code></td>
+<td>✓</td>
+<td>줄마다 다르고, 삭제 · 순서 변경에도 그대로다</td>
+</tr>
+<tr>
+<td>배열 순번 <code>index</code> (<code>map((x, i) =&gt; ... key={i})</code>)</td>
+<td>✗</td>
+<td>중간을 지우면 뒤 줄의 번호가 모두 바뀐다</td>
+</tr>
+<tr>
+<td><code>Math.random()</code></td>
+<td>✗</td>
+<td>그릴 때마다 바뀌어 매번 모든 줄을 새로 만든다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong><code>key</code>는 데이터의 <code>id</code>로 붙입니다.</strong> 그래서 목록 데이터에는 처음부터 <code>id</code>를 넣어 둡니다. 서버(9장)에서 받은 데이터에는 보통 <code>id</code>가 들어 있습니다. <code>key</code>를 빠뜨려도 화면은 나오지만, 위의 문제가 생길 수 있으니 반드시 붙입니다.</p>
+</div>
+<p>출처: <a href="https://ko.react.dev/learn/rendering-lists">React 공식 문서 — 리스트 렌더링</a></p>
+<hr />
+<h2>2. 조건부 렌더링 — 조건에 따라 다르게 그리기</h2>
+<p>JSX의 <code>{ }</code> 안에는 <code>if</code> 문을 못 넣습니다. 대신 세 가지 방법을 씁니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>방법</th>
+<th>언제</th>
+<th>모양</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&amp;&amp;</code></td>
+<td>조건이 참일 때<strong>만</strong> 그린다</td>
+<td><code>{loading &amp;&amp; &lt;p&gt;불러오는 중...&lt;/p&gt;}</code></td>
+</tr>
+<tr>
+<td>삼항 연산자 <code>? :</code></td>
+<td>둘 중 <strong>하나</strong>를 그린다(4장 04절)</td>
+<td><code>{done ? "완료" : "진행 중"}</code></td>
+</tr>
+<tr>
+<td><code>if</code> + 일찍 <code>return</code></td>
+<td>화면 <strong>전체</strong>가 달라진다</td>
+<td><code>if (error) return &lt;p&gt;에러&lt;/p&gt;;</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-jsx">function App() {
+  const cart = [];
+  const isLoggedIn = false;
+  const count = 0;
+
+  if (!isLoggedIn) {
+    return (
+      &lt;div&gt;
+        &lt;p&gt;로그인이 필요합니다.&lt;/p&gt;
+        {count &amp;&amp; &lt;p&gt;장바구니 {count}개&lt;/p&gt;}
+        {count &gt; 0 &amp;&amp; &lt;p&gt;장바구니 {count}개 (고친 코드)&lt;/p&gt;}
+        &lt;p&gt;{cart.length === 0 ? &quot;장바구니가 비었습니다&quot; : `${cart.length}개 담김`}&lt;/p&gt;
+      &lt;/div&gt;
+    );
+  }
+
+  return &lt;p&gt;환영합니다!&lt;/p&gt;;
+}
+
+export default App;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text">로그인이 필요합니다.
+0
+장바구니가 비었습니다
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>줄</th>
+<th>결과</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>if (!isLoggedIn) return (...)</code></td>
+<td>아래 <code>환영합니다!</code>는 그리지 않는다</td>
+<td>함수가 먼저 끝난다</td>
+</tr>
+<tr>
+<td><code>{count &amp;&amp; &lt;p&gt;...&lt;/p&gt;}</code></td>
+<td>화면에 <strong><code>0</code>이 나온다</strong></td>
+<td><code>0 &amp;&amp; ...</code>의 결과는 <code>0</code>이고, React는 숫자 <code>0</code>을 그린다</td>
+</tr>
+<tr>
+<td><code>{count &gt; 0 &amp;&amp; &lt;p&gt;...&lt;/p&gt;}</code></td>
+<td>아무것도 안 나온다</td>
+<td><code>false</code>는 그리지 않는다</td>
+</tr>
+<tr>
+<td>삼항 연산자</td>
+<td><code>장바구니가 비었습니다</code></td>
+<td>둘 중 하나</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong><code>&amp;&amp;</code> 앞에는 참 · 거짓(불리언)을 둡니다.</strong> <code>count &amp;&amp;</code>, <code>list.length &amp;&amp;</code>처럼 숫자를 두면 0일 때 화면에 <code>0</code>이 나옵니다. <code>count &gt; 0 &amp;&amp;</code>, <code>list.length &gt; 0 &amp;&amp;</code>로 씁니다. <code>false</code> · <code>null</code> · <code>undefined</code>는 화면에 아무것도 그리지 않습니다.</p>
+</div>
+<hr />
+<h2>3. 폼 입력 — 입력칸을 state와 연결한다</h2>
+<p>6장에서는 제출할 때 <code>input.value</code>를 <strong>읽어</strong> 왔습니다. React에서는 입력칸의 글자를 <strong>state가 쥐고</strong> 있게 합니다. 이런 입력칸을 <strong>제어 컴포넌트</strong>라고 부릅니다.</p>
+<pre><code class="language-jsx">import { useState } from &quot;react&quot;;
+
+function App() {
+  const [name, setName] = useState(&quot;&quot;);
+  const [agree, setAgree] = useState(false);
+
+  return (
+    &lt;div&gt;
+      &lt;input
+        value={name}
+        onChange={(event) =&gt; setName(event.target.value)}
+        placeholder=&quot;이름&quot;
+      /&gt;
+      &lt;label&gt;
+        &lt;input
+          type=&quot;checkbox&quot;
+          checked={agree}
+          onChange={(event) =&gt; setAgree(event.target.checked)}
+        /&gt;
+        약관에 동의합니다
+      &lt;/label&gt;
+      &lt;p&gt;입력한 이름: {name}&lt;/p&gt;
+      &lt;p&gt;글자 수: {name.length}&lt;/p&gt;
+      &lt;button disabled={name === &quot;&quot; || !agree}&gt;가입&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;
+</code></pre>
+<p>화면 결과 ("홍길동"을 입력하고 체크한 뒤)</p>
+<pre><code class="language-text">[홍길동] ☑ 약관에 동의합니다
+입력한 이름: 홍길동
+글자 수: 3
+[가입]   ← 처음에는 흐리게(누를 수 없음), 이름 입력 + 체크하면 누를 수 있다
+</code></pre>
+<p>한 글자를 칠 때마다 이렇게 돌아갑니다.</p>
+<ol>
+<li>입력칸에 "홍"을 친다 → <code>onChange</code>가 불린다.</li>
+<li><code>event.target.value</code>(6장 05절 이벤트 객체)로 지금 글자 <code>"홍"</code>을 꺼내 <code>setName("홍")</code>.</li>
+<li>다시 렌더링 → <code>value={name}</code>이 <code>"홍"</code>이 되고, 아래 <code>&lt;p&gt;</code>도 함께 바뀐다.</li>
+</ol>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>입력 종류</th>
+<th>연결하는 속성</th>
+<th>꺼내는 값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>글자 <code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code></td>
+<td><code>value</code> + <code>onChange</code></td>
+<td><code>event.target.value</code></td>
+</tr>
+<tr>
+<td>체크박스</td>
+<td><code>checked</code> + <code>onChange</code></td>
+<td><code>event.target.checked</code></td>
+</tr>
+<tr>
+<td>선택 <code>&lt;select&gt;</code></td>
+<td><code>value</code> + <code>onChange</code></td>
+<td><code>event.target.value</code> (07절)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>React의 <code>onChange</code>는 6장의 <code>input</code> 이벤트처럼 <strong>한 글자 칠 때마다</strong> 불립니다. HTML의 <code>change</code> 이벤트(입력칸을 벗어날 때)와 이름은 같지만 동작이 다릅니다.</p>
+</blockquote>
+<div class="box core">
+<p><strong><code>value</code>만 쓰고 <code>onChange</code>를 빠뜨리면 입력칸에 글자가 안 써집니다.</strong> 입력칸은 언제나 <code>value</code>의 값(state)을 보여 주는데, state를 바꾸는 코드가 없기 때문입니다. <code>value</code>와 <code>onChange</code>는 항상 짝으로 씁니다.</p>
+</div>
+<h3>3-1. 입력값 검증과 오류 메시지</h3>
+<p>위의 가입 버튼은 "빈 값이면 누를 수 없다"가 전부입니다. 실제 서비스는 <strong>이메일 모양이 맞는지, 비밀번호가 규칙에 맞는지</strong>를 검사하고, 틀리면 <strong>어느 칸이 왜 틀렸는지</strong> 입력칸 아래에 알려 줍니다. 세 단계로 만듭니다.</p>
+<p><strong>① 검사 함수는 화면과 따로 둔다</strong></p>
+<p><code>src</code> 아래에 <code>utils</code> 폴더를 만들고 검사 함수만 모읍니다. 화면 코드와 섞이지 않아 다른 폼에서도 다시 쓸 수 있습니다.</p>
+<p><code>src/utils/validators.js</code></p>
+<pre><code class="language-js">const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function validateEmail(email) {
+  if (email.trim() === &quot;&quot;) return &quot;이메일을 입력하세요.&quot;;
+  if (!EMAIL_PATTERN.test(email)) return &quot;올바른 이메일 형식이 아닙니다.&quot;;
+  return &quot;&quot;;
+}
+
+export function validatePassword(password) {
+  if (password === &quot;&quot;) return &quot;비밀번호를 입력하세요.&quot;;
+  if (password.length &lt; 8) return &quot;비밀번호는 8자 이상이어야 합니다.&quot;;
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    return &quot;비밀번호는 영문과 숫자를 모두 포함해야 합니다.&quot;;
+  }
+  return &quot;&quot;;
+}
+
+export function validateSignup(values) {
+  return {
+    email: validateEmail(values.email),
+    password: validatePassword(values.password),
+    passwordConfirm:
+      values.password === values.passwordConfirm ? &quot;&quot; : &quot;비밀번호가 일치하지 않습니다.&quot;,
+  };
+}
+
+export function hasErrors(errors) {
+  return Object.values(errors).some((message) =&gt; message !== &quot;&quot;);
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>모든 검사 함수의 규칙</td>
+<td><strong>틀리면 메시지, 맞으면 빈 문자열 <code>""</code></strong>을 돌려준다. 화면은 비었는지만 보면 된다</td>
+</tr>
+<tr>
+<td><code>EMAIL_PATTERN</code></td>
+<td>정규 표현식. <code>@</code> 앞뒤에 공백 · <code>@</code>가 아닌 글자가 1개 이상, 그 뒤에 <code>.</code>과 글자. 완벽한 검사는 아니고 "모양이 맞는지"만 본다</td>
+</tr>
+<tr>
+<td><code>/[A-Za-z]/.test(password)</code></td>
+<td>영문자가 하나라도 있으면 <code>true</code>. <code>/\d/</code>는 숫자</td>
+</tr>
+<tr>
+<td><code>validateSignup(values)</code></td>
+<td>폼 전체를 검사해 <code>{ email: "", password: "8자 이상...", ... }</code> 모양의 <strong>오류 객체</strong>를 돌려준다</td>
+</tr>
+<tr>
+<td><code>Object.values(errors).some(...)</code></td>
+<td>오류 객체의 값 중 빈 문자열이 아닌 것이 하나라도 있으면 <code>true</code>(5장 03 · 04절)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>② 오류를 보여 주는 Input 컴포넌트</strong></p>
+<p>라벨 · 입력칸 · 오류 문구를 한 덩어리로 묶습니다. 5장 05절 3의 스프레드(<code>...rest</code>)로 <code>name</code>, <code>type</code>, <code>value</code>, <code>onChange</code> 같은 나머지 속성을 <code>&lt;input&gt;</code>에 그대로 넘깁니다.</p>
+<p><code>src/components/Input.jsx</code></p>
+<pre><code class="language-jsx">function Input({ label, id, error, ...rest }) {
+  return (
+    &lt;div className=&quot;field&quot;&gt;
+      &lt;label htmlFor={id}&gt;{label}&lt;/label&gt;
+      &lt;input
+        id={id}
+        className={error ? &quot;invalid&quot; : &quot;&quot;}
+        aria-invalid={error ? &quot;true&quot; : &quot;false&quot;}
+        {...rest}
+      /&gt;
+      &lt;p className=&quot;error-text&quot;&gt;{error}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default Input;
+</code></pre>
+<p><code>src/App.css</code>에 더합니다.</p>
+<pre><code class="language-css">.field { margin-bottom: 8px; }
+.field input.invalid { border-color: #c62828; }
+.field .error-text { min-height: 20px; margin: 4px 0 0; color: #c62828; font-size: 14px; }
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>htmlFor={id}</code></td>
+<td>HTML의 <code>for</code>. JSX에서는 <code>className</code>과 같은 이유로 이름이 다르다(03절 5). 라벨을 누르면 입력칸에 커서가 간다</td>
+</tr>
+<tr>
+<td><code>aria-invalid</code></td>
+<td>화면 낭독기에 "이 값이 잘못되었다"를 알리는 속성. 오류가 없을 때는 <code>"false"</code></td>
+</tr>
+<tr>
+<td><code>&lt;p className="error-text"&gt;</code></td>
+<td>오류가 <strong>없어도 항상 그린다</strong>. <code>min-height: 20px</code>로 자리를 미리 잡아 두어, 문구가 나타날 때 아래 버튼이 밀려 내려가지 않는다. 버튼이 움직이면 누르는 순간 빗나간다</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>③ 언제 검사하나 — touched와 submitted</strong></p>
+<p><code>src/App.jsx</code></p>
+<pre><code class="language-jsx">import { useState } from &quot;react&quot;;
+import Input from &quot;./components/Input.jsx&quot;;
+import { validateSignup, hasErrors } from &quot;./utils/validators.js&quot;;
+
+function App() {
+  const [values, setValues] = useState({ email: &quot;&quot;, password: &quot;&quot;, passwordConfirm: &quot;&quot; });
+  const [touched, setTouched] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+
+  const errors = validateSignup(values);   // 렌더링마다 다시 계산한다
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setValues({ ...values, [name]: value });
+  }
+
+  function handleBlur(event) {
+    setTouched({ ...touched, [event.target.name]: true });
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    setSubmitted(true);
+    if (hasErrors(errors)) return;
+    alert(`가입 요청: ${values.email}`);
+  }
+
+  function showError(field) {
+    return touched[field] || submitted ? errors[field] : &quot;&quot;;
+  }
+
+  return (
+    &lt;form onSubmit={handleSubmit} noValidate&gt;
+      &lt;Input label=&quot;이메일&quot; id=&quot;email&quot; name=&quot;email&quot; type=&quot;email&quot;
+        value={values.email} onChange={handleChange} onBlur={handleBlur}
+        error={showError(&quot;email&quot;)} /&gt;
+      &lt;Input label=&quot;비밀번호&quot; id=&quot;password&quot; name=&quot;password&quot; type=&quot;password&quot;
+        value={values.password} onChange={handleChange} onBlur={handleBlur}
+        error={showError(&quot;password&quot;)} /&gt;
+      &lt;Input label=&quot;비밀번호 확인&quot; id=&quot;passwordConfirm&quot; name=&quot;passwordConfirm&quot; type=&quot;password&quot;
+        value={values.passwordConfirm} onChange={handleChange} onBlur={handleBlur}
+        error={showError(&quot;passwordConfirm&quot;)} /&gt;
+      &lt;button type=&quot;submit&quot;&gt;가입&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+
+export default App;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ ...values, [name]: value }</code></td>
+<td>05절 5처럼 객체를 <strong>새로 만들어</strong> 바꾼다. <code>[name]</code>은 변수 <code>name</code>에 든 글자(<code>"email"</code> 등)를 키로 쓰는 문법이라 입력칸 세 개가 <code>handleChange</code> 하나를 같이 쓴다</td>
+</tr>
+<tr>
+<td><code>touched</code></td>
+<td>한 번이라도 <strong>벗어난</strong> 칸의 이름을 기억하는 객체. <code>onBlur</code>(입력칸에서 커서가 나갈 때)에서 표시한다</td>
+</tr>
+<tr>
+<td><code>submitted</code></td>
+<td>가입 버튼을 한 번이라도 눌렀는지</td>
+</tr>
+<tr>
+<td><code>showError(field)</code></td>
+<td>벗어났거나 제출했을 때만 메시지를 돌려준다. 아니면 <code>""</code> → 빈 줄</td>
+</tr>
+<tr>
+<td><code>noValidate</code></td>
+<td>브라우저가 <code>type="email"</code>에 자체로 띄우는 말풍선을 끈다. 우리 메시지만 보이게 한다</td>
+</tr>
+</tbody>
+</table></div>
+<p>이메일에 <code>abc@</code>를 치고 다음 칸으로 넘어가면 그 아래에만 "올바른 이메일 형식이 아닙니다."가 보입니다. 아무것도 치지 않고 가입을 누르면 세 칸 모두에 메시지가 보이고, 세 칸을 올바르게 채우면 <code>가입 요청: ...</code> 알림이 뜹니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>검사하는 때</th>
+<th>코드</th>
+<th>좋은 점</th>
+<th>아쉬운 점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>한 글자 칠 때마다</td>
+<td><code>onChange</code>에서 검사</td>
+<td>바로 알려 준다</td>
+<td>첫 글자부터 빨간 글씨가 떠서 재촉하는 느낌</td>
+</tr>
+<tr>
+<td>입력칸을 벗어날 때</td>
+<td><code>onBlur</code> → <code>touched</code></td>
+<td>다 친 칸만 알려 줘서 자연스럽다</td>
+<td>한 번도 안 건드린 칸은 모른다</td>
+</tr>
+<tr>
+<td>제출할 때</td>
+<td><code>onSubmit</code> → <code>submitted</code></td>
+<td>빠뜨린 칸을 한 번에 다 보여 준다</td>
+<td>이것만 있으면 알려 주는 때가 늦다</td>
+</tr>
+</tbody>
+</table></div>
+<p>위 코드는 둘째와 셋째를 합친 것입니다. 실무에서 가장 흔한 조합입니다.</p>
+<div class="box core">
+<p><strong>화면의 검사는 편의, 서버의 검사가 진짜입니다.</strong> 브라우저에서 도는 코드는 사용자가 바꾸거나 건너뛸 수 있습니다. 같은 규칙을 서버(9~11장)에서 <strong>한 번 더</strong> 검사해야 잘못된 값이 저장되지 않습니다. 화면 검사는 서버까지 가기 전에 빨리 알려 주는 역할입니다.</p>
+</div>
+<p>출처: <a href="https://react.dev/reference/react-dom/components/input">React 공식 문서 — <code>&lt;input&gt;</code></a> (<code>value</code> · <code>onChange</code> · <code>onBlur</code>), <a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-invalid">MDN — <code>aria-invalid</code></a></p>
+<hr />
+<h2>4. 합쳐 보기 — 장보기 목록</h2>
+<p>목록 · <code>key</code> · 조건부 렌더링 · 폼을 모두 써서 장보기 목록을 만듭니다. 6장 Todo 앱을 React로 다시 만든 것과 같습니다.</p>
+<pre><code class="language-jsx">import { useState } from &quot;react&quot;;
+
+function App() {
+  const [items, setItems] = useState([
+    { id: 1, name: &quot;우유&quot;, done: false },
+    { id: 2, name: &quot;달걀&quot;, done: true },
+  ]);
+  const [text, setText] = useState(&quot;&quot;);
+  const [onlyLeft, setOnlyLeft] = useState(false);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (text.trim() === &quot;&quot;) return;
+    setItems([...items, { id: Date.now(), name: text.trim(), done: false }]);
+    setText(&quot;&quot;);
+  }
+
+  function toggle(id) {
+    setItems(items.map((item) =&gt; (item.id === id ? { ...item, done: !item.done } : item)));
+  }
+
+  function remove(id) {
+    setItems(items.filter((item) =&gt; item.id !== id));
+  }
+
+  const shown = onlyLeft ? items.filter((item) =&gt; !item.done) : items;
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;장보기 목록&lt;/h1&gt;
+      &lt;form onSubmit={handleSubmit}&gt;
+        &lt;input value={text} onChange={(event) =&gt; setText(event.target.value)} placeholder=&quot;살 것&quot; /&gt;
+        &lt;button type=&quot;submit&quot;&gt;추가&lt;/button&gt;
+      &lt;/form&gt;
+      &lt;label&gt;
+        &lt;input type=&quot;checkbox&quot; checked={onlyLeft} onChange={(event) =&gt; setOnlyLeft(event.target.checked)} /&gt;
+        아직 안 산 것만 보기
+      &lt;/label&gt;
+      {shown.length === 0 ? (
+        &lt;p&gt;보여 줄 항목이 없습니다.&lt;/p&gt;
+      ) : (
+        &lt;ul&gt;
+          {shown.map((item) =&gt; (
+            &lt;li key={item.id}&gt;
+              &lt;input type=&quot;checkbox&quot; checked={item.done} onChange={() =&gt; toggle(item.id)} /&gt;
+              &lt;span style={{ textDecoration: item.done ? &quot;line-through&quot; : &quot;none&quot; }}&gt;{item.name}&lt;/span&gt;
+              &lt;button type=&quot;button&quot; onClick={() =&gt; remove(item.id)}&gt;삭제&lt;/button&gt;
+            &lt;/li&gt;
+          ))}
+        &lt;/ul&gt;
+      )}
+    &lt;/div&gt;
+  );
+}
+
+export default App;
+</code></pre>
+<p>화면 결과 ("두부"를 추가하고, 우유를 체크하고, "아직 안 산 것만 보기"를 체크한 뒤)</p>
+<pre><code class="language-text">장보기 목록
+[        ] [추가]
+☑ 아직 안 산 것만 보기
+• ☐ 두부 [삭제]
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>기능</th>
+<th>코드</th>
+<th>6장에서는</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>추가</td>
+<td><code>setItems([...items, 새 항목])</code></td>
+<td><code>todos.push(...)</code> 후 <code>render()</code></td>
+</tr>
+<tr>
+<td>완료 표시</td>
+<td><code>items.map(... { ...item, done: !item.done } ...)</code></td>
+<td><code>todos.map(...)</code> 후 <code>render()</code></td>
+</tr>
+<tr>
+<td>삭제</td>
+<td><code>items.filter((item) =&gt; item.id !== id)</code></td>
+<td><code>todos.filter(...)</code> 후 <code>render()</code></td>
+</tr>
+<tr>
+<td>줄마다 버튼 구별</td>
+<td><code>onClick={() =&gt; remove(item.id)}</code></td>
+<td>이벤트 위임 + <code>dataset.id</code></td>
+</tr>
+<tr>
+<td>제출 막기</td>
+<td><code>event.preventDefault()</code></td>
+<td>같다</td>
+</tr>
+</tbody>
+</table></div>
+<p>6장과 비교하면 <code>render()</code>가 사라졌고, 이벤트 위임 · <code>dataset</code>도 필요 없습니다. 버튼마다 <code>item.id</code>를 기억하는 화살표 함수를 직접 붙이기 때문입니다.</p>
+<p><code>shown</code>은 state가 아닙니다. <code>items</code>와 <code>onlyLeft</code>로 <strong>계산</strong>할 수 있으니 렌더링 때마다 새로 계산합니다(05절 6).</p>
+<blockquote>
+<p><code>id: Date.now()</code>는 지금 시각을 밀리초 숫자로 돌려줍니다. 사람이 1밀리초 안에 두 번 추가할 수는 없으니 연습용 <code>id</code>로 충분합니다. 실제 서비스에서는 서버(데이터베이스)가 <code>id</code>를 정합니다(9장).</p>
+</blockquote>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>배열은 <code>map</code>으로 JSX 목록으로 바꾸고, 바깥 태그에 <code>key={데이터.id}</code>를 붙인다. <code>index</code>는 쓰지 않는다.</li>
+<li>조건부 렌더링은 <code>&amp;&amp;</code>(참일 때만), 삼항(둘 중 하나), <code>if</code> + <code>return</code>(전체가 다를 때). <code>&amp;&amp;</code> 앞에는 불리언을 둔다.</li>
+<li>입력칸은 <code>value</code> + <code>onChange</code>로 state와 연결한다. 체크박스는 <code>checked</code> + <code>event.target.checked</code>.</li>
+<li>폼은 <code>onSubmit</code>에서 <code>event.preventDefault()</code> 후 처리한다.</li>
+<li>다른 state로 계산할 수 있는 값은 state로 만들지 않고 렌더링 때 계산한다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="05_state와-이벤트-처리.html"><span class="lbl">← 이전 절</span>state와 이벤트 처리</a><a class="nxt" href="07_useEffect로-API-불러오기.html"><span class="lbl">다음 절 →</span>useEffect로 API 불러오기, 로딩 · 에러 처리</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

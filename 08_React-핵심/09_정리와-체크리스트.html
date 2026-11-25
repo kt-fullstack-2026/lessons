@@ -1,0 +1,108 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정리와 체크리스트 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="08_따라하기-메모장-화면-만들기.html" data-next="10_실습문제와-힌트.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">8장 · React 핵심</span><span class="meta">9 / 10</span><span class="nav-btns"><a class="btn" href="08_따라하기-메모장-화면-만들기.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="10_실습문제와-힌트.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>8장 · React 핵심</b><a class="" href="01_이-장에서-배우는-것.html">화면을 컴포넌트로 나누고, 데이터가 바뀌면 다시 그린다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_Vite로-프로젝트-만들기-JSX.html">Vite로 프로젝트 만들기, JSX</a><a class="" href="04_컴포넌트와-props.html">컴포넌트와 props</a><a class="" href="05_state와-이벤트-처리.html">state와 이벤트 처리</a><a class="" href="06_리스트-조건부-렌더링-폼-입력.html">리스트 렌더링과 key, 조건부 렌더링, 폼 입력</a><a class="" href="07_useEffect로-API-불러오기.html">useEffect로 API 불러오기, 로딩 · 에러 처리</a><a class="" href="08_따라하기-메모장-화면-만들기.html">따라하기 — 메모장 화면 만들기 (목록 · 작성 · 삭제)</a><a class="cur" href="09_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="10_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">8장. React 핵심</p><h1>정리와 체크리스트</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>20분</span><span><b>개념 지도</b>전체 그림</span></div><h2>8장에서 배운 것</h2>
+<ul>
+<li><strong>React · Vite</strong> — React는 "데이터가 바뀌면 다시 그린다"를 대신 해 주는 라이브러리. 프로젝트는 <code>npm create vite@latest</code>로 만들고 <code>npm run dev</code>로 띄운다.</li>
+<li><strong>JSX</strong> — JavaScript 안의 화면 코드. <code>{ }</code> 안은 식. 바깥 태그 하나, 모든 태그 닫기, <code>className</code>, <code>style={{ }}</code>.</li>
+<li><strong>컴포넌트</strong> — JSX를 돌려주는 대문자 이름의 함수. 파일 하나에 하나, <code>export default</code> · <code>import</code>.</li>
+<li><strong>props</strong> — 부모가 주는 값. 구조 분해로 받고, 읽기만 한다. 태그 사이 내용은 <code>children</code>.</li>
+<li><strong>state</strong> — <code>useState</code>로 만드는 기억. set 함수로 바꾸면 컴포넌트가 다시 렌더링된다. 객체 · 배열은 새로 만들어 넘긴다.</li>
+<li><strong>이벤트</strong> — <code>onClick={함수}</code>. 값이 필요하면 <code>() =&gt; 함수(값)</code>. 함께 쓰는 state는 부모로 올리고 함수를 props로 내린다.</li>
+<li><strong>리스트 · 조건 · 폼</strong> — <code>map</code> + <code>key={id}</code>, <code>&amp;&amp;</code> · 삼항 · 일찍 <code>return</code>, <code>value</code> + <code>onChange</code>.</li>
+<li><strong>useEffect</strong> — 화면을 그린 뒤 할 일. <code>[]</code>는 한 번, <code>[값]</code>은 값이 바뀔 때마다. 로딩 · 에러 · 데이터 state 셋.</li>
+</ul>
+<hr />
+<h2>한눈에 보는 핵심</h2>
+<blockquote>
+<p><strong>화면은 state를 그린 결과다. 화면을 바꾸고 싶으면 state를 바꾼다</strong></p>
+<p><strong>값은 props로 위에서 아래로, 일은 함수 호출로 아래에서 위로</strong></p>
+</blockquote>
+<hr />
+<h2>자주 쓰는 것 한 장 요약</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>하고 싶은 일</th>
+<th>코드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>프로젝트 만들기 · 켜기</td>
+<td><code>npm create vite@latest 이름</code> → <code>npm install</code> → <code>npm run dev</code></td>
+</tr>
+<tr>
+<td>변수 값 보여 주기</td>
+<td><code>&lt;p&gt;{name}&lt;/p&gt;</code></td>
+</tr>
+<tr>
+<td>컴포넌트 만들기</td>
+<td><code>function MemoItem({ memo }) { return &lt;li&gt;...&lt;/li&gt;; }</code> + <code>export default MemoItem;</code></td>
+</tr>
+<tr>
+<td>컴포넌트 쓰기</td>
+<td><code>import MemoItem from "./components/MemoItem.jsx";</code> → <code>&lt;MemoItem memo={memo} /&gt;</code></td>
+</tr>
+<tr>
+<td>state 만들기</td>
+<td><code>const [count, setCount] = useState(0);</code></td>
+</tr>
+<tr>
+<td>이전 값으로 바꾸기</td>
+<td><code>setCount((prev) =&gt; prev + 1)</code></td>
+</tr>
+<tr>
+<td>배열 state에 추가 · 삭제</td>
+<td><code>setItems([...items, 새것])</code> · <code>setItems(items.filter((it) =&gt; it.id !== id))</code></td>
+</tr>
+<tr>
+<td>클릭</td>
+<td><code>&lt;button onClick={() =&gt; onDelete(memo.id)}&gt;</code></td>
+</tr>
+<tr>
+<td>목록</td>
+<td><code>{memos.map((memo) =&gt; &lt;MemoItem key={memo.id} memo={memo} /&gt;)}</code></td>
+</tr>
+<tr>
+<td>있을 때만 그리기</td>
+<td><code>{error &amp;&amp; &lt;p&gt;{error}&lt;/p&gt;}</code>, <code>{list.length &gt; 0 &amp;&amp; ...}</code></td>
+</tr>
+<tr>
+<td>입력칸 연결</td>
+<td><code>&lt;input value={title} onChange={(e) =&gt; setTitle(e.target.value)} /&gt;</code></td>
+</tr>
+<tr>
+<td>폼 제출</td>
+<td><code>&lt;form onSubmit={handleSubmit}&gt;</code> + <code>event.preventDefault();</code></td>
+</tr>
+<tr>
+<td>처음 한 번 API 요청</td>
+<td><code>useEffect(() =&gt; { async function load() { ... } load(); }, []);</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>체크리스트</h2>
+<p>말로 설명할 수 있으면 통과입니다. 오늘 퀴즈는 이 목록에서 나옵니다.</p>
+<ul>
+<li>[ ] 6장 <code>render()</code> 방식과 비교해 React가 대신 해 주는 일 두 가지를 말할 수 있다.</li>
+<li>[ ] <code>index.html</code>을 더블클릭하면 React 화면이 안 나오는 이유와, 대신 여는 주소를 말할 수 있다.</li>
+<li>[ ] <code>index.html</code> → <code>main.jsx</code> → <code>App.jsx</code>가 이어지는 순서를 말할 수 있다.</li>
+<li>[ ] JSX 규칙 다섯 가지와, <code>{ }</code> 안에 <code>if</code> 문을 못 넣는 이유를 말할 수 있다.</li>
+<li>[ ] 컴포넌트 이름을 대문자로 시작해야 하는 이유를 말할 수 있다.</li>
+<li>[ ] props와 state의 차이를 "누구의 값인가"로 설명할 수 있다.</li>
+<li>[ ] <code>let count</code>로는 화면이 안 바뀌고 <code>useState</code>로는 바뀌는 이유를 말할 수 있다.</li>
+<li>[ ] <code>onClick={handleClick()}</code>이 잘못된 이유를 말할 수 있다.</li>
+<li>[ ] 배열 state에 <code>push</code>를 쓰면 화면이 안 바뀌는 이유와 고치는 방법을 말할 수 있다.</li>
+<li>[ ] state를 부모로 끌어올리는 경우와, 자식이 부모의 state를 바꾸는 방법을 말할 수 있다.</li>
+<li>[ ] <code>key</code>에 <code>id</code>를 쓰고 <code>index</code>를 쓰지 않는 이유를 말할 수 있다.</li>
+<li>[ ] <code>{count &amp;&amp; ...}</code>에서 화면에 <code>0</code>이 나오는 이유를 말할 수 있다.</li>
+<li>[ ] 컴포넌트 본문에서 바로 <code>fetch</code>하면 생기는 일과, <code>useEffect</code>의 의존성 배열 <code>[]</code> · <code>[userId]</code>의 차이를 말할 수 있다.</li>
+<li>[ ] <code>loading</code> · <code>error</code> 두 state 대신 <code>status</code> 하나로 요청 상태를 두면 무엇이 좋은지, "불러오는 중이면서 실패" 화면이 생기는 예로 말할 수 있다.</li>
+<li>[ ] 메모장에서 <code>memos</code>를 <code>App</code>에, 입력칸 글자를 <code>MemoForm</code>에 둔 이유를 말할 수 있다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="08_따라하기-메모장-화면-만들기.html"><span class="lbl">← 이전 절</span>따라하기 — 메모장 화면 만들기 (목록 · 작성 · 삭제)</a><a class="nxt" href="10_실습문제와-힌트.html"><span class="lbl">다음 절 →</span>실습문제와 힌트 — 기본 · 필수 · 도전</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

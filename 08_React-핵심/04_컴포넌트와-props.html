@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>컴포넌트와 props — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="03_Vite로-프로젝트-만들기-JSX.html" data-next="05_state와-이벤트-처리.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">8장 · React 핵심</span><span class="meta">4 / 10</span><span class="nav-btns"><a class="btn" href="03_Vite로-프로젝트-만들기-JSX.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="05_state와-이벤트-처리.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>8장 · React 핵심</b><a class="" href="01_이-장에서-배우는-것.html">화면을 컴포넌트로 나누고, 데이터가 바뀌면 다시 그린다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_Vite로-프로젝트-만들기-JSX.html">Vite로 프로젝트 만들기, JSX</a><a class="cur" href="04_컴포넌트와-props.html">컴포넌트와 props</a><a class="" href="05_state와-이벤트-처리.html">state와 이벤트 처리</a><a class="" href="06_리스트-조건부-렌더링-폼-입력.html">리스트 렌더링과 key, 조건부 렌더링, 폼 입력</a><a class="" href="07_useEffect로-API-불러오기.html">useEffect로 API 불러오기, 로딩 · 에러 처리</a><a class="" href="08_따라하기-메모장-화면-만들기.html">따라하기 — 메모장 화면 만들기 (목록 · 작성 · 삭제)</a><a class="" href="09_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="10_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">8장. React 핵심</p><h1>컴포넌트와 props</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 40분</span><span><b>개념 지도</b>04 컴포넌트 · props</span></div><h2>1. 컴포넌트 = 화면 조각을 돌려주는 함수</h2>
+<p>쇼핑몰 첫 화면에는 <strong>상품 카드</strong>가 수십 장 있습니다. 카드마다 이름과 가격만 다르고 모양은 같습니다. 같은 HTML을 수십 번 복사하면, 카드 모양을 고칠 때 수십 곳을 고쳐야 합니다.</p>
+<p>React는 카드 하나를 <strong>함수 하나</strong>로 만들고, 다른 부분(이름 · 가격)만 넘겨서 여러 번 씁니다. 이 함수가 <strong>컴포넌트</strong>입니다. 4장에서 같은 계산을 함수로 묶어 여러 번 부른 것과 같습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>4장 함수</th>
+<th>React 컴포넌트</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>function add(a, b) { return a + b; }</code></td>
+<td><code>function ProductCard({ name, price }) { return &lt;div&gt;...&lt;/div&gt;; }</code></td>
+</tr>
+<tr>
+<td><code>add(1, 2)</code>로 부른다</td>
+<td><code>&lt;ProductCard name="키보드" price={39000} /&gt;</code>로 <strong>태그처럼</strong> 쓴다</td>
+</tr>
+<tr>
+<td>인자 <code>a</code>, <code>b</code></td>
+<td><strong>props</strong> <code>name</code>, <code>price</code></td>
+</tr>
+<tr>
+<td>숫자를 돌려준다</td>
+<td><strong>JSX(화면 조각)</strong>를 돌려준다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>컴포넌트 이름은 반드시 대문자로 시작합니다.</strong> React는 <code>&lt;div&gt;</code>처럼 소문자 태그는 HTML 태그로, <code>&lt;ProductCard&gt;</code>처럼 대문자 태그는 컴포넌트로 읽습니다. <code>function productCard()</code>로 만들면 화면에 나오지 않습니다.</p>
+</div>
+<hr />
+<h2>2. 컴포넌트를 파일로 나누기</h2>
+<p>컴포넌트는 보통 <strong>파일 하나에 하나</strong>씩 만들고, <code>src/components</code> 폴더에 모읍니다.</p>
+<ol>
+<li>VS Code 탐색기에서 <code>src</code> 폴더를 선택하고 <strong>새 폴더</strong> 버튼으로 <code>components</code> 폴더를 만듭니다.</li>
+<li><code>components</code> 폴더를 선택하고 <strong>새 파일</strong> 버튼으로 <code>ProductCard.jsx</code>를 만듭니다.</li>
+</ol>
+<pre><code class="language-text">src/
+├─ components/
+│  └─ ProductCard.jsx   ← 새로 만든 파일
+├─ App.jsx
+└─ main.jsx
+</code></pre>
+<p><code>src/components/ProductCard.jsx</code></p>
+<pre><code class="language-jsx">function ProductCard({ name, price, soldOut }) {
+  return (
+    &lt;div className=&quot;card&quot;&gt;
+      &lt;h2&gt;{name}&lt;/h2&gt;
+      &lt;p&gt;{price.toLocaleString()}원&lt;/p&gt;
+      {soldOut &amp;&amp; &lt;p className=&quot;sold-out&quot;&gt;품절&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+}
+
+export default ProductCard;
+</code></pre>
+<p><code>src/App.jsx</code></p>
+<pre><code class="language-jsx">import ProductCard from &quot;./components/ProductCard.jsx&quot;;
+
+function App() {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;오늘의 상품&lt;/h1&gt;
+      &lt;ProductCard name=&quot;키보드&quot; price={39000} soldOut={false} /&gt;
+      &lt;ProductCard name=&quot;마우스&quot; price={15000} soldOut={true} /&gt;
+      &lt;ProductCard name=&quot;모니터&quot; price={189000} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text">오늘의 상품
+키보드
+39,000원
+마우스
+15,000원
+품절
+모니터
+189,000원
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>export default ProductCard;</code></td>
+<td>이 파일의 대표로 내보낸다</td>
+</tr>
+<tr>
+<td><code>import ProductCard from "./components/ProductCard.jsx";</code></td>
+<td>가져온다. <code>./</code>는 지금 파일(<code>App.jsx</code>) 위치에서 시작(5장 07절)</td>
+</tr>
+<tr>
+<td><code>&lt;ProductCard ... /&gt;</code></td>
+<td>컴포넌트를 <strong>태그처럼</strong> 쓴다. 쓸 때마다 함수가 한 번 실행된다</td>
+</tr>
+<tr>
+<td><code>{soldOut &amp;&amp; &lt;p&gt;품절&lt;/p&gt;}</code></td>
+<td><code>soldOut</code>이 <code>true</code>일 때만 그린다(06절에서 자세히)</td>
+</tr>
+<tr>
+<td><code>price.toLocaleString()</code></td>
+<td>숫자에 천 단위 쉼표를 넣는다(<code>39000</code> → <code>39,000</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>3. props — 부모가 자식에게 주는 값</h2>
+<p><code>&lt;ProductCard name="키보드" price={39000} /&gt;</code>에서 <code>name</code>, <code>price</code>가 <strong>props</strong>입니다. React는 넘긴 값을 <strong>객체 하나</strong>로 묶어 컴포넌트 함수의 첫 번째 인자로 줍니다.</p>
+<pre><code class="language-jsx">// React가 실제로 넘기는 것
+ProductCard({ name: &quot;키보드&quot;, price: 39000, soldOut: false });
+</code></pre>
+<p>그래서 받는 쪽은 5장 05절에서 배운 <strong>객체 구조 분해</strong>로 필요한 키만 꺼냅니다.</p>
+<pre><code class="language-jsx">// 같은 뜻의 두 가지 쓰기
+function ProductCard(props) {
+  return &lt;h2&gt;{props.name}&lt;/h2&gt;;
+}
+
+function ProductCard({ name }) {   // ← 실무에서는 대부분 이 모양
+  return &lt;h2&gt;{name}&lt;/h2&gt;;
+}
+</code></pre>
+<h3>3-1. 값의 종류에 따라 넘기는 모양</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>넘기는 값</th>
+<th>쓰는 모양</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>문자열</td>
+<td>따옴표</td>
+<td><code>name="키보드"</code></td>
+</tr>
+<tr>
+<td>숫자 · 불리언 · 변수 · 계산식</td>
+<td><strong>중괄호</strong></td>
+<td><code>price={39000}</code>, <code>soldOut={true}</code>, <code>memo={memo}</code></td>
+</tr>
+<tr>
+<td>배열 · 객체</td>
+<td>중괄호</td>
+<td><code>tags={["새상품", "할인"]}</code></td>
+</tr>
+<tr>
+<td>함수</td>
+<td>중괄호</td>
+<td><code>onDelete={deleteMemo}</code> (05절)</td>
+</tr>
+<tr>
+<td>안 넘김</td>
+<td>—</td>
+<td>받는 쪽에서 <code>undefined</code>. 위의 "모니터"는 <code>soldOut</code>이 없어 품절 표시가 안 나온다</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><code>price="39000"</code>처럼 따옴표로 넘기면 <strong>문자열</strong>이 됩니다. 문자열에는 <code>toLocaleString()</code>을 써도 쉼표가 들어가지 않습니다. 숫자는 중괄호로 넘깁니다.</p>
+</blockquote>
+<h3>3-2. props는 읽기만 한다</h3>
+<pre><code class="language-jsx">function ProductCard({ name, price }) {
+  price = price * 0.9;   // ✗ 받은 props를 바꾸지 않는다
+  ...
+}
+</code></pre>
+<p>props는 <strong>부모의 것</strong>입니다. 자식이 바꾸면 부모가 가진 값과 화면이 서로 달라집니다. 할인 가격이 필요하면 <strong>새 변수</strong>를 만듭니다.</p>
+<pre><code class="language-jsx">const salePrice = price * 0.9;   // ✓ 새 변수
+</code></pre>
+<p>바꿔야 하는 값은 05절의 <strong>state</strong>로 만듭니다.</p>
+<hr />
+<h2>4. children — 태그 사이에 넣은 내용</h2>
+<p>컴포넌트 태그 <strong>사이에</strong> 넣은 내용은 <code>children</code>이라는 이름의 props로 들어옵니다. 테두리 상자처럼 "겉모양은 같고 안의 내용만 다른" 컴포넌트를 만들 때 씁니다.</p>
+<p><code>src/components/Box.jsx</code></p>
+<pre><code class="language-jsx">function Box({ title, children }) {
+  return (
+    &lt;section className=&quot;box&quot;&gt;
+      &lt;h2&gt;{title}&lt;/h2&gt;
+      {children}
+    &lt;/section&gt;
+  );
+}
+
+export default Box;
+</code></pre>
+<p><code>src/App.jsx</code></p>
+<pre><code class="language-jsx">import Box from &quot;./components/Box.jsx&quot;;
+
+function App() {
+  return (
+    &lt;div&gt;
+      &lt;Box title=&quot;공지&quot;&gt;
+        &lt;p&gt;내일은 9시에 시작합니다.&lt;/p&gt;
+      &lt;/Box&gt;
+      &lt;Box title=&quot;준비물&quot;&gt;
+        &lt;ul&gt;
+          &lt;li&gt;노트북&lt;/li&gt;
+          &lt;li&gt;충전기&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/Box&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text">공지
+내일은 9시에 시작합니다.
+준비물
+• 노트북
+• 충전기
+</code></pre>
+<hr />
+<h2>5. 컴포넌트를 어떻게 나누나</h2>
+<p>처음에는 "어디까지가 컴포넌트인가"가 가장 헷갈립니다. 아래 기준으로 나눕니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>기준</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>여러 번 반복</strong>되는 모양</td>
+<td>상품 카드, 메모 한 줄, 댓글 하나</td>
+</tr>
+<tr>
+<td><strong>하는 일이 다른</strong> 영역</td>
+<td>입력 폼, 목록, 머리글</td>
+</tr>
+<tr>
+<td>한 파일이 <strong>너무 길어</strong> 읽기 어렵다</td>
+<td>100줄이 넘으면 나눌 곳을 찾아본다</td>
+</tr>
+</tbody>
+</table></div>
+<p>08절 메모장은 이렇게 나눕니다. 01절 그림과 같습니다.</p>
+<pre><code class="language-text">App              전체. 메모 목록을 가진다
+├─ MemoForm      제목 · 내용 입력과 저장 버튼
+└─ MemoList      메모 목록
+   └─ MemoItem   메모 한 줄 (메모 수만큼 반복)
+</code></pre>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>컴포넌트는 JSX를 돌려주는 함수다. 이름은 대문자로 시작하고, 파일 하나에 하나씩 <code>src/components</code>에 둔다.</li>
+<li><code>export default</code>로 내보내고 <code>import</code>로 가져와 <code>&lt;이름 /&gt;</code> 태그처럼 쓴다.</li>
+<li>props는 부모가 주는 값이다. 문자열은 따옴표, 나머지는 중괄호로 넘기고, 받는 쪽은 구조 분해로 꺼낸다.</li>
+<li>props는 읽기만 한다. 바뀌는 값은 state(05절)로 만든다.</li>
+<li>태그 사이 내용은 <code>children</code>으로 받는다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="03_Vite로-프로젝트-만들기-JSX.html"><span class="lbl">← 이전 절</span>Vite로 프로젝트 만들기, JSX</a><a class="nxt" href="05_state와-이벤트-처리.html"><span class="lbl">다음 절 →</span>state와 이벤트 처리</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

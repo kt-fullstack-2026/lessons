@@ -1,0 +1,636 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>따라하기 — 메모장 화면 만들기 (목록 · 작성 · 삭제) — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="07_useEffect로-API-불러오기.html" data-next="09_정리와-체크리스트.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">8장 · React 핵심</span><span class="meta">8 / 10</span><span class="nav-btns"><a class="btn" href="07_useEffect로-API-불러오기.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="09_정리와-체크리스트.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>8장 · React 핵심</b><a class="" href="01_이-장에서-배우는-것.html">화면을 컴포넌트로 나누고, 데이터가 바뀌면 다시 그린다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_Vite로-프로젝트-만들기-JSX.html">Vite로 프로젝트 만들기, JSX</a><a class="" href="04_컴포넌트와-props.html">컴포넌트와 props</a><a class="" href="05_state와-이벤트-처리.html">state와 이벤트 처리</a><a class="" href="06_리스트-조건부-렌더링-폼-입력.html">리스트 렌더링과 key, 조건부 렌더링, 폼 입력</a><a class="" href="07_useEffect로-API-불러오기.html">useEffect로 API 불러오기, 로딩 · 에러 처리</a><a class="cur" href="08_따라하기-메모장-화면-만들기.html">따라하기 — 메모장 화면 만들기 (목록 · 작성 · 삭제)</a><a class="" href="09_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="10_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">8장. React 핵심</p><h1>따라하기 — 메모장 화면 만들기 (목록 · 작성 · 삭제)</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>2시간 20분</span><span><b>개념 지도</b>08 메모장</span></div><h2>목표</h2>
+<p>메모를 <strong>쓰고, 목록으로 보고, 지우는</strong> 메모장 화면을 만듭니다. 03~06절에서 배운 컴포넌트 · props · state · 리스트 · 폼을 모두 씁니다. 이 화면은 <strong>9장 11절에서 그대로 이어 씁니다.</strong> 9장에서 만든 Node.js 서버에 연결해, 새로고침해도 메모가 남게 합니다.</p>
+<figure class="figure">
+<p><img alt="완성된 메모장. 제목 &quot;메모장&quot; 아래 제목 입력칸, 내용 입력칸, 파란 저장 버튼. 그 아래 &quot;메모 3개&quot;와 메모 세 줄(회의 준비, React 복습, 장보기). 줄마다 제목 · 내용 · 날짜가 있고 오른쪽에 주황 삭제 버튼" src="img/memo_result.png" /></p>
+<figcaption>완성 화면. 메모 하나("회의 준비")를 추가한 모습입니다. 처음 열면 예시 메모 두 개가 보입니다.</figcaption>
+</figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>하는 일</th>
+<th>배운 절</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>프로젝트 만들기</td>
+<td>03절</td>
+</tr>
+<tr>
+<td>2</td>
+<td>CSS 붙여 넣기</td>
+<td>3장</td>
+</tr>
+<tr>
+<td>3</td>
+<td>컴포넌트 나누기 설계</td>
+<td>04절 5</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>MemoItem</code> — 메모 한 줄, 삭제 버튼</td>
+<td>04절, 05절 3</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>MemoList</code> — 목록 그리기</td>
+<td>06절 1 · 2</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>MemoForm</code> — 작성</td>
+<td>06절 3</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>App</code> — 메모 state와 추가 · 삭제, 함수를 props로</td>
+<td>05절 5 · 6</td>
+</tr>
+<tr>
+<td>8</td>
+<td>확인하기</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. 프로젝트 만들기</h2>
+<p>03절 2와 같은 순서입니다. 이번에는 이름이 <code>react-memo</code>입니다.</p>
+<p>VS Code에서 <strong>File → Open Folder</strong>로 <code>C:\workspace</code>를 열고, 터미널(<code>Ctrl + `</code>)에서 입력합니다.</p>
+<pre><code class="language-text">npm create vite@latest react-memo
+</code></pre>
+<p>React → JavaScript → Oxlint → <strong>No</strong>를 고릅니다.</p>
+<p><strong>File → Open Folder</strong>로 <code>C:\workspace\react-memo</code>를 열고, 터미널에서 차례로 입력합니다.</p>
+<pre><code class="language-text">npm install
+npm run dev
+</code></pre>
+<p><code>http://localhost:5173/</code>을 <code>Ctrl</code> + 클릭해 시작 화면이 나오는지 확인합니다.</p>
+<blockquote>
+<p>03~07절의 <code>react-basic</code> 개발 서버가 켜져 있으면 <code>react-memo</code>는 5174번으로 켜집니다. <code>react-basic</code> 터미널에서 <code>Ctrl + C</code>로 먼저 끄면 5173번을 씁니다. <strong>9장 서버는 5173번에서 오는 요청만 허락</strong>하도록 만들기 때문에, 메모장은 5173번으로 켜는 것이 좋습니다.</p>
+</blockquote>
+<hr />
+<h2>2. CSS 붙여 넣기</h2>
+<p>이번 장의 주제는 React라서 CSS는 그대로 붙여 넣습니다. 클래스 이름만 눈여겨봅니다.</p>
+<p><code>src/index.css</code> — 내용을 모두 지우고 아래로 바꿉니다.</p>
+<pre><code class="language-css">body {
+  margin: 0;
+  font-family: &quot;Malgun Gothic&quot;, sans-serif;
+  background: #f5f6f8;
+  color: #222;
+}
+</code></pre>
+<p><code>src/App.css</code> — 내용을 모두 지우고 아래로 바꿉니다.</p>
+<pre><code class="language-css">.memo-app {
+  max-width: 560px;
+  margin: 40px auto;
+  padding: 24px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.memo-app h1 {
+  margin: 0 0 16px;
+  font-size: 24px;
+}
+
+.memo-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.memo-form input,
+.memo-form textarea {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.memo-form textarea {
+  height: 80px;
+  resize: vertical;
+}
+
+.memo-form button {
+  align-self: flex-end;
+  padding: 8px 20px;
+  border: none;
+  border-radius: 6px;
+  background: #1f6feb;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.memo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.memo-item {
+  padding: 12px 0;
+  border-top: 1px solid #eee;
+}
+
+.memo-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.memo-item h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.memo-item p {
+  margin: 6px 0;
+  white-space: pre-wrap;
+}
+
+.memo-item small {
+  color: #888;
+}
+
+.memo-item button {
+  border: none;
+  background: none;
+  color: #c2410c;
+  cursor: pointer;
+}
+
+.empty {
+  color: #888;
+  text-align: center;
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>클래스</th>
+<th>붙는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>memo-app</code></td>
+<td>전체 흰 카드 (<code>App</code>)</td>
+</tr>
+<tr>
+<td><code>memo-form</code></td>
+<td>입력 폼 (<code>MemoForm</code>)</td>
+</tr>
+<tr>
+<td><code>memo-list</code></td>
+<td>목록 <code>&lt;ul&gt;</code> (<code>MemoList</code>)</td>
+</tr>
+<tr>
+<td><code>memo-item</code>, <code>memo-item-head</code></td>
+<td>메모 한 줄과 제목 · 삭제 버튼 줄 (<code>MemoItem</code>)</td>
+</tr>
+<tr>
+<td><code>empty</code></td>
+<td>메모가 없을 때 안내 문구 (<code>MemoList</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><code>.memo-item p</code>의 <code>white-space: pre-wrap</code>은 내용에 넣은 <strong>줄바꿈을 화면에도 그대로</strong> 보여 줍니다. 이 줄이 없으면 여러 줄로 쓴 내용이 한 줄로 붙어 나옵니다.</p>
+</blockquote>
+<hr />
+<h2>3. 컴포넌트 나누기 설계</h2>
+<p>코드를 쓰기 전에 화면을 컴포넌트로 나누고, <strong>state를 어디에 둘지</strong> 먼저 정합니다. 01절 그림과 같습니다.</p>
+<pre><code class="language-text">App              state: memos         함수: addMemo, deleteMemo
+├─ MemoForm      state: title, content   props: onAdd
+└─ MemoList      props: memos, onDelete
+   └─ MemoItem   props: memo, onDelete    (메모 수만큼)
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>질문</th>
+<th>답</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>메모 목록(<code>memos</code>)은 어디에?</td>
+<td><code>App</code></td>
+<td><code>MemoForm</code>(추가)과 <code>MemoList</code>(보여 주기 · 삭제)가 <strong>함께</strong> 쓴다 → 공통 부모(05절 6)</td>
+</tr>
+<tr>
+<td>입력칸 글자(<code>title</code>, <code>content</code>)는 어디에?</td>
+<td><code>MemoForm</code></td>
+<td>입력 폼 안에서만 쓴다</td>
+</tr>
+<tr>
+<td>메모 한 개의 모양은?</td>
+<td><code>{ id, title, content, createdAt }</code></td>
+<td><code>id</code>는 <code>key</code>와 삭제에, <code>createdAt</code>은 날짜 표시에 쓴다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>메모 한 개의 모양을 기억해 둡니다.</strong> 9장에서 만드는 서버도 똑같은 모양으로 메모를 주고받습니다.</p>
+<pre><code class="language-js">{ id: 1, title: &quot;React 복습&quot;, content: &quot;props와 state 차이 정리하기&quot;, createdAt: &quot;2026-10-16T09:00:00.000Z&quot; }
+</code></pre>
+</div>
+<ol>
+<li>탐색기에서 <code>src</code> 폴더를 선택하고 <strong>새 폴더</strong> 버튼으로 <code>components</code> 폴더를 만듭니다.</li>
+<li><code>components</code> 폴더에 <strong>새 파일</strong> 버튼으로 <code>MemoForm.jsx</code>, <code>MemoList.jsx</code>, <code>MemoItem.jsx</code>를 만듭니다.</li>
+</ol>
+<pre><code class="language-text">src/
+├─ components/
+│  ├─ MemoForm.jsx
+│  ├─ MemoItem.jsx
+│  └─ MemoList.jsx
+├─ App.css
+├─ App.jsx
+├─ index.css
+└─ main.jsx
+</code></pre>
+<hr />
+<h2>4. MemoItem — 메모 한 줄</h2>
+<p>가장 작은 조각부터 만듭니다.</p>
+<p><code>src/components/MemoItem.jsx</code></p>
+<pre><code class="language-jsx">function MemoItem({ memo, onDelete }) {
+  return (
+    &lt;li className=&quot;memo-item&quot;&gt;
+      &lt;div className=&quot;memo-item-head&quot;&gt;
+        &lt;h2&gt;{memo.title}&lt;/h2&gt;
+        &lt;button type=&quot;button&quot; onClick={() =&gt; onDelete(memo.id)}&gt;
+          삭제
+        &lt;/button&gt;
+      &lt;/div&gt;
+      &lt;p&gt;{memo.content}&lt;/p&gt;
+      &lt;small&gt;{memo.createdAt.slice(0, 10)}&lt;/small&gt;
+    &lt;/li&gt;
+  );
+}
+
+export default MemoItem;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ memo, onDelete }</code></td>
+<td>부모가 준 메모 하나와 삭제 함수(04절 3)</td>
+</tr>
+<tr>
+<td><code>{memo.title}</code>, <code>{memo.content}</code></td>
+<td>메모 객체의 값을 꺼내 보여 준다</td>
+</tr>
+<tr>
+<td><code>memo.createdAt.slice(0, 10)</code></td>
+<td><code>"2026-10-16T09:00:00.000Z"</code>에서 앞 10글자(날짜)만</td>
+</tr>
+<tr>
+<td><code>onClick={() =&gt; onDelete(memo.id)}</code></td>
+<td>누르면 <strong>이 메모의 id</strong>로 부모의 삭제 함수를 부른다(05절 3)</td>
+</tr>
+<tr>
+<td><code>type="button"</code></td>
+<td>폼 안의 버튼은 기본이 <strong>제출</strong>이다. 제출 버튼이 아니면 <code>type="button"</code>을 붙이는 습관을 들인다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>5. MemoList — 목록 그리기</h2>
+<p><code>src/components/MemoList.jsx</code></p>
+<pre><code class="language-jsx">import MemoItem from &quot;./MemoItem.jsx&quot;;
+
+function MemoList({ memos, onDelete }) {
+  if (memos.length === 0) {
+    return &lt;p className=&quot;empty&quot;&gt;메모가 없습니다. 첫 메모를 써 보세요.&lt;/p&gt;;
+  }
+
+  return (
+    &lt;&gt;
+      &lt;p&gt;메모 {memos.length}개&lt;/p&gt;
+      &lt;ul className=&quot;memo-list&quot;&gt;
+        {memos.map((memo) =&gt; (
+          &lt;MemoItem key={memo.id} memo={memo} onDelete={onDelete} /&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/&gt;
+  );
+}
+
+export default MemoList;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>if (memos.length === 0) return ...</code></td>
+<td>메모가 없으면 안내 문구만(06절 2, <code>if</code> + 일찍 <code>return</code>)</td>
+</tr>
+<tr>
+<td><code>memos.map((memo) =&gt; &lt;MemoItem ... /&gt;)</code></td>
+<td>메모마다 <code>MemoItem</code> 하나(06절 1)</td>
+</tr>
+<tr>
+<td><code>key={memo.id}</code></td>
+<td>이름표는 <strong>컴포넌트 태그</strong>에 붙인다. <code>MemoItem</code> 안의 <code>&lt;li&gt;</code>가 아니다</td>
+</tr>
+<tr>
+<td><code>onDelete={onDelete}</code></td>
+<td>받은 삭제 함수를 <strong>그대로</strong> 자식에게 넘긴다</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>MemoList</code>는 삭제 함수를 직접 쓰지 않고 <code>MemoItem</code>에 건네기만 합니다. 함수도 값처럼 props로 여러 단계를 내려보낼 수 있습니다.</p>
+<hr />
+<h2>6. MemoForm — 메모 작성</h2>
+<p><code>src/components/MemoForm.jsx</code></p>
+<pre><code class="language-jsx">import { useState } from &quot;react&quot;;
+
+function MemoForm({ onAdd }) {
+  const [title, setTitle] = useState(&quot;&quot;);
+  const [content, setContent] = useState(&quot;&quot;);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (title.trim() === &quot;&quot;) {
+      alert(&quot;제목을 입력하세요&quot;);
+      return;
+    }
+    onAdd(title.trim(), content.trim());
+    setTitle(&quot;&quot;);
+    setContent(&quot;&quot;);
+  }
+
+  return (
+    &lt;form className=&quot;memo-form&quot; onSubmit={handleSubmit}&gt;
+      &lt;input
+        value={title}
+        onChange={(event) =&gt; setTitle(event.target.value)}
+        placeholder=&quot;제목&quot;
+      /&gt;
+      &lt;textarea
+        value={content}
+        onChange={(event) =&gt; setContent(event.target.value)}
+        placeholder=&quot;내용&quot;
+      /&gt;
+      &lt;button type=&quot;submit&quot;&gt;저장&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+
+export default MemoForm;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+<th>배운 절</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>useState("")</code> 두 개</td>
+<td>제목 · 내용 입력칸의 글자</td>
+<td>06절 3</td>
+</tr>
+<tr>
+<td><code>value={title}</code> + <code>onChange</code></td>
+<td>입력칸과 state 연결(제어 컴포넌트)</td>
+<td>06절 3</td>
+</tr>
+<tr>
+<td><code>event.preventDefault()</code></td>
+<td>제출해도 새로고침되지 않게</td>
+<td>6장 05절</td>
+</tr>
+<tr>
+<td><code>title.trim() === ""</code></td>
+<td>공백만 넣으면 저장하지 않는다</td>
+<td>6장 06절</td>
+</tr>
+<tr>
+<td><code>onAdd(title.trim(), content.trim())</code></td>
+<td>부모(<code>App</code>)의 <code>addMemo</code>를 부른다</td>
+<td>05절 6</td>
+</tr>
+<tr>
+<td><code>setTitle(""); setContent("");</code></td>
+<td>저장 뒤 입력칸 비우기. state를 비우면 입력칸도 비워진다</td>
+<td>06절 3</td>
+</tr>
+</tbody>
+</table></div>
+<p>6장 Todo에서는 입력칸을 비울 때 <code>input.value = ""</code>처럼 <strong>화면을 직접</strong> 고쳤습니다. 여기서는 <strong>state만</strong> 비웁니다. 입력칸은 언제나 state를 보여 주니 저절로 비워집니다.</p>
+<p>아직 <code>App</code>에서 <code>MemoForm</code>을 쓰지 않아 브라우저 화면은 그대로입니다. 7단계에서 <code>App</code>에 넣으면 보입니다.</p>
+<hr />
+<h2>7. App — 메모 state와 추가 · 삭제</h2>
+<p><code>src/App.jsx</code> — 내용을 모두 지우고 아래로 바꿉니다.</p>
+<pre><code class="language-jsx">import { useState } from &quot;react&quot;;
+import MemoForm from &quot;./components/MemoForm.jsx&quot;;
+import MemoList from &quot;./components/MemoList.jsx&quot;;
+import &quot;./App.css&quot;;
+
+const sampleMemos = [
+  { id: 1, title: &quot;React 복습&quot;, content: &quot;props와 state 차이 정리하기&quot;, createdAt: &quot;2026-10-16T09:00:00.000Z&quot; },
+  { id: 2, title: &quot;장보기&quot;, content: &quot;우유, 달걀&quot;, createdAt: &quot;2026-10-16T10:30:00.000Z&quot; },
+];
+
+function App() {
+  const [memos, setMemos] = useState(sampleMemos);
+
+  function addMemo(title, content) {
+    const newMemo = {
+      id: Date.now(),
+      title,
+      content,
+      createdAt: new Date().toISOString(),
+    };
+    setMemos([newMemo, ...memos]);
+  }
+
+  function deleteMemo(id) {
+    setMemos(memos.filter((memo) =&gt; memo.id !== id));
+  }
+
+  return (
+    &lt;main className=&quot;memo-app&quot;&gt;
+      &lt;h1&gt;메모장&lt;/h1&gt;
+      &lt;MemoForm onAdd={addMemo} /&gt;
+      &lt;MemoList memos={memos} onDelete={deleteMemo} /&gt;
+    &lt;/main&gt;
+  );
+}
+
+export default App;
+</code></pre>
+<p>저장하면 브라우저에 완성 화면이 나옵니다. 4~6단계에서 만든 세 컴포넌트를 <code>App</code>이 모두 쓰기 때문입니다. 화면이 하얗게 비어 있으면 <code>import</code> 줄의 파일 이름과 <code>components</code> 폴더의 파일 이름이 같은지 확인합니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+<th>배운 절</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sampleMemos</code></td>
+<td>처음 보여 줄 예시 메모. 컴포넌트 <strong>밖</strong>에 둔다(다시 렌더링할 때마다 새로 만들 필요가 없다)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>useState(sampleMemos)</code></td>
+<td>메모 목록 state. 처음 값은 예시 메모</td>
+<td>05절 2</td>
+</tr>
+<tr>
+<td><code>id: Date.now()</code></td>
+<td>연습용 고유 번호. 9장부터는 서버가 정한다</td>
+<td>06절 4</td>
+</tr>
+<tr>
+<td><code>createdAt: new Date().toISOString()</code></td>
+<td>지금 시각을 <code>"2026-10-16T09:00:00.000Z"</code> 모양 글자로</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>setMemos([newMemo, ...memos])</code></td>
+<td><strong>새 메모를 맨 앞에</strong> 둔 새 배열</td>
+<td>05절 5</td>
+</tr>
+<tr>
+<td><code>memos.filter((memo) =&gt; memo.id !== id)</code></td>
+<td>그 id만 뺀 새 배열</td>
+<td>05절 5</td>
+</tr>
+<tr>
+<td><code>&lt;MemoForm onAdd={addMemo} /&gt;</code></td>
+<td>추가 함수를 폼에게</td>
+<td>05절 6</td>
+</tr>
+<tr>
+<td><code>&lt;MemoList memos={memos} onDelete={deleteMemo} /&gt;</code></td>
+<td>목록과 삭제 함수를 목록에게</td>
+<td>05절 6</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><code>toISOString()</code>은 <strong>세계 표준시(UTC)</strong>로 적습니다. 한국 시각보다 9시간 늦어서, 오전 9시 전에 쓴 메모는 날짜가 <strong>하루 전</strong>으로 보입니다. 9장부터는 서버(데이터베이스)가 시각을 정합니다.</p>
+</blockquote>
+<hr />
+<h2>8. 확인하기</h2>
+<p>저장하고 브라우저에서 아래를 확인합니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>확인</th>
+<th>기대 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>처음 화면</td>
+<td>"메모 2개", React 복습 · 장보기</td>
+</tr>
+<tr>
+<td>제목 없이 저장</td>
+<td>"제목을 입력하세요" 알림, 목록 그대로</td>
+</tr>
+<tr>
+<td>제목 <code>회의 준비</code>, 내용 두 줄 입력 후 저장</td>
+<td>맨 위에 추가, 내용 줄바꿈 유지, "메모 3개", 입력칸 비워짐</td>
+</tr>
+<tr>
+<td>장보기의 삭제</td>
+<td>장보기만 사라지고 "메모 2개"</td>
+</tr>
+<tr>
+<td>모두 삭제</td>
+<td>"메모가 없습니다. 첫 메모를 써 보세요."</td>
+</tr>
+<tr>
+<td>새로고침(F5)</td>
+<td><strong>예시 메모 두 개로 돌아간다</strong> (아래 설명)</td>
+</tr>
+</tbody>
+</table></div>
+<p>새로고침하면 쓴 메모가 사라집니다. state는 <strong>브라우저 메모리</strong>에만 있기 때문입니다. 7장 06절의 localStorage에 저장하면 내 브라우저에는 남지만, 다른 PC나 다른 사람은 볼 수 없습니다. 그래서 <strong>9장에서 서버와 데이터베이스에 저장</strong>합니다.</p>
+<hr />
+<h2>9. 6장 Todo와 비교</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>6장 Todo (DOM)</th>
+<th>8장 메모장 (React)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>데이터</td>
+<td><code>let todos = [...]</code></td>
+<td><code>const [memos, setMemos] = useState(...)</code></td>
+</tr>
+<tr>
+<td>다시 그리기</td>
+<td><code>render()</code> 직접 호출</td>
+<td><code>setMemos(...)</code>만 부르면 React가</td>
+</tr>
+<tr>
+<td>화면 만들기</td>
+<td><code>createElement</code> · <code>textContent</code> · <code>append</code></td>
+<td>JSX</td>
+</tr>
+<tr>
+<td>화면 나누기</td>
+<td><code>render()</code> 함수 하나</td>
+<td>컴포넌트 네 개, 파일 네 개</td>
+</tr>
+<tr>
+<td>줄마다 버튼 구별</td>
+<td>이벤트 위임 + <code>dataset.id</code></td>
+<td><code>onClick={() =&gt; onDelete(memo.id)}</code></td>
+</tr>
+<tr>
+<td>입력칸 비우기</td>
+<td><code>input.value = ""</code></td>
+<td><code>setTitle("")</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>원리는 같습니다. "데이터를 바꾸면 → 화면은 데이터를 그대로 그린다."</strong> React는 그 "다시 그리기"를 대신 해 주고, 화면을 조각으로 나눌 수 있게 해 줍니다.</p>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>만들기 전에 컴포넌트를 나누고 state 자리를 정한다. 함께 쓰는 <code>memos</code>는 <code>App</code>, 폼 입력은 <code>MemoForm</code>.</li>
+<li>목록 · 추가 · 삭제는 <code>map</code> · <code>[새것, ...기존]</code> · <code>filter</code>로 새 배열을 만들어 set 함수에 넘긴다.</li>
+<li>자식은 부모가 준 함수(<code>onAdd</code>, <code>onDelete</code>)를 불러 부모의 state를 바꾼다.</li>
+<li>메모 모양 <code>{ id, title, content, createdAt }</code>은 9장 서버에서도 그대로 쓴다.</li>
+<li>state는 새로고침하면 사라진다. 영구 저장은 9장 서버 · 데이터베이스가 맡는다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="07_useEffect로-API-불러오기.html"><span class="lbl">← 이전 절</span>useEffect로 API 불러오기, 로딩 · 에러 처리</a><a class="nxt" href="09_정리와-체크리스트.html"><span class="lbl">다음 절 →</span>정리와 체크리스트</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

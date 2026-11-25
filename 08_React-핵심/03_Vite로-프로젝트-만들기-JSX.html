@@ -1,0 +1,395 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vite로 프로젝트 만들기, JSX — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="02_용어-정리.html" data-next="04_컴포넌트와-props.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">8장 · React 핵심</span><span class="meta">3 / 10</span><span class="nav-btns"><a class="btn" href="02_용어-정리.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="04_컴포넌트와-props.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>8장 · React 핵심</b><a class="" href="01_이-장에서-배우는-것.html">화면을 컴포넌트로 나누고, 데이터가 바뀌면 다시 그린다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="cur" href="03_Vite로-프로젝트-만들기-JSX.html">Vite로 프로젝트 만들기, JSX</a><a class="" href="04_컴포넌트와-props.html">컴포넌트와 props</a><a class="" href="05_state와-이벤트-처리.html">state와 이벤트 처리</a><a class="" href="06_리스트-조건부-렌더링-폼-입력.html">리스트 렌더링과 key, 조건부 렌더링, 폼 입력</a><a class="" href="07_useEffect로-API-불러오기.html">useEffect로 API 불러오기, 로딩 · 에러 처리</a><a class="" href="08_따라하기-메모장-화면-만들기.html">따라하기 — 메모장 화면 만들기 (목록 · 작성 · 삭제)</a><a class="" href="09_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="10_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">8장. React 핵심</p><h1>Vite로 프로젝트 만들기, JSX</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>2시간</span><span><b>개념 지도</b>03 Vite · JSX</span></div><h2>1. React는 무엇을 대신해 주나</h2>
+<p>6장 Todo 앱은 이렇게 움직였습니다.</p>
+<ol>
+<li>버튼을 누르면 <code>todos</code> 배열을 바꾼다.</li>
+<li><code>render()</code>를 <strong>직접</strong> 부른다.</li>
+<li><code>render()</code>는 목록을 <strong>전부 지우고</strong> <code>createElement</code>로 다시 만든다.</li>
+</ol>
+<p>이 방식에는 불편한 점이 두 가지 있습니다.</p>
+<ul>
+<li><code>render()</code>를 부르는 것을 잊으면 화면이 안 바뀝니다.</li>
+<li>화면이 커지면 <code>render()</code> 하나가 너무 길어집니다. 목록 · 입력칸 · 개수 표시를 한 함수에서 다 그려야 합니다.</li>
+</ul>
+<p>React는 이 두 가지를 해결합니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>6장 방식</th>
+<th>React 방식</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>데이터를 바꾸고 <code>render()</code>를 <strong>직접</strong> 부른다</td>
+<td>state를 바꾸면 React가 <strong>알아서</strong> 다시 그린다</td>
+</tr>
+<tr>
+<td><code>render()</code> 하나가 화면 전체를 그린다</td>
+<td>화면을 <strong>컴포넌트</strong>로 나눠 각자 자기 부분을 그린다</td>
+</tr>
+<tr>
+<td><code>createElement</code> · <code>textContent</code>로 하나씩 만든다</td>
+<td><strong>JSX</strong>로 HTML처럼 쓴다</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>화면을 "어떻게 바꿀지" 순서대로 쓰는 6장 방식을 <strong>명령형</strong>, "이 데이터면 화면은 이렇다"만 쓰는 React 방식을 <strong>선언형</strong>이라고 부릅니다. 엑셀에서 합계 칸에 <code>=SUM(A1:A3)</code>을 적어 두면, 숫자를 바꿀 때마다 합계가 저절로 바뀌는 것과 비슷합니다.</p>
+</blockquote>
+<p>출처: <a href="https://ko.react.dev/learn/describing-the-ui">React 공식 문서 — UI 표현하기</a></p>
+<hr />
+<h2>2. Vite로 프로젝트 만들기</h2>
+<p>React 프로젝트는 <strong>Vite</strong>로 만듭니다. 예전에는 Create React App(CRA)을 많이 썼지만, React 팀이 2025년 2월에 <strong>새 프로젝트에는 CRA를 쓰지 말라</strong>고 발표했습니다. 지금은 Vite가 가장 많이 쓰입니다. 옛 자료에서 <code>npx create-react-app</code>을 보면 옛 방식이라고 이해하면 됩니다.</p>
+<p>출처: <a href="https://react.dev/blog/2025/02/14/sunsetting-create-react-app">React 블로그 — Sunsetting Create React App (2025-02-14)</a>, <a href="https://ko.vite.dev/guide/">Vite 공식 문서 — 시작하기</a></p>
+<h3>2-1. 프로젝트 만들기</h3>
+<ol>
+<li>VS Code 메뉴 <strong>File → Open Folder</strong>로 <code>C:\workspace</code> 폴더를 엽니다.</li>
+<li>메뉴 <strong>Terminal → New Terminal</strong>(<code>Ctrl + `</code>)을 엽니다. 터미널이 <code>C:\workspace</code>에서 시작합니다.</li>
+<li>아래를 입력하고 <code>Enter</code>를 누릅니다. <code>react-basic</code>은 만들 폴더 이름입니다.</li>
+</ol>
+<pre><code class="language-text">npm create vite@latest react-basic
+</code></pre>
+<p>처음이면 <code>Need to install the following packages: create-vite@9.x</code> 아래 <code>Ok to proceed? (y)</code>가 나옵니다. <code>y</code>를 누르고 <code>Enter</code>를 누릅니다(프로젝트를 만들어 주는 도구를 내려받는다는 뜻). 이 도구의 버전이 9라고 나와도, 만들어지는 프로젝트의 <strong>Vite는 8</strong>입니다. 도구와 Vite는 버전을 따로 셉니다.</p>
+<p>질문이 차례로 나옵니다. <strong>방향키</strong>로 고르고 <code>Enter</code>를 누릅니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>질문</th>
+<th>고를 것</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Select a framework</td>
+<td><strong>React</strong></td>
+<td>어떤 화면 도구를 쓸지</td>
+</tr>
+<tr>
+<td>Select a variant</td>
+<td><strong>JavaScript</strong></td>
+<td>언어. TypeScript는 9장에서 배운다. 바로 아래의 <code>JavaScript + React Compiler</code>가 아니라 <code>+</code>가 붙지 않은 <strong>JavaScript</strong>를 고른다</td>
+</tr>
+<tr>
+<td>Which linter to use?</td>
+<td><strong>Oxlint</strong> (그대로 <code>Enter</code>)</td>
+<td>코드 검사 도구. 이 과정에서는 쓰지 않는다</td>
+</tr>
+<tr>
+<td>Install with npm and start now?</td>
+<td><strong>No</strong></td>
+<td>설치는 다음 단계에서 직접 한다</td>
+</tr>
+</tbody>
+</table></div>
+<p>화면에 아래처럼 나오면 성공입니다.</p>
+<pre><code class="language-text">◇  Scaffolding project in C:\workspace\react-basic...
+└  Done. Now run:
+
+  cd react-basic
+  npm install
+  npm run dev
+</code></pre>
+<div class="box more">
+<p><strong><code>npm</code>을 입력했는데 "이 시스템에서 스크립트를 실행할 수 없으므로 ... npm.ps1 파일을 로드할 수 없습니다"가 나오면</strong>: VS Code 터미널의 기본 셸인 PowerShell이 스크립트 실행을 막은 것입니다. 터미널에 아래 한 줄을 입력하고 <code>Y</code>를 누른 뒤 다시 시도합니다. 내 계정에서만 허용하는 설정입니다.</p>
+<pre><code class="language-text">Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+</code></pre>
+<p>출처: <a href="https://learn.microsoft.com/ko-kr/powershell/module/microsoft.powershell.core/about/about_execution_policies">Microsoft Learn — about_Execution_Policies</a></p>
+</div>
+<h3>2-2. 설치하고 개발 서버 켜기</h3>
+<ol>
+<li>메뉴 <strong>File → Open Folder</strong>로 방금 생긴 <code>C:\workspace\react-basic</code> 폴더를 엽니다. 이제부터 이 폴더가 작업 폴더입니다.</li>
+<li>터미널을 다시 열고(<code>Ctrl + `</code>) 아래를 입력합니다. <code>package.json</code>에 적힌 React · Vite를 내려받습니다(5장 07절).</li>
+</ol>
+<pre><code class="language-text">npm install
+</code></pre>
+<p>이어서 개발 서버를 켭니다.</p>
+<pre><code class="language-text">npm run dev
+</code></pre>
+<p>아래처럼 나오면 <code>http://localhost:5173/</code>을 <code>Ctrl</code> + 클릭합니다. 브라우저에 Vite + React 시작 화면이 열립니다.</p>
+<pre><code class="language-text">  VITE v8.x.x  ready in 300 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>할 일</th>
+<th>방법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>개발 서버 끄기</td>
+<td>터미널을 클릭하고 <code>Ctrl + C</code></td>
+</tr>
+<tr>
+<td>다음 날 다시 켜기</td>
+<td>VS Code로 <code>react-basic</code> 폴더를 열고 터미널에서 <code>npm run dev</code> (<code>npm install</code>은 처음 한 번만)</td>
+</tr>
+<tr>
+<td>5173번이 이미 쓰이고 있으면</td>
+<td>Vite가 5174번처럼 다음 번호로 켠다. 터미널에 나온 주소로 들어간다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>개발 서버가 켜져 있어야 화면이 보입니다.</strong> 터미널을 닫거나 <code>Ctrl + C</code>를 누르면 브라우저 화면도 더 이상 바뀌지 않습니다. <code>index.html</code>을 더블클릭해서 열면 <strong>빈 화면</strong>만 나옵니다. 브라우저는 JSX를 읽지 못하고, Vite 개발 서버가 JSX를 브라우저가 읽는 JavaScript로 바꿔 주기 때문입니다.</p>
+</div>
+<hr />
+<h2>3. 생긴 파일 살펴보기</h2>
+<pre><code class="language-text">react-basic/
+├─ node_modules/      내려받은 패키지 (Git에 올리지 않음)
+├─ public/            그대로 쓰는 파일 (아이콘 등)
+├─ src/
+│  ├─ assets/         이미지
+│  ├─ App.css         App 화면 꾸미기
+│  ├─ App.jsx         ★ 첫 번째 컴포넌트. 여기를 고친다
+│  ├─ index.css       전체 꾸미기
+│  └─ main.jsx        시작 파일. App을 #root에 붙인다
+├─ index.html         유일한 HTML 파일
+├─ package.json       프로젝트 설명서 (5장 07절)
+└─ vite.config.js     Vite 설정
+</code></pre>
+<p>세 파일이 이어지는 순서를 보겠습니다.</p>
+<p><code>index.html</code> (일부)</p>
+<pre><code class="language-html">&lt;body&gt;
+  &lt;div id=&quot;root&quot;&gt;&lt;/div&gt;
+  &lt;script type=&quot;module&quot; src=&quot;/src/main.jsx&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+</code></pre>
+<p><code>src/main.jsx</code></p>
+<pre><code class="language-jsx">import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.jsx'
+
+createRoot(document.getElementById('root')).render(
+  &lt;StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/StrictMode&gt;,
+)
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>순서</th>
+<th>하는 일</th>
+<th>6장에서 비슷한 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td><code>index.html</code>에는 빈 <code>&lt;div id="root"&gt;</code> 하나만 있다</td>
+<td>빈 <code>&lt;ul id="todo-list"&gt;</code></td>
+</tr>
+<tr>
+<td>②</td>
+<td><code>main.jsx</code>가 <code>#root</code>를 찾는다</td>
+<td><code>document.querySelector("#todo-list")</code></td>
+</tr>
+<tr>
+<td>③</td>
+<td>그 안에 <code>App</code> 컴포넌트를 그린다</td>
+<td><code>render()</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>이 장에서 고치는 파일은 <code>src</code> 폴더 안의 파일뿐입니다.</strong> <code>main.jsx</code>도 건드리지 않습니다. <code>StrictMode</code>는 개발 중에 실수를 찾도록 도와주는 감싸개입니다(07절에서 다시 나옵니다).</p>
+<blockquote>
+<p>Vite가 만든 파일은 작은따옴표(<code>'</code>)를 쓰고 줄 끝에 세미콜론(<code>;</code>)이 없습니다. 이 교안은 4장부터 써 온 큰따옴표 · 세미콜론을 씁니다. 둘 다 맞는 문법입니다. 들여쓰기는 React 코드에서 흔히 쓰는 <strong>2칸</strong>으로 맞춥니다.</p>
+</blockquote>
+<hr />
+<h2>4. 시작 화면 비우고 첫 화면 만들기</h2>
+<p><code>src/index.css</code> — 내용을 모두 지우고 아래로 바꿉니다.</p>
+<pre><code class="language-css">body {
+  margin: 20px;
+  font-family: &quot;Malgun Gothic&quot;, sans-serif;
+}
+</code></pre>
+<p><code>src/App.css</code> — 내용을 모두 지웁니다(빈 파일로 저장). 03~07절에서는 꾸미기를 하지 않습니다.</p>
+<p><code>src/App.jsx</code> — 내용을 모두 지우고 아래로 바꾼 뒤 저장(<code>Ctrl + S</code>)합니다.</p>
+<pre><code class="language-jsx">function App() {
+  const name = &quot;구르미&quot;;
+  const chapter = 8;
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;안녕하세요, {name}님&lt;/h1&gt;
+      &lt;p&gt;오늘은 {chapter}장을 공부합니다.&lt;/p&gt;
+      &lt;p&gt;1 + 2 = {1 + 2}&lt;/p&gt;
+      &lt;p&gt;이름 글자 수: {name.length}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;
+</code></pre>
+<p>화면 결과 (브라우저가 저절로 바뀝니다)</p>
+<pre><code class="language-text">안녕하세요, 구르미님
+오늘은 8장을 공부합니다.
+1 + 2 = 3
+이름 글자 수: 3
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>function App() { ... }</code></td>
+<td><strong>컴포넌트</strong>. 화면 조각을 돌려주는 함수(04절)</td>
+</tr>
+<tr>
+<td><code>return ( &lt;div&gt;...&lt;/div&gt; );</code></td>
+<td>이 컴포넌트가 그릴 화면. 여러 줄이면 <code>( )</code>로 감싼다</td>
+</tr>
+<tr>
+<td><code>{name}</code></td>
+<td><strong>중괄호 안은 JavaScript</strong>. 변수 값이 들어간다</td>
+</tr>
+<tr>
+<td><code>{1 + 2}</code>, <code>{name.length}</code></td>
+<td>계산식 · 속성도 된다. 값이 나오는 <strong>식</strong>이면 무엇이든</td>
+</tr>
+<tr>
+<td><code>export default App;</code></td>
+<td>이 파일의 대표로 <code>App</code>을 내보낸다. <code>main.jsx</code>가 가져다 쓴다(5장 07절)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>저장하면 새로고침 없이 바로 바뀝니다(HMR).</strong> <code>"구르미"</code>을 내 이름으로 바꾸고 <code>Ctrl + S</code>를 눌러 보세요. 6장처럼 F5를 누를 필요가 없습니다.</p>
+</div>
+<p>6장과 비교해 보겠습니다. 같은 제목을 6장 방식으로 만들면 이렇습니다.</p>
+<pre><code class="language-js">const h1 = document.createElement(&quot;h1&quot;);
+h1.textContent = `안녕하세요, ${name}님`;
+root.append(h1);
+</code></pre>
+<p>JSX에서는 <code>&lt;h1&gt;안녕하세요, {name}님&lt;/h1&gt;</code> 한 줄입니다. <strong>화면 모양 그대로</strong> 쓰니 읽기 쉽습니다.</p>
+<hr />
+<h2>5. JSX 규칙 다섯 가지</h2>
+<p>JSX는 HTML과 <strong>거의</strong> 같지만, JavaScript 안에 있어서 몇 가지가 다릅니다. <code>App.jsx</code>를 아래로 바꿔 봅니다.</p>
+<pre><code class="language-jsx">function App() {
+  const isMorning = true;
+
+  return (
+    &lt;&gt;
+      &lt;h1 className=&quot;title&quot;&gt;JSX 규칙 연습&lt;/h1&gt;
+      &lt;p style={{ color: &quot;#1f6feb&quot;, fontSize: &quot;20px&quot; }}&gt;파란 글자&lt;/p&gt;
+      &lt;input placeholder=&quot;닫는 태그가 꼭 필요합니다&quot; /&gt;
+      &lt;br /&gt;
+      {/* JSX 안의 주석은 이렇게 씁니다 */}
+      &lt;p&gt;{isMorning ? &quot;좋은 아침입니다&quot; : &quot;좋은 오후입니다&quot;}&lt;/p&gt;
+    &lt;/&gt;
+  );
+}
+
+export default App;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text">JSX 규칙 연습
+파란 글자            ← 파란색, 20px
+[닫는 태그가 꼭 필요합니다]   ← 입력칸
+좋은 아침입니다
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>규칙</th>
+<th>HTML</th>
+<th>JSX</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 바깥 태그는 <strong>하나</strong></td>
+<td>여러 개 나란히 가능</td>
+<td><code>&lt;&gt;...&lt;/&gt;</code>(Fragment)나 <code>&lt;div&gt;</code>로 감싼다</td>
+<td>함수는 값을 <strong>하나만</strong> 돌려준다</td>
+</tr>
+<tr>
+<td>② 모든 태그를 <strong>닫는다</strong></td>
+<td><code>&lt;input&gt;</code>, <code>&lt;br&gt;</code></td>
+<td><code>&lt;input /&gt;</code>, <code>&lt;br /&gt;</code></td>
+<td>열고 닫는 짝으로 구조를 읽는다</td>
+</tr>
+<tr>
+<td>③ <code>class</code> 대신 <strong><code>className</code></strong></td>
+<td><code>class="title"</code></td>
+<td><code>className="title"</code></td>
+<td><code>class</code>는 JavaScript 예약어(5장 06절 클래스)</td>
+</tr>
+<tr>
+<td>④ <code>style</code>은 <strong>객체</strong></td>
+<td><code>style="font-size: 20px"</code></td>
+<td><code>style={{ fontSize: "20px" }}</code></td>
+<td>바깥 <code>{ }</code>는 JS 자리, 안쪽 <code>{ }</code>는 객체. 이름은 낙타 표기(<code>fontSize</code>)</td>
+</tr>
+<tr>
+<td>⑤ <code>{ }</code> 안에는 <strong>값이 나오는 식</strong>만</td>
+<td>—</td>
+<td>변수, 계산, 함수 호출, 삼항 연산자</td>
+<td><code>if</code> · <code>for</code> 문은 값이 아니라서 못 넣는다(06절에서 해결)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>&lt;&gt;</code>와 <code>&lt;/&gt;</code>는 <strong>Fragment</strong>라고 부릅니다. 화면에는 아무 태그도 남기지 않고 여럿을 하나로 묶기만 합니다. <code>&lt;div&gt;</code>로 감싸면 화면에 쓸데없는 <code>&lt;div&gt;</code>가 하나 더 생깁니다.</p>
+<div class="box more">
+<p><strong>JSX는 사실 함수 호출입니다.</strong> Vite가 <code>&lt;h1 className="title"&gt;안녕&lt;/h1&gt;</code>을 <code>jsx("h1", { className: "title", children: "안녕" })</code> 같은 JavaScript로 바꿉니다. 그래서 바깥 태그가 하나여야 하고(함수 결과는 하나), <code>{ }</code> 안에 문(<code>if</code>)을 못 넣습니다. 바뀐 결과는 화면에 보이지 않지만, 규칙의 이유를 이해하는 데 도움이 됩니다.</p>
+<p>출처: <a href="https://ko.react.dev/learn/writing-markup-with-jsx">React 공식 문서 — JSX로 마크업 작성하기</a></p>
+</div>
+<hr />
+<h2>6. 자주 하는 실수</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>증상</th>
+<th>원인</th>
+<th>고치기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>브라우저에 빨간 오류 창이 뜨거나 화면이 하얗다</td>
+<td>JSX 문법 오류(태그를 안 닫음 등)</td>
+<td>오류 창 · 터미널에 나온 <strong>파일 이름과 줄 번호</strong>를 보고 고친다</td>
+</tr>
+<tr>
+<td>오류 창에 <code>Adjacent JSX elements must be wrapped in an enclosing tag</code></td>
+<td>바깥 태그가 둘 이상</td>
+<td><code>&lt;&gt;...&lt;/&gt;</code>로 감싼다 (오류 창의 Help 줄도 같은 말을 한다)</td>
+</tr>
+<tr>
+<td>화면에 <code>{name}</code>이 글자 그대로 나온다</td>
+<td>따옴표 안에 썼다: <code>"{name}"</code></td>
+<td>따옴표를 뺀다: <code>{name}</code></td>
+</tr>
+<tr>
+<td>저장했는데 화면이 그대로</td>
+<td>개발 서버가 꺼졌다</td>
+<td>터미널에서 <code>npm run dev</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>React는 "데이터를 바꾸면 다시 그린다"를 대신해 주는 라이브러리다. 프로젝트는 Vite로 만든다.</li>
+<li><code>npm create vite@latest 이름</code> → 폴더 열기 → <code>npm install</code> → <code>npm run dev</code> → <code>http://localhost:5173</code>.</li>
+<li><code>index.html</code>의 빈 <code>#root</code>에 <code>main.jsx</code>가 <code>App</code> 컴포넌트를 그린다. 고치는 곳은 <code>src</code> 폴더다.</li>
+<li>JSX의 <code>{ }</code> 안은 JavaScript 식이다. 바깥 태그 하나, 모든 태그 닫기, <code>className</code>, <code>style={{ }}</code>.</li>
+</ul></div></div><div class="pager"><a class="prv" href="02_용어-정리.html"><span class="lbl">← 이전 절</span>용어 정리</a><a class="nxt" href="04_컴포넌트와-props.html"><span class="lbl">다음 절 →</span>컴포넌트와 props</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>
