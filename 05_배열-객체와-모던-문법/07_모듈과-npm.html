@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모듈(import · export)과 npm — 파일을 나누고, 남의 코드를 가져오기 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="06_클래스-맛보기.html" data-next="08_정리와-체크리스트.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">5장 · 배열 · 객체와 모던 문법</span><span class="meta">7 / 9</span><span class="nav-btns"><a class="btn" href="06_클래스-맛보기.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="08_정리와-체크리스트.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>5장 · 배열 · 객체와 모던 문법</b><a class="" href="01_이-장에서-배우는-것.html">여러 값을 묶어서 다룬다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_배열과-배열-메서드.html">배열과 배열 메서드 — map · filter · reduce · find</a><a class="" href="04_객체와-JSON.html">객체와 JSON — 이름표 붙은 데이터</a><a class="" href="05_구조-분해-스프레드-템플릿-문자열.html">구조 분해, 스프레드, 템플릿 문자열 — 짧고 읽기 쉽게</a><a class="" href="06_클래스-맛보기.html">클래스 맛보기 — 같은 모양의 객체를 찍어 내는 틀</a><a class="cur" href="07_모듈과-npm.html">모듈(import · export)과 npm — 파일을 나누고, 남의 코드를 가져오기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">5장. 배열 · 객체와 모던 문법</p><h1>모듈(import · export)과 npm — 파일을 나누고, 남의 코드를 가져오기</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 40분</span><span><b>개념 지도</b>07 모듈 · npm</span></div><h2>한 줄 요약</h2>
+<p>코드가 길어지면 <strong>파일을 나눕니다.</strong> 파일 하나가 <strong>모듈</strong>이고, 다른 파일에서 쓸 것은 <code>export</code>로 내보내고 <code>import</code>로 가져옵니다. 다른 사람이 만든 코드(<strong>패키지</strong>)는 <strong>npm</strong>으로 내려받아 같은 방법으로 가져옵니다.</p>
+<hr />
+<h2>1. 전체 그림</h2>
+<figure class="figure">
+<p><img alt="프로젝트 폴더 안에 price.js가 export한 getTotal을 main.js가 ./price.js 경로로 import하고, npm이 내려받은 node_modules의 dayjs는 이름만으로 import한다. package.json에는 type: module과 dependencies가 적혀 있다" src="img/module_npm.svg" /></p>
+<figcaption>내가 만든 모듈은 ./ 경로로, npm 패키지는 이름만으로 가져옵니다.</figcaption>
+</figure>
+<hr />
+<h2>2. 프로젝트 폴더와 <code>package.json</code> 만들기</h2>
+<ol>
+<li>Windows 탐색기에서 <code>C:\workspace\js-module</code> 폴더를 만듭니다.</li>
+<li>VS Code 메뉴 <strong>File → Open Folder</strong>로 이 폴더를 엽니다.</li>
+<li>탐색기의 <strong>새 파일</strong> 버튼으로 <code>package.json</code>을 만들고 아래를 씁니다.</li>
+</ol>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;js-module&quot;,
+  &quot;type&quot;: &quot;module&quot;
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>키</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"name"</code></td>
+<td>프로젝트 이름. 영어 소문자와 <code>-</code>로 쓴다</td>
+</tr>
+<tr>
+<td><code>"type": "module"</code></td>
+<td>이 폴더의 <code>.js</code> 파일에서 <strong><code>import</code> · <code>export</code>를 쓰겠다</strong>는 설정</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><code>package.json</code>은 04절에서 배운 <strong>JSON</strong> 파일입니다. 키에 큰따옴표, 마지막 쉼표 없음 규칙을 지킵니다.</p>
+</blockquote>
+<hr />
+<h2>3. 내보내기와 가져오기</h2>
+<p><strong>새 파일</strong> 버튼으로 <code>price.js</code>를 만듭니다.</p>
+<pre><code class="language-js">// price.js — 가격 계산만 모아 둔 모듈
+export const FREE_SHIPPING = 10000;
+
+export function getTotal(price, count) {
+    const subtotal = price * count;
+    const shipping = subtotal &gt;= FREE_SHIPPING ? 0 : 3000;
+    return subtotal + shipping;
+}
+
+function round(n) {          // export하지 않았다 → 이 파일 안에서만 쓴다
+    return Math.round(n);
+}
+
+export default function formatWon(n) {
+    return `${round(n).toLocaleString()}원`;
+}
+</code></pre>
+<p>이어서 <code>main.js</code>를 만듭니다.</p>
+<pre><code class="language-js">// main.js — 실행하는 파일
+import formatWon, { getTotal, FREE_SHIPPING } from &quot;./price.js&quot;;
+
+console.log(`${FREE_SHIPPING}원 이상 무료 배송`);
+console.log(formatWon(getTotal(3000, 2)));
+console.log(formatWon(getTotal(15000, 1)));
+</code></pre>
+<p><code>main.js</code> 탭을 연 상태에서 <code>Ctrl + F5</code>로 실행합니다.</p>
+<p>실행 결과</p>
+<pre><code class="language-text">10000원 이상 무료 배송
+9,000원
+15,000원
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>문법</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>export const</code> · <code>export function</code></td>
+<td><strong>이름을 붙여</strong> 내보낸다 (named export). 여러 개 가능</td>
+</tr>
+<tr>
+<td><code>import { getTotal } from "./price.js"</code></td>
+<td>이름으로 가져온다. <strong><code>{ }</code> 안 이름이 내보낸 이름과 같아야</strong> 한다</td>
+</tr>
+<tr>
+<td><code>export default</code></td>
+<td>파일의 <strong>대표 하나</strong>를 내보낸다. 파일마다 하나만</td>
+</tr>
+<tr>
+<td><code>import formatWon from "./price.js"</code></td>
+<td>대표를 가져온다. <code>{ }</code> 없이, 이름은 마음대로 정한다</td>
+</tr>
+<tr>
+<td><code>"./price.js"</code></td>
+<td><code>./</code>는 <strong>지금 파일과 같은 폴더</strong>(3장 상대 경로). Node.js에서는 <code>.js</code>까지 쓴다</td>
+</tr>
+<tr>
+<td><code>export</code> 안 한 <code>round</code></td>
+<td>다른 파일에서 쓸 수 없다. 파일 안에 숨겨 둔 도우미 함수</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>파일 하나에는 한 가지 일만 담습니다.</strong> 가격 계산은 <code>price.js</code>, 화면 출력은 <code>main.js</code>처럼 나누면, 고칠 곳을 바로 찾을 수 있고 팀원과 파일 단위로 나눠 일할 수 있습니다. React(8장)는 화면 조각마다, Express(9장)는 기능마다 파일을 나눕니다.</p>
+</div>
+<blockquote>
+<p><code>"type": "module"</code>을 빠뜨리면 최근 Node.js(22 이상)는 코드를 ES 모듈로 다시 읽어 실행하지만, 디버그 콘솔에 <code>"type": "module"</code>을 추가하라는 경고(<code>MODULE_TYPELESS_PACKAGE_JSON</code>)를 띄웁니다. 예전 버전에서는 <code>Cannot use import statement outside a module</code> 오류로 멈췄습니다. 경고든 오류든 <code>package.json</code>부터 확인합니다.</p>
+</blockquote>
+<p>출처: <a href="https://developer.mozilla.org/ko/docs/Web/JavaScript/Guide/Modules">MDN — JavaScript 모듈</a></p>
+<hr />
+<h2>4. npm으로 패키지 가져오기</h2>
+<p>날짜 계산처럼 많은 사람이 필요로 하는 기능은 이미 누군가 만들어 <strong>npm 저장소</strong>(npmjs.com)에 올려 두었습니다. 여기서는 날짜를 다루는 작은 패키지 <code>dayjs</code>를 내려받아 씁니다.</p>
+<div class="box core">
+<p><strong>npm은 터미널 명령으로 실행합니다.</strong> 2~8장에서는 파일과 폴더를 터미널 없이 VS Code 탐색기로 만들지만, npm 패키지 설치처럼 <strong>명령으로만 할 수 있는 일</strong>은 예외로 VS Code 안의 터미널을 씁니다. (9장부터는 <code>node</code> · <code>npm</code> 명령을 터미널에서 자주 씁니다.)</p>
+</div>
+<ol>
+<li>VS Code 메뉴 <strong>Terminal → New Terminal</strong>(<code>Ctrl + `</code>)을 엽니다. 아래쪽에 터미널이 열리고, 지금 연 폴더(<code>C:\workspace\js-module</code>)에서 시작합니다.</li>
+<li>아래를 입력하고 <code>Enter</code>를 누릅니다.</li>
+</ol>
+<pre><code class="language-text">npm install dayjs
+</code></pre>
+<ol>
+<li>끝나면 VS Code 탐색기에 <code>node_modules</code> 폴더와 <code>package-lock.json</code>이 생기고, <code>package.json</code>에 아래 내용이 추가됩니다. (버전 숫자는 설치한 때에 따라 다릅니다)</li>
+</ol>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;js-module&quot;,
+  &quot;type&quot;: &quot;module&quot;,
+  &quot;dependencies&quot;: {
+    &quot;dayjs&quot;: &quot;^1.11.23&quot;
+  }
+}
+</code></pre>
+<p>이제 <code>main.js</code> 맨 아래에 이어서 씁니다.</p>
+<pre><code class="language-js">import dayjs from &quot;dayjs&quot;;
+
+const orderDate = dayjs(&quot;2026-10-15&quot;);
+const arrival = orderDate.add(3, &quot;day&quot;);
+console.log(`주문일 ${orderDate.format(&quot;YYYY-MM-DD&quot;)}, 도착 예정 ${arrival.format(&quot;M월 D일&quot;)}`);
+</code></pre>
+<blockquote>
+<p><code>import</code>는 보통 파일 <strong>맨 위</strong>에 모아 씁니다. 위 코드의 <code>import dayjs ...</code> 줄은 <code>main.js</code>의 첫 번째 <code>import</code> 아래로 옮깁니다.</p>
+</blockquote>
+<p>실행 결과 (마지막 줄)</p>
+<pre><code class="language-text">주문일 2026-10-15, 도착 예정 10월 18일
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>내 모듈</th>
+<th>npm 패키지</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>가져오는 경로</td>
+<td><code>"./price.js"</code> (<code>./</code>로 시작)</td>
+<td><code>"dayjs"</code> (<strong>이름만</strong>)</td>
+</tr>
+<tr>
+<td>어디서 찾나</td>
+<td>지금 폴더</td>
+<td><code>node_modules</code> 폴더</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>5. 생긴 파일과 폴더</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>이름</th>
+<th>뜻</th>
+<th>Git에 올리나</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>package.json</code></td>
+<td>프로젝트 설명서. <strong>필요한 패키지 목록</strong>(<code>dependencies</code>)</td>
+<td>올린다</td>
+</tr>
+<tr>
+<td><code>package-lock.json</code></td>
+<td>실제로 설치한 <strong>정확한 버전</strong> 기록. 팀원이 같은 버전을 받게 한다</td>
+<td>올린다</td>
+</tr>
+<tr>
+<td><code>node_modules/</code></td>
+<td>내려받은 패키지 실제 파일. 크고 많다</td>
+<td><strong>올리지 않는다</strong> (<code>.gitignore</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>팀원이 저장소를 내려받으면 <code>node_modules</code>가 없습니다. 그 폴더에서 <code>npm install</code>만 입력하면 <code>package.json</code> · <code>package-lock.json</code>을 보고 같은 패키지를 다시 받습니다. 1장 11절에서 <code>.gitignore</code>에 <code>node_modules/</code>를 넣은 이유입니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>명령</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npm install 이름</code></td>
+<td>패키지 하나를 받고 <code>package.json</code>에 적는다</td>
+</tr>
+<tr>
+<td><code>npm install</code></td>
+<td><code>package.json</code>에 적힌 패키지를 모두 받는다</td>
+</tr>
+<tr>
+<td><code>npm uninstall 이름</code></td>
+<td>패키지를 지우고 <code>package.json</code>에서도 지운다</td>
+</tr>
+</tbody>
+</table></div>
+<p>출처: <a href="https://docs.npmjs.com/cli/commands/npm-install">npm Docs — npm install</a></p>
+<hr />
+<h2>6. 다른 모양의 모듈 — <code>require</code></h2>
+<p>옛 자료나 Node.js 예제에서는 아래 모양을 자주 봅니다.</p>
+<pre><code class="language-text">const dayjs = require(&quot;dayjs&quot;);
+module.exports = { getTotal };
+</code></pre>
+<p>이것은 Node.js가 <code>import</code> · <code>export</code> 표준이 생기기 전부터 쓰던 <strong>CommonJS</strong> 방식입니다. 같은 일을 하는 다른 문법입니다. 이 과정은 표준인 <code>import</code> · <code>export</code>(ES 모듈)를 씁니다. React(8장)와 Next.js(26장)도 이 방식입니다.</p>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>파일 하나가 모듈. <code>export</code>로 내보내고 <code>import</code>로 가져온다.</li>
+<li><code>package.json</code>에 <code>"type": "module"</code>이 있어야 Node.js에서 <code>import</code>를 쓴다.</li>
+<li>내 파일은 <code>"./파일.js"</code>, npm 패키지는 <code>"이름"</code>으로 가져온다.</li>
+<li><code>npm install 이름</code> → <code>node_modules</code>에 받고 <code>package.json</code>에 적는다.</li>
+<li><code>node_modules</code>는 Git에 올리지 않고, 받은 쪽에서 <code>npm install</code>로 다시 만든다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="06_클래스-맛보기.html"><span class="lbl">← 이전 절</span>클래스 맛보기 — 같은 모양의 객체를 찍어 내는 틀</a><a class="nxt" href="08_정리와-체크리스트.html"><span class="lbl">다음 절 →</span>정리와 체크리스트</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

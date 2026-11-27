@@ -1,0 +1,275 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promise와 async/await — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="03_동기와-비동기-콜백.html" data-next="05_fetch로-API-불러오기.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">7장 · 비동기와 fetch</span><span class="meta">4 / 9</span><span class="nav-btns"><a class="btn" href="03_동기와-비동기-콜백.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="05_fetch로-API-불러오기.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>7장 · 비동기와 fetch</b><a class="" href="01_이-장에서-배우는-것.html">서버에 묻고, 답을 기다린다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_동기와-비동기-콜백.html">동기와 비동기, 콜백</a><a class="cur" href="04_Promise와-async-await.html">Promise와 async/await</a><a class="" href="05_fetch로-API-불러오기.html">fetch로 공개 API 불러오기, 에러 처리</a><a class="" href="06_localStorage.html">localStorage — 새로고침해도 남는 저장소</a><a class="" href="07_미니-프로젝트-상품-검색-페이지.html">미니 프로젝트 — 공개 API로 상품 검색 페이지 만들기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">7장. 비동기와 fetch</p><h1>Promise와 async/await</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>2시간</span><span><b>개념 지도</b>② 기다리는 동안</span></div><h2>한 줄 요약</h2>
+<p><strong>Promise</strong>는 "나중에 결과를 주겠다"는 약속 객체, 카페의 <strong>진동벨</strong>입니다. 결과는 성공(값)이나 실패(에러) 중 하나로 한 번만 정해집니다. 성공은 <code>then</code>, 실패는 <code>catch</code>로 받습니다. <strong><code>async</code> · <code>await</code></strong>를 쓰면 같은 일을 위에서 아래로 읽히는 코드로 쓸 수 있고, 실패는 <code>try</code> · <code>catch</code>로 받습니다.</p>
+<blockquote>
+<p>실습 파일은 <code>C:\workspace\web-basic\async\promise.html</code>입니다. 03절의 <code>cafe.html</code>을 복사해 이름을 바꾸고, <code>&lt;title&gt;</code>을 <code>Promise와 async/await</code>, <code>&lt;h1&gt;</code>을 <code>카페 주문 — Promise</code>로 고친 뒤 <code>구경하기</code> 줄 아래를 지웁니다. 저장하고 탐색기에서 더블클릭해 열면 결과가 03절처럼 화면의 번호 목록에 쌓입니다.</p>
+</blockquote>
+<hr />
+<h2>1. Promise의 세 가지 상태</h2>
+<figure class="figure">
+<p><img alt="Promise는 진동벨. 처음은 대기(pending). resolve(값)가 불리면 성공(fulfilled)이 되어 then이나 await로 값을 받고, reject(에러)가 불리면 실패(rejected)가 되어 catch나 try-catch로 에러를 받는다" src="img/promise_states.svg" /></p>
+<figcaption>대기 → 성공 또는 실패. 한 번 정해진 결과는 바뀌지 않습니다.</figcaption>
+</figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>상태</th>
+<th>카페</th>
+<th>코드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>대기 (pending)</td>
+<td>진동벨을 들고 기다리는 중</td>
+<td>결과가 아직 없다</td>
+</tr>
+<tr>
+<td>성공 (fulfilled)</td>
+<td>벨이 울렸다. 커피를 받는다</td>
+<td><code>resolve(값)</code>이 불렸다 → <code>then</code> · <code>await</code>로 값을 받는다</td>
+</tr>
+<tr>
+<td>실패 (rejected)</td>
+<td>재료가 떨어졌다는 말을 듣는다</td>
+<td><code>reject(에러)</code>가 불렸다 → <code>catch</code>로 에러를 받는다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>2. Promise 만들기와 받기</h2>
+<p>03절의 <code>makeCoffee</code>를 Promise를 돌려주는 함수로 바꿉니다. 메뉴 이름이 비어 있으면 실패하게 합니다. <code>구경하기</code> 줄 아래에 씁니다.</p>
+<pre><code class="language-js">function makeCoffee(name) {
+    return new Promise((resolve, reject) =&gt; {
+        setTimeout(() =&gt; {
+            if (name === &quot;&quot;) {
+                reject(new Error(&quot;메뉴를 고르지 않았습니다&quot;));
+                return;
+            }
+            resolve(`${name} 완성`);
+        }, 1000);
+    });
+}
+
+makeCoffee(&quot;아메리카노&quot;)
+    .then((message) =&gt; log(`성공: ${message}`))
+    .catch((error) =&gt; log(`실패: ${error.message}`));
+
+makeCoffee(&quot;&quot;)
+    .then((message) =&gt; log(`성공: ${message}`))
+    .catch((error) =&gt; log(`실패: ${error.message}`));
+</code></pre>
+<p>실행 결과 (1초 뒤 두 줄이 같이 나타난다)</p>
+<pre><code class="language-text">1. 성공: 아메리카노 완성 (1.0초)
+2. 실패: 메뉴를 고르지 않았습니다 (1.0초)
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new Promise((resolve, reject) =&gt; { ... })</code></td>
+<td>진동벨을 만든다. 안에서 오래 걸리는 일을 시작한다</td>
+</tr>
+<tr>
+<td><code>resolve(값)</code></td>
+<td>성공. 이 값이 <code>then</code>으로 간다</td>
+</tr>
+<tr>
+<td><code>reject(new Error("이유"))</code></td>
+<td>실패. 이 에러가 <code>catch</code>로 간다</td>
+</tr>
+<tr>
+<td><code>.then((값) =&gt; { })</code></td>
+<td>성공하면 실행할 콜백</td>
+</tr>
+<tr>
+<td><code>.catch((에러) =&gt; { })</code></td>
+<td>실패하면 실행할 콜백</td>
+</tr>
+<tr>
+<td><code>error.message</code></td>
+<td><code>new Error("...")</code>에 넣은 글자</td>
+</tr>
+<tr>
+<td><code>log(</code>성공: ${message}<code>)</code></td>
+<td>03절의 <code>log</code>는 글자 하나를 받으므로 템플릿 문자열(5장 05절)로 합쳐서 넘긴다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong><code>new Promise</code>를 직접 만들 일은 많지 않습니다.</strong> 실무에서는 <code>fetch</code>처럼 <strong>이미 Promise를 돌려주는 함수</strong>를 받아 쓰는 일이 대부분입니다. 그래서 "만드는 법"보다 "받는 법"(<code>then</code> · <code>await</code>)이 훨씬 중요합니다. 이 절의 <code>makeCoffee</code>는 받는 법을 연습하기 위한 도구입니다.</p>
+</div>
+<hr />
+<h2>3. then 이어 쓰기 — 콜백 지옥 풀기</h2>
+<blockquote>
+<p>2의 <code>makeCoffee</code> 함수는 <code>구경하기</code> 줄 아래에 그대로 두고, 그 아래 코드만 바꿔 가며 저장 → 새로 고침(<code>F5</code>)합니다. 3 · 4 · 5도 같습니다.</p>
+</blockquote>
+<p>03절 7의 세 잔을 Promise로 다시 씁니다. <code>then</code> 안에서 <strong>다음 Promise를 <code>return</code></strong>하면, 그다음 <code>then</code>이 그 결과를 받습니다.</p>
+<pre><code class="language-js">makeCoffee(&quot;아메리카노&quot;)
+    .then((message) =&gt; {
+        log(message);
+        return makeCoffee(&quot;라테&quot;);
+    })
+    .then((message) =&gt; {
+        log(message);
+        return makeCoffee(&quot;모카&quot;);
+    })
+    .then((message) =&gt; {
+        log(message);
+        log(&quot;세 잔 모두 완성&quot;);
+    })
+    .catch((error) =&gt; log(`실패: ${error.message}`));
+</code></pre>
+<p>실행 결과 (1초마다 한 줄씩)</p>
+<pre><code class="language-text">1. 아메리카노 완성 (1.0초)
+2. 라테 완성 (2.0초)
+3. 모카 완성 (3.0초)
+4. 세 잔 모두 완성 (3.0초)
+</code></pre>
+<p>단계가 늘어도 <strong>오른쪽으로 깊어지지 않고 아래로</strong> 이어집니다. 그리고 <code>catch</code> 하나가 어느 단계의 실패든 모두 받습니다. 03절에서 말한 두 문제가 풀렸습니다.</p>
+<hr />
+<h2>4. async / await — 위에서 아래로 읽기</h2>
+<p><code>then</code>도 좋지만, 동기 코드처럼 <strong>한 줄씩</strong> 쓸 수 있으면 더 읽기 쉽습니다. 그것이 <code>async</code> · <code>await</code>입니다.</p>
+<pre><code class="language-js">async function orderAll() {
+    const a = await makeCoffee(&quot;아메리카노&quot;);
+    log(a);
+    const b = await makeCoffee(&quot;라테&quot;);
+    log(b);
+    const c = await makeCoffee(&quot;모카&quot;);
+    log(c);
+    log(&quot;세 잔 모두 완성&quot;);
+}
+
+orderAll();
+log(&quot;주문을 넣고 다른 일을 한다&quot;);
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">1. 주문을 넣고 다른 일을 한다 (0.0초)
+2. 아메리카노 완성 (1.0초)
+3. 라테 완성 (2.0초)
+4. 모카 완성 (3.0초)
+5. 세 잔 모두 완성 (3.0초)
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>async function</code></td>
+<td>안에서 <code>await</code>를 쓰겠다는 표시. 이 함수도 <strong>Promise를 돌려준다</strong></td>
+</tr>
+<tr>
+<td><code>await 프로미스</code></td>
+<td>결과가 올 때까지 <strong>이 함수 안에서만</strong> 기다린다. 성공하면 값이 그 자리에 들어간다</td>
+</tr>
+</tbody>
+</table></div>
+<p>결과의 첫 줄을 보세요. <code>orderAll()</code> 안에서는 기다렸지만, <strong>함수 밖의 코드는 기다리지 않고</strong> 먼저 실행되었습니다. <code>await</code>는 프로그램 전체를 멈추는 것이 아니라, 그 <code>async</code> 함수만 잠시 쉬게 합니다. 그래서 화면이 멈추지 않습니다. 기다리는 3초 동안 <code>구경하기</code>를 눌러 보면 바로 <code>구경 중</code>이 붙습니다.</p>
+<div class="box core">
+<p><strong><code>await</code>는 <code>async</code> 함수 안에서만 씁니다.</strong> 일반 함수 안에서 쓰면 문법 오류가 납니다. (모듈 파일의 맨 바깥에서는 <code>async</code> 없이 쓸 수 있지만, 이 장에서는 항상 <code>async</code> 함수 안에서 씁니다.)</p>
+</div>
+<hr />
+<h2>5. 실패 처리 — try · catch · finally</h2>
+<p><code>await</code>한 Promise가 실패하면 그 줄에서 <strong>에러가 던져집니다</strong>(throw). 이것을 <code>try</code> · <code>catch</code>로 받습니다.</p>
+<pre><code class="language-js">async function orderAll() {
+    try {
+        const a = await makeCoffee(&quot;아메리카노&quot;);
+        log(a);
+        const b = await makeCoffee(&quot;&quot;);   // 여기서 실패
+        log(b);                           // 실행되지 않는다
+    } catch (error) {
+        log(`실패: ${error.message}`);
+    } finally {
+        log(&quot;주문 처리 끝&quot;);
+    }
+}
+
+orderAll();
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">1. 아메리카노 완성 (1.0초)
+2. 실패: 메뉴를 고르지 않았습니다 (2.0초)
+3. 주문 처리 끝 (2.0초)
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>블록</th>
+<th>실행되는 때</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>try { }</code></td>
+<td>먼저 실행한다. 중간에 에러가 나면 남은 줄을 건너뛰고 <code>catch</code>로 간다</td>
+</tr>
+<tr>
+<td><code>catch (error) { }</code></td>
+<td><code>try</code> 안에서 에러가 났을 때만</td>
+</tr>
+<tr>
+<td><code>finally { }</code></td>
+<td>성공하든 실패하든 <strong>마지막에 항상</strong>. 05절에서 "로딩 중" 표시를 끌 때 쓴다</td>
+</tr>
+</tbody>
+</table></div>
+<h3>then 방식과 await 방식 비교</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>then</code> · <code>catch</code></th>
+<th><code>async</code> · <code>await</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>성공 값 받기</td>
+<td><code>.then((값) =&gt; ...)</code></td>
+<td><code>const 값 = await ...;</code></td>
+</tr>
+<tr>
+<td>실패 받기</td>
+<td><code>.catch((에러) =&gt; ...)</code></td>
+<td><code>try { } catch (에러) { }</code></td>
+</tr>
+<tr>
+<td>모양</td>
+<td>이어 붙인 사슬</td>
+<td>위에서 아래로 한 줄씩</td>
+</tr>
+<tr>
+<td>실무</td>
+<td>짧은 한두 단계에 가끔</td>
+<td><strong>요즘 코드는 대부분 이 방식</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>두 방식은 같은 Promise를 받는 두 가지 문법일 뿐입니다. 다른 사람 코드에서 둘 다 보게 되므로 둘 다 읽을 수 있어야 합니다. 이 과정에서 직접 쓸 때는 <code>async</code> · <code>await</code>를 씁니다.</p>
+<div class="box more">
+<p><strong>여러 개를 동시에 기다리기</strong>: 위 예제는 한 잔이 끝나야 다음 잔을 시작하므로 3초가 걸립니다. 세 잔이 서로 상관없다면 <code>Promise.all([...])</code>로 <strong>동시에</strong> 시작해 1초 만에 받을 수 있습니다. 9장 10절에서 서버 코드로 실습합니다.</p>
+</div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>Promise는 진동벨이다. 대기 → 성공(<code>resolve</code>) 또는 실패(<code>reject</code>), 한 번만 정해진다.</li>
+<li>받는 법은 두 가지: <code>.then</code> · <code>.catch</code>, 또는 <code>await</code> · <code>try</code> · <code>catch</code>.</li>
+<li><code>then</code> 안에서 다음 Promise를 <code>return</code>하면 콜백 지옥 없이 아래로 이어진다.</li>
+<li><code>await</code>는 <code>async</code> 함수 안에서만 쓴다. 그 함수만 기다리고, 밖의 코드는 먼저 실행된다.</li>
+<li><code>finally</code>는 성공 · 실패와 상관없이 마지막에 항상 실행된다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="03_동기와-비동기-콜백.html"><span class="lbl">← 이전 절</span>동기와 비동기, 콜백</a><a class="nxt" href="05_fetch로-API-불러오기.html"><span class="lbl">다음 절 →</span>fetch로 공개 API 불러오기, 에러 처리</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

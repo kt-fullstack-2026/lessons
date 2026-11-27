@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>용어 정리 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="01_이-장에서-배우는-것.html" data-next="03_DOM-트리와-요소-찾기.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">6장 · DOM과 이벤트</span><span class="meta">2 / 8</span><span class="nav-btns"><a class="btn" href="01_이-장에서-배우는-것.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="03_DOM-트리와-요소-찾기.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>6장 · DOM과 이벤트</b><a class="" href="01_이-장에서-배우는-것.html">화면을 코드로 움직인다</a><a class="cur" href="02_용어-정리.html">용어 정리</a><a class="" href="03_DOM-트리와-요소-찾기.html">DOM 트리와 요소 찾기 — querySelector</a><a class="" href="04_요소-만들기-바꾸기-지우기.html">요소 만들기 · 바꾸기 · 지우기</a><a class="" href="05_이벤트와-폼-다루기.html">이벤트와 이벤트 객체, 폼 다루기</a><a class="" href="06_따라하기-할-일-목록-앱.html">따라하기 — 할 일 목록(Todo) 앱</a><a class="" href="07_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="08_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">6장. DOM과 이벤트</p><h1>용어 정리</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>40분</span><span><b>개념 지도</b>전체 그림</span></div><h2>1. DOM에 관한 말</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DOM</strong> (Document Object Model)</td>
+<td>브라우저가 HTML을 읽어 만든 <strong>객체 트리</strong>. JavaScript는 이 트리를 다룬다</td>
+<td><code>document</code></td>
+</tr>
+<tr>
+<td><strong><code>document</code></strong></td>
+<td>DOM 트리의 맨 위 객체. 모든 찾기가 여기서 시작한다</td>
+<td><code>document.querySelector("h1")</code></td>
+</tr>
+<tr>
+<td><strong>node</strong></td>
+<td>트리의 점 하나. 요소 · 글자 등이 모두 노드다</td>
+<td><code>&lt;li&gt;</code>, <code>"우유"</code></td>
+</tr>
+<tr>
+<td><strong>element</strong> (요소)</td>
+<td>태그로 만든 노드. 이 장에서 다루는 것은 거의 요소다</td>
+<td><code>&lt;h1&gt;</code>, <code>&lt;button&gt;</code></td>
+</tr>
+<tr>
+<td><strong>부모 · 자식 · 형제</strong></td>
+<td>감싸는 요소 · 안에 든 요소 · 같은 부모를 가진 요소</td>
+<td><code>ul</code>은 <code>li</code>의 부모</td>
+</tr>
+<tr>
+<td><strong>selector</strong> (선택자)</td>
+<td>요소를 고르는 글자 규칙. 3장 CSS 선택자와 <strong>같다</strong></td>
+<td><code>"#title"</code>, <code>".list"</code>, <code>"li"</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Document Object Model을 풀면 "<strong>문서를 객체로 본 모형</strong>"입니다. HTML 문서(글자)를 JavaScript가 다룰 수 있는 객체로 바꾼 것이라는 뜻입니다. 트리(tree)라고 부르는 것은 가지가 뻗는 모양이기 때문입니다. 나무를 거꾸로 세운 모양이라 뿌리(<code>document</code>)가 맨 위에 있습니다.</p>
+<hr />
+<h2>2. 바꾸기에 관한 말</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>textContent</code></strong></td>
+<td>요소 안의 <strong>글자</strong>. 읽고 바꿀 수 있다</td>
+<td><code>title.textContent = "새 제목";</code></td>
+</tr>
+<tr>
+<td><strong><code>innerHTML</code></strong></td>
+<td>요소 안의 <strong>HTML</strong>. 태그까지 해석한다</td>
+<td><code>box.innerHTML = "&lt;b&gt;굵게&lt;/b&gt;";</code></td>
+</tr>
+<tr>
+<td><strong><code>classList</code></strong></td>
+<td>요소의 class 목록을 다루는 도구</td>
+<td><code>li.classList.add("done")</code></td>
+</tr>
+<tr>
+<td><strong>attribute</strong> (속성)</td>
+<td>태그에 적는 추가 정보</td>
+<td><code>src</code>, <code>href</code>, <code>disabled</code></td>
+</tr>
+<tr>
+<td><strong>rendering</strong></td>
+<td>데이터를 화면 모양으로 <strong>그리는 것</strong></td>
+<td>06절 <code>render()</code> 함수</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>3. 이벤트에 관한 말</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>event</strong></td>
+<td>브라우저에서 <strong>일어난 일</strong>. 클릭, 입력, 제출 등</td>
+<td><code>"click"</code>, <code>"input"</code>, <code>"submit"</code></td>
+</tr>
+<tr>
+<td><strong>listener</strong></td>
+<td>이벤트가 일어나면 실행할 <strong>함수</strong>. 핸들러(handler)라고도 한다</td>
+<td><code>(event) =&gt; { ... }</code></td>
+</tr>
+<tr>
+<td><strong><code>addEventListener</code></strong></td>
+<td>요소에 리스너를 <strong>등록</strong>하는 메서드</td>
+<td><code>button.addEventListener("click", 함수)</code></td>
+</tr>
+<tr>
+<td><strong>event object</strong> (이벤트 객체)</td>
+<td>브라우저가 리스너에 넘겨주는 <strong>사건 정보</strong>. 무엇을 눌렀는지 등이 들어 있다</td>
+<td><code>event.target</code></td>
+</tr>
+<tr>
+<td><strong>default action</strong> (기본 동작)</td>
+<td>브라우저가 원래 하는 일. 폼 제출 시 페이지 이동 등</td>
+<td><code>event.preventDefault()</code>로 막는다</td>
+</tr>
+<tr>
+<td><strong>bubbling</strong></td>
+<td>이벤트가 누른 요소에서 <strong>부모 쪽으로 올라가는</strong> 것</td>
+<td><code>li</code>의 버튼 클릭 → <code>ul</code>도 받는다</td>
+</tr>
+<tr>
+<td><strong>delegation</strong> (이벤트 위임)</td>
+<td>자식마다 달지 않고 <strong>부모 한 곳</strong>에서 받아 처리하기</td>
+<td>05절 5</td>
+</tr>
+</tbody>
+</table></div>
+<p>listen은 "귀 기울이다"입니다. 리스너는 "그 일이 일어나는지 듣고 있다가 반응하는 함수"라는 뜻입니다. bubbling은 물속 거품(bubble)이 위로 올라가는 모습에서 왔습니다.</p>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>DOM은 브라우저가 HTML을 읽어 만든 객체 트리다. 맨 위는 <code>document</code>다.</li>
+<li>요소는 CSS와 같은 선택자로 찾는다.</li>
+<li>글자는 <code>textContent</code>, 모양은 <code>classList</code>로 바꾼다.</li>
+<li>이벤트는 브라우저에서 일어난 일, 리스너는 그때 실행할 함수다.</li>
+<li>이벤트는 부모로 올라가므로(버블링) 부모 한 곳에서 받을 수 있다(위임).</li>
+</ul></div></div><div class="pager"><a class="prv" href="01_이-장에서-배우는-것.html"><span class="lbl">← 이전 절</span>화면을 코드로 움직인다</a><a class="nxt" href="03_DOM-트리와-요소-찾기.html"><span class="lbl">다음 절 →</span>DOM 트리와 요소 찾기 — querySelector</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

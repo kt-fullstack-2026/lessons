@@ -1,0 +1,259 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반복문 — 같은 일을 되풀이하기 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="04_연산자와-조건문.html" data-next="06_함수와-화살표-함수-스코프.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">4장 · JavaScript 기초 문법</span><span class="meta">5 / 9</span><span class="nav-btns"><a class="btn" href="04_연산자와-조건문.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="06_함수와-화살표-함수-스코프.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>4장 · JavaScript 기초 문법</b><a class="" href="01_이-장에서-배우는-것.html">담고, 판단하고, 되풀이하고, 묶는다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_변수와-자료형.html">변수(let · const)와 자료형 — 값을 이름 붙여 담기</a><a class="" href="04_연산자와-조건문.html">연산자와 조건문 — 계산하고 판단하기</a><a class="cur" href="05_반복문.html">반복문 — 같은 일을 되풀이하기</a><a class="" href="06_함수와-화살표-함수-스코프.html">함수와 화살표 함수, 스코프 — 묶어서 이름 붙이기</a><a class="" href="07_문제-풀이-실습.html">문제 풀이 실습 — 조건 · 반복 · 함수 합치기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">4장. JavaScript 기초 문법</p><h1>반복문 — 같은 일을 되풀이하기</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>2시간 30분</span><span><b>개념 지도</b>05 반복문</span></div><h2>한 줄 요약</h2>
+<p>1부터 100까지 더하려고 <code>+</code>를 100번 쓰지 않습니다. <strong>반복문</strong>은 "몇 번, 또는 언제까지 이 코드를 되풀이하라"고 적는 문법입니다. 횟수가 정해져 있으면 <code>for</code>, 조건만 있으면 <code>while</code>을 씁니다.</p>
+<blockquote>
+<p>실습 파일은 <code>C:\workspace\js-basic\05-loop.js</code>에 만들고 <code>Ctrl + F5</code>로 실행합니다.</p>
+</blockquote>
+<hr />
+<h2>1. <code>for</code> — 정해진 횟수만큼</h2>
+<pre><code class="language-js">for (let i = 1; i &lt;= 5; i++) {
+    console.log(i + &quot;번째 인사: 안녕하세요&quot;);
+}
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">1번째 인사: 안녕하세요
+2번째 인사: 안녕하세요
+3번째 인사: 안녕하세요
+4번째 인사: 안녕하세요
+5번째 인사: 안녕하세요
+</code></pre>
+<p>괄호 안은 <code>;</code>로 나뉜 세 부분입니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>코드</th>
+<th>뜻</th>
+<th>언제</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 시작</td>
+<td><code>let i = 1</code></td>
+<td>반복 횟수를 셀 변수를 만든다</td>
+<td>맨 처음 <strong>한 번</strong></td>
+</tr>
+<tr>
+<td>② 조건</td>
+<td><code>i &lt;= 5</code></td>
+<td>참이면 <code>{ }</code>를 실행, 거짓이면 반복을 끝낸다</td>
+<td>매번 실행 <strong>전</strong></td>
+</tr>
+<tr>
+<td>③ 변화</td>
+<td><code>i++</code></td>
+<td><code>i</code>를 1 늘린다</td>
+<td>매번 실행 <strong>후</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>실행 순서는 ① → ② → <code>{ }</code> → ③ → ② → <code>{ }</code> → ③ → ... → ②가 거짓이면 끝입니다.</p>
+<blockquote>
+<p><code>i</code>는 index(순번)의 첫 글자입니다. 반복 변수 이름으로 관례처럼 씁니다.</p>
+</blockquote>
+<h3>1부터 100까지 더하기</h3>
+<pre><code class="language-js">let sum = 0;
+for (let i = 1; i &lt;= 100; i++) {
+    sum += i;
+}
+console.log(&quot;합계:&quot;, sum);
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">합계: 5050
+</code></pre>
+<p>코드를 머리로 따라가 보는 연습이 중요합니다. 처음 네 번만 표로 적어 봅니다. 이런 표를 <strong>추적표</strong>라고 합니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>회차</th>
+<th><code>i</code></th>
+<th>조건 <code>i &lt;= 100</code></th>
+<th><code>sum += i</code> 뒤의 <code>sum</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>true</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>true</td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+<td>true</td>
+<td>6</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>true</td>
+<td>10</td>
+</tr>
+<tr>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+</tr>
+<tr>
+<td>끝</td>
+<td>101</td>
+<td><strong>false</strong> → 반복 끝</td>
+<td>5050</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>반복문을 짤 때는 "몇 번째에 무엇이 들어 있나"를 표로 그려 봅니다.</strong> 결과가 이상하면 <code>{ }</code> 안에 <code>console.log(i, sum);</code>을 넣어 실제 값을 찍어 보고 표와 비교합니다.</p>
+</div>
+<hr />
+<h2>2. 반복과 조건을 함께 — 짝수만 더하기</h2>
+<pre><code class="language-js">let evenSum = 0;
+for (let i = 1; i &lt;= 10; i++) {
+    if (i % 2 === 0) {
+        evenSum += i;
+    }
+}
+console.log(&quot;1~10 짝수의 합:&quot;, evenSum);
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">1~10 짝수의 합: 30
+</code></pre>
+<p><code>for</code>가 1부터 10까지 돌고, <code>if</code>가 짝수일 때만 더합니다. 문제 풀이의 대부분은 이 <strong>반복 + 조건</strong> 모양입니다.</p>
+<hr />
+<h2>3. <code>while</code> — 조건이 참인 동안</h2>
+<pre><code class="language-js">let money = 10000;
+let cups = 0;
+
+while (money &gt;= 4500) {
+    money -= 4500;
+    cups++;
+}
+console.log(&quot;커피&quot;, cups, &quot;잔, 남은 돈&quot;, money, &quot;원&quot;);
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">커피 2 잔, 남은 돈 1000 원
+</code></pre>
+<p>몇 번 반복할지 <strong>미리 모르고</strong>, "돈이 4500원 이상인 동안"처럼 조건만 알 때 <code>while</code>을 씁니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>상황</th>
+<th>쓰는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1부터 10까지, 5번</td>
+<td><code>for</code></td>
+</tr>
+<tr>
+<td>돈이 남아 있는 동안, 정답을 맞힐 때까지</td>
+<td><code>while</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>무한 반복에 주의합니다.</strong> <code>while</code> 안에서 조건을 바꾸는 코드(<code>money -= 4500</code>)를 빼먹으면 조건이 영원히 참이라 끝나지 않습니다. 프로그램이 멈추지 않으면 VS Code 위쪽 실행 도구 막대의 <strong>빨간 네모(Stop)</strong> 버튼이나 <code>Shift + F5</code>로 멈춥니다.</p>
+</div>
+<hr />
+<h2>4. <code>break</code>와 <code>continue</code></h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>키워드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>break</code></td>
+<td>반복을 <strong>완전히 끝낸다</strong></td>
+</tr>
+<tr>
+<td><code>continue</code></td>
+<td>이번 회차의 나머지를 건너뛰고 <strong>다음 회차로</strong> 간다</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-js">// 10부터 세다가 처음으로 7의 배수를 찾으면 멈춘다
+for (let i = 10; i &lt;= 100; i++) {
+    if (i % 7 === 0) {
+        console.log(&quot;처음 찾은 7의 배수:&quot;, i);
+        break;
+    }
+}
+
+// 1~10 중 3의 배수만 빼고 찍는다
+let result = &quot;&quot;;
+for (let i = 1; i &lt;= 10; i++) {
+    if (i % 3 === 0) {
+        continue;
+    }
+    result += i + &quot; &quot;;
+}
+console.log(result);
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">처음 찾은 7의 배수: 14
+1 2 4 5 7 8 10 
+</code></pre>
+<hr />
+<h2>5. 반복 안의 반복 — 구구단</h2>
+<pre><code class="language-js">for (let dan = 2; dan &lt;= 3; dan++) {
+    console.log(&quot;--- &quot; + dan + &quot;단 ---&quot;);
+    for (let i = 1; i &lt;= 3; i++) {
+        console.log(dan + &quot; x &quot; + i + &quot; = &quot; + dan * i);
+    }
+}
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">--- 2단 ---
+2 x 1 = 2
+2 x 2 = 4
+2 x 3 = 6
+--- 3단 ---
+3 x 1 = 3
+3 x 2 = 6
+3 x 3 = 9
+</code></pre>
+<p>바깥 반복이 <strong>한 번</strong> 돌 때마다 안쪽 반복은 <strong>처음부터 끝까지</strong> 돕니다. 시계의 시침(바깥)과 분침(안쪽)과 같습니다. <code>dan * i</code>는 <code>+</code>보다 먼저 계산되므로 숫자로 곱해집니다.</p>
+<hr />
+<h2>6. 문자열 한 글자씩 — <code>for...of</code></h2>
+<pre><code class="language-js">const word = &quot;JAVA&quot;;
+let count = 0;
+
+for (const ch of word) {
+    if (ch === &quot;A&quot;) {
+        count++;
+    }
+}
+console.log(&quot;A의 개수:&quot;, count);
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">A의 개수: 2
+</code></pre>
+<p><code>for (const 변수 of 값)</code>은 값을 <strong>처음부터 하나씩 꺼내</strong> 변수에 담아 반복합니다. 순번(<code>i</code>)이 필요 없을 때 편합니다. 5장에서 배열에도 똑같이 씁니다.</p>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li><code>for (시작; 조건; 변화)</code>: 횟수가 정해졌을 때.</li>
+<li><code>while (조건)</code>: 조건만 알 때. 조건을 바꾸는 코드를 꼭 넣는다.</li>
+<li><code>break</code>는 끝내기, <code>continue</code>는 이번만 건너뛰기.</li>
+<li>반복 + 조건(<code>if</code>)이 문제 풀이의 기본 모양이다.</li>
+<li>이상하면 추적표를 그리고, <code>console.log</code>로 찍어 비교한다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="04_연산자와-조건문.html"><span class="lbl">← 이전 절</span>연산자와 조건문 — 계산하고 판단하기</a><a class="nxt" href="06_함수와-화살표-함수-스코프.html"><span class="lbl">다음 절 →</span>함수와 화살표 함수, 스코프 — 묶어서 이름 붙이기</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

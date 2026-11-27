@@ -1,0 +1,513 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미니 프로젝트 — 공개 API로 상품 검색 페이지 만들기 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="06_localStorage.html" data-next="08_정리와-체크리스트.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">7장 · 비동기와 fetch</span><span class="meta">7 / 9</span><span class="nav-btns"><a class="btn" href="06_localStorage.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="08_정리와-체크리스트.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>7장 · 비동기와 fetch</b><a class="" href="01_이-장에서-배우는-것.html">서버에 묻고, 답을 기다린다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_동기와-비동기-콜백.html">동기와 비동기, 콜백</a><a class="" href="04_Promise와-async-await.html">Promise와 async/await</a><a class="" href="05_fetch로-API-불러오기.html">fetch로 공개 API 불러오기, 에러 처리</a><a class="" href="06_localStorage.html">localStorage — 새로고침해도 남는 저장소</a><a class="cur" href="07_미니-프로젝트-상품-검색-페이지.html">미니 프로젝트 — 공개 API로 상품 검색 페이지 만들기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">7장. 비동기와 fetch</p><h1>미니 프로젝트 — 공개 API로 상품 검색 페이지 만들기</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 40분</span><span><b>개념 지도</b>①~④ 한 바퀴 + localStorage</span></div><h2>목표</h2>
+<p>검색어를 넣으면 공개 API에서 상품을 찾아 <strong>카드 목록</strong>으로 보여 주는 페이지를 만듭니다. 최근 검색어 5개는 localStorage에 저장해, 새로고침해도 버튼으로 다시 검색할 수 있게 합니다. 6장(DOM · 이벤트)과 이 장(fetch · 에러 처리 · localStorage)을 모두 씁니다.</p>
+<p>완성 화면 (검색어 <code>phone</code>)</p>
+<pre><code class="language-text">상품 검색
+[phone                    ] [검색]
+최근 검색: [phone] [laptop] [watch]
+
+&quot;phone&quot; 검색 결과 N개  ← N은 total(찾은 전체 개수)
+
+┌────────────┐ ┌────────────┐ ┌────────────┐
+│  (사진)    │ │  (사진)    │ │  (사진)    │
+│ 상품 이름  │ │ 상품 이름  │ │ ...        │
+│ $가격      │ │ $가격      │ │            │
+└────────────┘ └────────────┘ └────────────┘
+</code></pre>
+<blockquote>
+<p>상품 이름 · 가격 · 개수는 API 데이터에 따라 달라질 수 있습니다. 데이터가 영어이므로 <code>phone</code>, <code>laptop</code>, <code>watch</code>처럼 <strong>영어로</strong> 검색합니다.</p>
+</blockquote>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>하는 일</th>
+<th>배운 절</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>API 살펴보기</td>
+<td>05절</td>
+</tr>
+<tr>
+<td>2</td>
+<td>폴더 · HTML · CSS</td>
+<td>6장 06절</td>
+</tr>
+<tr>
+<td>3</td>
+<td>검색해서 그리기 (로딩 · 성공 · 없음 · 실패)</td>
+<td>05절, 6장 04절</td>
+</tr>
+<tr>
+<td>4</td>
+<td>최근 검색어 저장 · 다시 검색</td>
+<td>06절, 6장 05절 위임</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. API 살펴보기 — DummyJSON</h2>
+<p>이번에는 <strong>DummyJSON</strong>(<code>https://dummyjson.com</code>)을 씁니다. JSONPlaceholder처럼 가입 없이 쓰는 연습용 API이고, 상품 · 사진 데이터가 있습니다.</p>
+<pre><code class="language-text">GET https://dummyjson.com/products/search?q=phone
+</code></pre>
+<p>응답 모양 (줄임. 숫자는 예시)</p>
+<pre><code class="language-json">{
+    &quot;products&quot;: [
+        {
+            &quot;id&quot;: 1,
+            &quot;title&quot;: &quot;상품 이름&quot;,
+            &quot;price&quot;: 9.99,
+            &quot;thumbnail&quot;: &quot;https://cdn.dummyjson.com/....webp&quot;
+        }
+    ],
+    &quot;total&quot;: 23,
+    &quot;skip&quot;: 0,
+    &quot;limit&quot;: 23
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>?q=phone</code></td>
+<td>쿼리 문자열(2장). <code>q</code>(query)에 검색어를 넣는다</td>
+</tr>
+<tr>
+<td><code>products</code></td>
+<td>찾은 상품 배열. 상품마다 <code>title</code>(이름), <code>price</code>(가격, 달러), <code>thumbnail</code>(작은 사진 주소) 등이 있다</td>
+</tr>
+<tr>
+<td><code>total</code></td>
+<td>찾은 전체 개수</td>
+</tr>
+<tr>
+<td><code>limit</code> · <code>skip</code></td>
+<td>DummyJSON은 한 번에 <strong>최대 30개</strong>(<code>limit</code>)만 보낸다. 그래서 <code>products</code>에는 30개까지만 들어 있고, 전체 개수는 <code>total</code>로 알 수 있다</td>
+</tr>
+</tbody>
+</table></div>
+<p>출처: <a href="https://dummyjson.com/docs/products">DummyJSON — Products 문서</a></p>
+<hr />
+<h2>2. 폴더 · HTML · CSS</h2>
+<ol>
+<li>VS Code 탐색기에서 <code>C:\workspace\web-basic</code>에 <strong>새 폴더</strong> <code>search</code>를 만든다.</li>
+<li>그 안에 <strong>새 파일</strong> <code>index.html</code>, <code>style.css</code>, <code>app.js</code>를 만든다.</li>
+</ol>
+<p><code>index.html</code></p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+    &lt;title&gt;상품 검색&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;main class=&quot;page&quot;&gt;
+        &lt;h1&gt;상품 검색&lt;/h1&gt;
+        &lt;form id=&quot;search-form&quot; class=&quot;search-form&quot;&gt;
+            &lt;input id=&quot;keyword&quot; placeholder=&quot;영어로 검색 (예: phone)&quot; autocomplete=&quot;off&quot;&gt;
+            &lt;button&gt;검색&lt;/button&gt;
+        &lt;/form&gt;
+        &lt;div class=&quot;recent&quot;&gt;
+            &lt;span&gt;최근 검색:&lt;/span&gt;
+            &lt;div id=&quot;recent&quot;&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;p id=&quot;status&quot; class=&quot;status&quot;&gt;&lt;/p&gt;
+        &lt;ul id=&quot;results&quot; class=&quot;results&quot;&gt;&lt;/ul&gt;
+    &lt;/main&gt;
+
+    &lt;script src=&quot;app.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p><code>style.css</code></p>
+<pre><code class="language-css">* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #f3f4f6;
+    font-family: &quot;Pretendard&quot;, &quot;Malgun Gothic&quot;, sans-serif;
+}
+
+.page { max-width: 760px; margin: 40px auto; padding: 0 16px; }
+
+.search-form { display: flex; gap: 8px; }
+
+.search-form input {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+.search-form button {
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 6px;
+    background: #1f6feb;
+    color: #ffffff;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.recent { display: flex; align-items: center; gap: 8px; margin: 12px 0; font-size: 14px; color: #5b6b7b; }
+
+.recent-word {
+    margin-right: 4px;
+    padding: 4px 10px;
+    border: 1px solid #cccccc;
+    border-radius: 999px;
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.status { color: #5b6b7b; }
+
+.results { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
+
+.card {
+    width: 170px;
+    padding: 12px;
+    background: #ffffff;
+    border-radius: 10px;
+}
+
+.card img { width: 100%; height: 120px; object-fit: contain; }
+
+.card h3 { margin: 8px 0 4px; font-size: 15px; }
+
+.card .price { margin: 0; color: #c2410c; font-weight: bold; }
+</code></pre>
+<ul>
+<li><code>flex-wrap: wrap</code>은 카드가 한 줄에 다 안 들어가면 <strong>다음 줄로 넘기는</strong> 설정입니다(3장 06절).</li>
+<li><code>object-fit: contain</code>은 사진 비율을 지키면서 칸 안에 맞춥니다(3장 07절의 <code>cover</code>는 칸을 꽉 채우고 넘치는 부분을 자른다).</li>
+</ul>
+<hr />
+<h2>3. 검색해서 그리기</h2>
+<p><code>app.js</code>에 씁니다. 6장 Todo와 같은 순서(찾기 → 데이터 · 그리기 → 이벤트)입니다.</p>
+<pre><code class="language-js">// 1. 찾기
+const form = document.querySelector(&quot;#search-form&quot;);
+const input = document.querySelector(&quot;#keyword&quot;);
+const recentBox = document.querySelector(&quot;#recent&quot;);
+const statusText = document.querySelector(&quot;#status&quot;);
+const results = document.querySelector(&quot;#results&quot;);
+
+// 2. 결과 그리기
+function renderProducts(products) {
+    results.textContent = &quot;&quot;;
+    products.forEach((product) =&gt; {
+        const card = document.createElement(&quot;li&quot;);
+        card.className = &quot;card&quot;;
+
+        const img = document.createElement(&quot;img&quot;);
+        img.src = product.thumbnail;
+        img.alt = product.title;
+
+        const title = document.createElement(&quot;h3&quot;);
+        title.textContent = product.title;
+
+        const price = document.createElement(&quot;p&quot;);
+        price.className = &quot;price&quot;;
+        price.textContent = `$${product.price}`;
+
+        card.append(img, title, price);
+        results.append(card);
+    });
+}
+
+// 3. 검색 — 로딩 · 성공 · 없음 · 실패
+async function search(keyword) {
+    statusText.textContent = `&quot;${keyword}&quot; 검색 중...`;
+    results.textContent = &quot;&quot;;
+
+    try {
+        const url = `https://dummyjson.com/products/search?q=${encodeURIComponent(keyword)}`;
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`요청 실패: ${response.status}`);
+        }
+        const data = await response.json();
+
+        if (data.products.length === 0) {
+            statusText.textContent = `&quot;${keyword}&quot; 검색 결과가 없습니다.`;
+            return;
+        }
+        statusText.textContent = `&quot;${keyword}&quot; 검색 결과 ${data.total}개`;
+        renderProducts(data.products);
+    } catch (error) {
+        statusText.textContent = `검색하지 못했습니다. (${error.message})`;
+    }
+}
+
+// 4. 검색 폼
+form.addEventListener(&quot;submit&quot;, (event) =&gt; {
+    event.preventDefault();
+    const keyword = input.value.trim();
+    if (keyword === &quot;&quot;) {
+        statusText.textContent = &quot;검색어를 입력하세요.&quot;;
+        return;
+    }
+    search(keyword);
+});
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>encodeURIComponent(keyword)</code></td>
+<td>검색어를 주소에 넣을 수 있는 글자로 바꾼다. 띄어쓰기 · <code>&amp;</code> · 한글이 있어도 주소가 깨지지 않는다(2장 03절 URL 인코딩)</td>
+</tr>
+<tr>
+<td><code>`$${product.price}`</code></td>
+<td>앞의 <code>$</code>는 그냥 글자(달러 기호), 뒤의 <code>${...}</code>가 값 넣기다</td>
+</tr>
+<tr>
+<td><code>title.textContent = product.title</code></td>
+<td><strong>남의 서버에서 온 데이터</strong>도 사용자 입력처럼 <code>textContent</code>로 넣는다(6장 04절 XSS)</td>
+</tr>
+<tr>
+<td><code>img.alt = product.title</code></td>
+<td>사진이 안 나올 때 대신 보이는 글자. 화면 낭독기도 이 글자를 읽는다</td>
+</tr>
+<tr>
+<td><code>data.total</code></td>
+<td>찾은 전체 개수. <code>data.products.length</code>는 한 번에 온 개수(최대 30)라 전체 개수와 다를 수 있다(1의 표)</td>
+</tr>
+</tbody>
+</table></div>
+<p>확인합니다.</p>
+<ol>
+<li><code>phone</code> 검색 → "검색 중..."이 잠깐 보인 뒤 카드가 나온다. 결과 개수가 30을 넘는 검색어는 카드가 30개까지만 나온다.</li>
+<li><code>laptop</code> 검색 → 이전 카드가 지워지고 새 카드가 나온다.</li>
+<li><code>zzzz</code> 검색 → "검색 결과가 없습니다."</li>
+<li>빈 칸으로 검색 → "검색어를 입력하세요."</li>
+<li>Wi-Fi를 끄고 검색 → "검색하지 못했습니다. (Failed to fetch)". 확인 후 Wi-Fi를 켠다.</li>
+</ol>
+<hr />
+<h2>4. 최근 검색어 저장 · 다시 검색</h2>
+<p>최근 검색어를 <strong>배열 하나</strong>(<code>recent</code>)로 두고, 6장 Todo처럼 "데이터를 바꾸고 → 그리기(저장 포함)"로 만듭니다. <code>// 2. 결과 그리기</code> <strong>위에</strong> 넣습니다.</p>
+<pre><code class="language-js">// 최근 검색어 — 데이터와 그리기
+let recent = JSON.parse(localStorage.getItem(&quot;recent&quot;) ?? &quot;[]&quot;);
+
+function renderRecent() {
+    localStorage.setItem(&quot;recent&quot;, JSON.stringify(recent));
+    recentBox.textContent = &quot;&quot;;
+    recent.forEach((word) =&gt; {
+        const button = document.createElement(&quot;button&quot;);
+        button.type = &quot;button&quot;;
+        button.className = &quot;recent-word&quot;;
+        button.textContent = word;
+        recentBox.append(button);
+    });
+}
+
+function addRecent(word) {
+    recent = [word, ...recent.filter((w) =&gt; w !== word)].slice(0, 5);
+    renderRecent();
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>localStorage.getItem("recent") ?? "[]"</code></td>
+<td>저장된 것이 없으면(<code>null</code>) 빈 배열 글자 <code>"[]"</code>를 대신 쓴다</td>
+</tr>
+<tr>
+<td><code>recent.filter((w) =&gt; w !== word)</code></td>
+<td>같은 검색어가 이미 있으면 뺀다(중복 제거)</td>
+</tr>
+<tr>
+<td><code>[word, ...나머지]</code></td>
+<td>새 검색어를 <strong>맨 앞에</strong> 둔다</td>
+</tr>
+<tr>
+<td><code>.slice(0, 5)</code></td>
+<td>앞에서 5개만 남긴다</td>
+</tr>
+<tr>
+<td><code>button.type = "button"</code></td>
+<td>폼 근처의 버튼이 폼 제출로 오해받지 않게 한다</td>
+</tr>
+</tbody>
+</table></div>
+<p>이제 검색할 때 기록하고, 버튼을 누르면 다시 검색하게 합니다. <strong>폼 리스너를 아래처럼 바꾸고</strong>, 그 아래에 버튼 리스너와 첫 그리기를 넣습니다.</p>
+<pre><code class="language-js">// 4. 검색 폼
+form.addEventListener(&quot;submit&quot;, (event) =&gt; {
+    event.preventDefault();
+    const keyword = input.value.trim();
+    if (keyword === &quot;&quot;) {
+        statusText.textContent = &quot;검색어를 입력하세요.&quot;;
+        return;
+    }
+    addRecent(keyword);
+    search(keyword);
+});
+
+// 5. 최근 검색어 버튼 — 위임
+recentBox.addEventListener(&quot;click&quot;, (event) =&gt; {
+    if (event.target.matches(&quot;.recent-word&quot;)) {
+        const keyword = event.target.textContent;
+        input.value = keyword;
+        addRecent(keyword);
+        search(keyword);
+    }
+});
+
+renderRecent();
+</code></pre>
+<p>확인합니다.</p>
+<ol>
+<li><code>phone</code>, <code>laptop</code>, <code>watch</code>를 차례로 검색 → 최근 검색이 <code>[watch] [laptop] [phone]</code> 순서가 된다.</li>
+<li><code>[phone]</code> 버튼을 누른다 → 입력칸에 <code>phone</code>이 들어가고 검색되며, <code>phone</code>이 맨 앞으로 온다.</li>
+<li>여섯 개 이상 검색 → 5개만 남는다.</li>
+<li><code>F5</code> → 최근 검색 버튼이 그대로 남아 있다.</li>
+</ol>
+<div class="box core">
+<p><strong>최근 검색 버튼은 <code>renderRecent()</code>가 다시 만들 때마다 새 버튼입니다.</strong> 그래서 버튼마다 리스너를 달지 않고, 그대로 남는 부모 <code>#recent</code>에 하나만 답니다. 6장 Todo의 삭제 버튼과 같은 이유입니다.</p>
+</div>
+<hr />
+<h2>5. 전체 코드</h2>
+<details>
+<summary>app.js 전체 보기</summary>
+<pre><code class="language-js">// 1. 찾기
+const form = document.querySelector(&quot;#search-form&quot;);
+const input = document.querySelector(&quot;#keyword&quot;);
+const recentBox = document.querySelector(&quot;#recent&quot;);
+const statusText = document.querySelector(&quot;#status&quot;);
+const results = document.querySelector(&quot;#results&quot;);
+
+// 최근 검색어 — 데이터와 그리기
+let recent = JSON.parse(localStorage.getItem(&quot;recent&quot;) ?? &quot;[]&quot;);
+
+function renderRecent() {
+    localStorage.setItem(&quot;recent&quot;, JSON.stringify(recent));
+    recentBox.textContent = &quot;&quot;;
+    recent.forEach((word) =&gt; {
+        const button = document.createElement(&quot;button&quot;);
+        button.type = &quot;button&quot;;
+        button.className = &quot;recent-word&quot;;
+        button.textContent = word;
+        recentBox.append(button);
+    });
+}
+
+function addRecent(word) {
+    recent = [word, ...recent.filter((w) =&gt; w !== word)].slice(0, 5);
+    renderRecent();
+}
+
+// 2. 결과 그리기
+function renderProducts(products) {
+    results.textContent = &quot;&quot;;
+    products.forEach((product) =&gt; {
+        const card = document.createElement(&quot;li&quot;);
+        card.className = &quot;card&quot;;
+
+        const img = document.createElement(&quot;img&quot;);
+        img.src = product.thumbnail;
+        img.alt = product.title;
+
+        const title = document.createElement(&quot;h3&quot;);
+        title.textContent = product.title;
+
+        const price = document.createElement(&quot;p&quot;);
+        price.className = &quot;price&quot;;
+        price.textContent = `$${product.price}`;
+
+        card.append(img, title, price);
+        results.append(card);
+    });
+}
+
+// 3. 검색 — 로딩 · 성공 · 없음 · 실패
+async function search(keyword) {
+    statusText.textContent = `&quot;${keyword}&quot; 검색 중...`;
+    results.textContent = &quot;&quot;;
+
+    try {
+        const url = `https://dummyjson.com/products/search?q=${encodeURIComponent(keyword)}`;
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`요청 실패: ${response.status}`);
+        }
+        const data = await response.json();
+
+        if (data.products.length === 0) {
+            statusText.textContent = `&quot;${keyword}&quot; 검색 결과가 없습니다.`;
+            return;
+        }
+        statusText.textContent = `&quot;${keyword}&quot; 검색 결과 ${data.total}개`;
+        renderProducts(data.products);
+    } catch (error) {
+        statusText.textContent = `검색하지 못했습니다. (${error.message})`;
+    }
+}
+
+// 4. 검색 폼
+form.addEventListener(&quot;submit&quot;, (event) =&gt; {
+    event.preventDefault();
+    const keyword = input.value.trim();
+    if (keyword === &quot;&quot;) {
+        statusText.textContent = &quot;검색어를 입력하세요.&quot;;
+        return;
+    }
+    addRecent(keyword);
+    search(keyword);
+});
+
+// 5. 최근 검색어 버튼 — 위임
+recentBox.addEventListener(&quot;click&quot;, (event) =&gt; {
+    if (event.target.matches(&quot;.recent-word&quot;)) {
+        const keyword = event.target.textContent;
+        input.value = keyword;
+        addRecent(keyword);
+        search(keyword);
+    }
+});
+
+renderRecent();
+</code></pre>
+</details>
+<hr />
+<h2>6. 더 해 보기 (선택)</h2>
+<ul>
+<li><strong>가격 정렬</strong>: <code>&lt;select&gt;</code>로 "낮은 가격순 · 높은 가격순"을 고르면 <code>[...products].sort(...)</code>로 정렬해 다시 그린다(5장 03절, 6장 05절 <code>change</code>).</li>
+<li><strong>검색 버튼 잠그기</strong>: 05절 4처럼 검색 중에는 검색 버튼을 <code>disabled</code>로 만든다.</li>
+<li><strong>최근 검색 지우기</strong>: "전체 지우기" 버튼을 만들어 <code>recent = []; renderRecent();</code>.</li>
+</ul>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>검색은 "쿼리 문자열이 붙은 GET 요청"이다. 검색어는 <code>encodeURIComponent</code>로 감싼다.</li>
+<li>서버 화면은 로딩 · 성공 · 결과 없음 · 실패 네 경우를 모두 만든다.</li>
+<li>남의 서버에서 온 데이터도 <code>textContent</code>로 넣는다.</li>
+<li>최근 검색어는 배열 하나 + 그리기 함수(저장 포함)로 관리한다. 6장 Todo와 같은 구조다.</li>
+<li>다시 그려지는 버튼은 부모 한 곳에서 받는다(위임).</li>
+</ul></div></div><div class="pager"><a class="prv" href="06_localStorage.html"><span class="lbl">← 이전 절</span>localStorage — 새로고침해도 남는 저장소</a><a class="nxt" href="08_정리와-체크리스트.html"><span class="lbl">다음 절 →</span>정리와 체크리스트</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

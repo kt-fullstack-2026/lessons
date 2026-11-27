@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>담고, 판단하고, 되풀이하고, 묶는다 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="../03_HTML-CSS-핵심/09_실습문제와-힌트.html" data-next="02_용어-정리.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">4장 · JavaScript 기초 문법</span><span class="meta">1 / 9</span><span class="nav-btns"><a class="btn" href="../03_HTML-CSS-핵심/09_실습문제와-힌트.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="02_용어-정리.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>4장 · JavaScript 기초 문법</b><a class="cur" href="01_이-장에서-배우는-것.html">담고, 판단하고, 되풀이하고, 묶는다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_변수와-자료형.html">변수(let · const)와 자료형 — 값을 이름 붙여 담기</a><a class="" href="04_연산자와-조건문.html">연산자와 조건문 — 계산하고 판단하기</a><a class="" href="05_반복문.html">반복문 — 같은 일을 되풀이하기</a><a class="" href="06_함수와-화살표-함수-스코프.html">함수와 화살표 함수, 스코프 — 묶어서 이름 붙이기</a><a class="" href="07_문제-풀이-실습.html">문제 풀이 실습 — 조건 · 반복 · 함수 합치기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">4장. JavaScript 기초 문법</p><h1>담고, 판단하고, 되풀이하고, 묶는다</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>20분</span><span><b>개념 지도</b>전체 그림</span></div><h2>한 줄 요약</h2>
+<p>3장의 HTML · CSS는 화면의 <strong>모양</strong>을 만들었습니다. JavaScript는 <strong>동작</strong>을 만듭니다. 프로그램은 결국 네 가지, <strong>값을 담고(변수), 판단하고(조건), 되풀이하고(반복), 묶는(함수)</strong> 일의 조합입니다. 이 장에서는 이 네 가지를 화면 없이 코드만으로 익힙니다.</p>
+<blockquote>
+<p>2장 그림에서 브라우저가 받는 세 파일(HTML · CSS · JavaScript) 중 마지막 하나입니다. 이 장에서 익힌 문법은 6장(DOM)에서 화면에, 9장(Node.js)에서 서버에 그대로 씁니다.</p>
+</blockquote>
+<hr />
+<h2>1. 전체 그림</h2>
+<figure class="figure">
+<p><img alt="위에는 변수·자료형, 연산자·조건문, 반복문, 함수·스코프 네 블록이 차례로 놓이고, 가운데는 네 가지를 합친 장바구니 합계 예시, 아래는 03-variable.js를 Ctrl+F5로 Node.js가 실행해 디버그 콘솔에 출력하는 흐름" src="img/js_overview.svg" /></p>
+<figcaption>03~06절에서 블록 하나씩 배우고, 07절에서 합쳐서 문제를 풉니다. 코드는 VS Code에서 Ctrl + F5로 실행합니다.</figcaption>
+</figure>
+<hr />
+<h2>2. 이 장이 이 과정에서 하는 역할</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>이 장에서 배우는 것</th>
+<th>나중에 다시 쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>변수 · 자료형</td>
+<td>모든 장. 서버에서 받은 데이터도 결국 이 자료형이다</td>
+</tr>
+<tr>
+<td>조건문</td>
+<td>6장 폼 검사(빈 칸이면 경고), 10장 Spring에서 같은 모양의 <code>if</code></td>
+</tr>
+<tr>
+<td>반복문</td>
+<td>5장 배열, 6장 목록 화면 만들기</td>
+</tr>
+<tr>
+<td>함수 · 화살표 함수</td>
+<td>5장 <code>map</code> · <code>filter</code>, 6장 이벤트, 8장 React 컴포넌트는 모두 <strong>함수</strong>다</td>
+</tr>
+<tr>
+<td>스코프</td>
+<td>8장 React에서 "이 값은 어디서 보이나?"를 판단하는 기준</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>여기서 익히는 문제 풀이 방법(조건 · 반복 · 함수로 쪼개기)은 취업 준비 과정의 <strong>코딩 테스트</strong>에서도 기초가 됩니다.</p>
+</blockquote>
+<hr />
+<h2>3. 이 장에서 손으로 익힐 것과 나중에 찾아볼 것</h2>
+<div class="box impl">
+<p><strong>손으로 익힐 것</strong>: <code>let</code> · <code>const</code>, 다섯 가지 기본 자료형, 산술 · 비교 · 논리 연산자, <code>if</code> · <code>else if</code> · <code>else</code>, <code>for</code> · <code>while</code>, <code>break</code> · <code>continue</code>, 함수 선언 · 화살표 함수 · <code>return</code>, 블록 스코프</p>
+</div>
+<div class="box more">
+<p><strong>필요할 때 찾아볼 것</strong>: <code>var</code>와 호이스팅의 자세한 규칙, <code>switch</code>의 고급 사용, 재귀 함수, 클로저, 비트 연산자. 배열 · 객체 · 템플릿 문자열은 5장에서 배웁니다.</p>
+</div>
+<div class="box core">
+<p><strong>코드는 위에서 아래로, 한 줄씩 실행됩니다.</strong> 결과가 이상하면 "이 줄에서 변수에 무엇이 들어 있었나?"를 <code>console.log</code>로 찍어 봅니다. 이것이 디버깅의 시작입니다.</p>
+</div></div></div><div class="pager"><a class="prv" href="../03_HTML-CSS-핵심/09_실습문제와-힌트.html"><span class="lbl">← 이전 절</span>실습문제와 힌트 — 기본 · 필수 · 도전</a><a class="nxt" href="02_용어-정리.html"><span class="lbl">다음 절 →</span>용어 정리</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

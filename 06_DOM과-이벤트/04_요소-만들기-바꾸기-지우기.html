@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>요소 만들기 · 바꾸기 · 지우기 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="03_DOM-트리와-요소-찾기.html" data-next="05_이벤트와-폼-다루기.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">6장 · DOM과 이벤트</span><span class="meta">4 / 8</span><span class="nav-btns"><a class="btn" href="03_DOM-트리와-요소-찾기.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="05_이벤트와-폼-다루기.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>6장 · DOM과 이벤트</b><a class="" href="01_이-장에서-배우는-것.html">화면을 코드로 움직인다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_DOM-트리와-요소-찾기.html">DOM 트리와 요소 찾기 — querySelector</a><a class="cur" href="04_요소-만들기-바꾸기-지우기.html">요소 만들기 · 바꾸기 · 지우기</a><a class="" href="05_이벤트와-폼-다루기.html">이벤트와 이벤트 객체, 폼 다루기</a><a class="" href="06_따라하기-할-일-목록-앱.html">따라하기 — 할 일 목록(Todo) 앱</a><a class="" href="07_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="08_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">6장. DOM과 이벤트</p><h1>요소 만들기 · 바꾸기 · 지우기</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 40분</span><span><b>개념 지도</b>② 바꾸기</span></div><h2>한 줄 요약</h2>
+<p>찾은 요소의 <strong>글자</strong>는 <code>textContent</code>, <strong>모양</strong>은 <code>classList</code>로 바꿉니다. 새 요소는 <code>createElement</code>로 <strong>만들고</strong> <code>append</code>로 <strong>붙이며</strong>, <code>remove</code>로 <strong>지웁니다.</strong> 배열 데이터를 목록 화면으로 바꾸는 <code>render()</code> 함수가 이 절의 목표입니다.</p>
+<blockquote>
+<p>실습 파일은 <code>C:\workspace\web-basic\dom\change.html</code>에 만듭니다.</p>
+</blockquote>
+<hr />
+<h2>1. 실습 준비</h2>
+<p><code>change.html</code>을 아래처럼 만듭니다. 예제마다 <code>&lt;script&gt;</code> 안만 바꿔 넣습니다. 짧은 예제라 CSS는 <code>&lt;style&gt;</code> 태그에 함께 적었습니다(3장 05절).</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;요소 바꾸기&lt;/title&gt;
+    &lt;style&gt;
+        .info { color: #1f6feb; }
+        .warn { color: #c2410c; font-weight: bold; }
+        .sale { background: #fff3c4; }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1 id=&quot;title&quot;&gt;상품 목록&lt;/h1&gt;
+    &lt;p id=&quot;message&quot; class=&quot;info&quot;&gt;상품을 확인하세요.&lt;/p&gt;
+    &lt;ul id=&quot;list&quot;&gt;&lt;/ul&gt;
+
+    &lt;script&gt;
+        // 여기에 예제 코드를 넣는다
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<hr />
+<h2>2. 글자 바꾸기 — textContent</h2>
+<p><code>textContent</code>는 읽을 수도, 바꿀 수도 있습니다.</p>
+<pre><code class="language-js">const message = document.querySelector(&quot;#message&quot;);
+const before = message.textContent;          // 읽기
+message.textContent = before + &quot; (오늘 3개 할인)&quot;;  // 바꾸기
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text">상품 목록
+상품을 확인하세요. (오늘 3개 할인)
+</code></pre>
+<h3>textContent와 innerHTML</h3>
+<pre><code class="language-js">const message = document.querySelector(&quot;#message&quot;);
+message.textContent = &quot;&lt;b&gt;할인&lt;/b&gt; 중&quot;;
+
+const title = document.querySelector(&quot;#title&quot;);
+title.innerHTML = &quot;상품 목록 &lt;small&gt;(3개)&lt;/small&gt;&quot;;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text">상품 목록 (3개)          ← (3개)가 작은 글씨
+&lt;b&gt;할인&lt;/b&gt; 중           ← 태그가 글자 그대로 보인다
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>textContent</code></th>
+<th><code>innerHTML</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>넣은 값을</td>
+<td><strong>글자</strong>로 본다</td>
+<td><strong>HTML</strong>로 해석한다</td>
+</tr>
+<tr>
+<td><code>&lt;b&gt;</code> 태그</td>
+<td>글자 그대로 보인다</td>
+<td>굵은 글씨가 된다</td>
+</tr>
+<tr>
+<td>사용자가 입력한 값</td>
+<td>안전하다</td>
+<td><strong>위험하다</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>사용자가 입력한 값은 <code>textContent</code>로 넣습니다.</strong> <code>innerHTML</code>에 입력값을 그대로 넣으면, 누군가 입력칸에 <code>&lt;img src="x" onerror="..."&gt;</code> 같은 글자를 적었을 때 그 안의 코드가 <strong>실행됩니다.</strong> 남의 코드를 내 페이지에서 실행시키는 이 공격을 <strong>XSS</strong>(크로스 사이트 스크립팅)라고 합니다. <code>innerHTML</code>은 내가 직접 쓴 고정된 HTML에만 씁니다.</p>
+</div>
+<hr />
+<h2>3. 모양 바꾸기 — classList</h2>
+<p>모양은 CSS에 class로 미리 만들어 두고, JavaScript는 <strong>class만 붙였다 뗍니다.</strong></p>
+<pre><code class="language-js">const message = document.querySelector(&quot;#message&quot;);
+message.classList.remove(&quot;info&quot;);
+message.classList.add(&quot;warn&quot;);
+message.textContent = &quot;재고가 얼마 남지 않았습니다.&quot;;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text">상품 목록
+재고가 얼마 남지 않았습니다.   ← 파란 글씨가 주황 굵은 글씨로
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>classList.add("warn")</code></td>
+<td>class를 붙인다</td>
+</tr>
+<tr>
+<td><code>classList.remove("info")</code></td>
+<td>class를 뗀다</td>
+</tr>
+<tr>
+<td><code>classList.toggle("done")</code></td>
+<td>없으면 붙이고, 있으면 뗀다. 06절 "완료 표시"에 쓴다</td>
+</tr>
+<tr>
+<td><code>classList.contains("done")</code></td>
+<td>붙어 있으면 <code>true</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="box more">
+<p><strong><code>style</code>로 직접 바꾸기</strong>: <code>message.style.color = "red";</code>처럼 CSS 속성을 하나씩 바꿀 수도 있습니다. 하지만 모양 규칙이 JavaScript 곳곳에 흩어져 고치기 어려워집니다. 실무에서는 <strong>class를 붙였다 떼는 방식</strong>을 주로 씁니다.</p>
+</div>
+<h3>속성 바꾸기</h3>
+<p>태그에 적는 속성은 대부분 <strong>같은 이름의 값</strong>으로 읽고 바꿉니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>HTML</th>
+<th>JavaScript</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;img src="a.png"&gt;</code></td>
+<td><code>img.src = "b.png";</code></td>
+</tr>
+<tr>
+<td><code>&lt;a href="/"&gt;</code></td>
+<td><code>link.href = "/about.html";</code></td>
+</tr>
+<tr>
+<td><code>&lt;button disabled&gt;</code></td>
+<td><code>button.disabled = true;</code> (끄기) / <code>false</code> (켜기)</td>
+</tr>
+<tr>
+<td><code>&lt;input value=""&gt;</code></td>
+<td><code>input.value</code> (05절에서 입력값 읽기)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>4. 만들고 붙이기 — createElement · append</h2>
+<p>새 요소는 <strong>만든다 → 채운다 → 붙인다</strong> 세 단계입니다.</p>
+<pre><code class="language-js">const list = document.querySelector(&quot;#list&quot;);
+
+const li = document.createElement(&quot;li&quot;);   // 1. 만든다
+li.textContent = &quot;키보드&quot;;                  // 2. 채운다
+list.append(li);                           // 3. 붙인다 (맨 뒤)
+
+const li2 = document.createElement(&quot;li&quot;);
+li2.textContent = &quot;마우스&quot;;
+li2.classList.add(&quot;sale&quot;);
+list.prepend(li2);                         // 맨 앞에 붙인다
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text">상품 목록
+상품을 확인하세요.
+• 마우스      ← 노란 배경
+• 키보드
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>붙는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>부모.append(자식)</code></td>
+<td>부모 안의 <strong>맨 뒤</strong></td>
+</tr>
+<tr>
+<td><code>부모.prepend(자식)</code></td>
+<td>부모 안의 <strong>맨 앞</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>만들기만 하고 붙이지 않으면 화면에 나오지 않습니다.</strong> <code>createElement</code>로 만든 요소는 아직 트리 밖에 떠 있습니다. <code>append</code>로 트리에 붙이는 순간 화면에 나타납니다.</p>
+</div>
+<hr />
+<h2>5. 지우기 — remove</h2>
+<pre><code class="language-js">const list = document.querySelector(&quot;#list&quot;);
+
+[&quot;키보드&quot;, &quot;마우스&quot;, &quot;모니터&quot;].forEach((name) =&gt; {
+    const li = document.createElement(&quot;li&quot;);
+    li.textContent = name;
+    list.append(li);
+});
+
+const items = list.querySelectorAll(&quot;li&quot;);
+items[1].remove();   // 두 번째(마우스)를 지운다
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text">상품 목록
+상품을 확인하세요.
+• 키보드
+• 모니터
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>요소.remove()</code></td>
+<td>그 요소를 트리에서 뺀다</td>
+</tr>
+<tr>
+<td><code>부모.textContent = ""</code></td>
+<td>부모 안을 <strong>모두 비운다</strong></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>6. 배열 데이터로 목록 그리기 — render()</h2>
+<p>실무 화면은 대부분 "<strong>데이터(배열) → 화면(목록)</strong>"입니다. 5장의 상품 배열을 화면에 그려 봅니다.</p>
+<pre><code class="language-js">const products = [
+    { name: &quot;키보드&quot;, price: 30000, sale: false },
+    { name: &quot;마우스&quot;, price: 15000, sale: true },
+    { name: &quot;모니터&quot;, price: 200000, sale: false },
+];
+
+const list = document.querySelector(&quot;#list&quot;);
+const title = document.querySelector(&quot;#title&quot;);
+
+function render() {
+    list.textContent = &quot;&quot;;                       // 1. 비운다
+    products.forEach((product) =&gt; {              // 2. 데이터 하나마다
+        const li = document.createElement(&quot;li&quot;);
+        li.textContent = `${product.name} — ${product.price.toLocaleString()}원`;
+        if (product.sale) {
+            li.classList.add(&quot;sale&quot;);
+        }
+        list.append(li);                         // 3. 그려 붙인다
+    });
+    title.textContent = `상품 목록 (${products.length}개)`;
+}
+
+render();
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text">상품 목록 (3개)
+상품을 확인하세요.
+• 키보드 — 30,000원
+• 마우스 — 15,000원     ← 노란 배경
+• 모니터 — 200,000원
+</code></pre>
+<p><code>toLocaleString()</code>은 숫자에 천 단위 쉼표를 넣어 줍니다.</p>
+<h3>데이터를 바꾸고 다시 그린다</h3>
+<p><code>render();</code> 아래에 두 줄을 더 넣어 봅니다.</p>
+<pre><code class="language-js">products.push({ name: &quot;노트&quot;, price: 2000, sale: true });
+render();
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text">상품 목록 (4개)
+상품을 확인하세요.
+• 키보드 — 30,000원
+• 마우스 — 15,000원     ← 노란 배경
+• 모니터 — 200,000원
+• 노트 — 2,000원        ← 노란 배경
+</code></pre>
+<div class="box core">
+<p><strong>화면을 직접 고치지 않고, 데이터를 고친 뒤 <code>render()</code>를 다시 부릅니다.</strong> 화면은 언제나 데이터를 그대로 그린 결과가 됩니다. 8장 React가 바로 이 방식입니다. React에서는 데이터(state)를 바꾸면 React가 <code>render()</code>를 알아서 다시 불러 줍니다.</p>
+</div>
+<h3>템플릿 문자열로 그리기</h3>
+<p>5장 05절에서 템플릿 문자열로 HTML 조각을 만들었습니다. <code>map</code>으로 조각을 만들고 <code>join("")</code>으로 이어 붙여 <code>innerHTML</code>에 넣어도 같은 화면이 나옵니다.</p>
+<pre><code class="language-js">list.innerHTML = products
+    .map((p) =&gt; `&lt;li class=&quot;${p.sale ? &quot;sale&quot; : &quot;&quot;}&quot;&gt;${p.name} — ${p.price.toLocaleString()}원&lt;/li&gt;`)
+    .join(&quot;&quot;);
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>createElement</code> 방식</th>
+<th>템플릿 문자열 + <code>innerHTML</code> 방식</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>코드 길이</td>
+<td>길다</td>
+<td>짧다</td>
+</tr>
+<tr>
+<td>사용자 입력값</td>
+<td>안전 (<code>textContent</code>)</td>
+<td>위험 (XSS)</td>
+</tr>
+<tr>
+<td>쓰는 곳</td>
+<td><strong>사용자가 입력한 데이터</strong> (06절 Todo)</td>
+<td>내가 정한 고정 데이터</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>글자는 <code>textContent</code>로 바꾼다. 사용자 입력은 <code>innerHTML</code>에 넣지 않는다(XSS).</li>
+<li>모양은 CSS class를 만들어 두고 <code>classList</code>로 붙였다 뗀다.</li>
+<li>새 요소는 <code>createElement</code> → <code>textContent</code> → <code>append</code>. 붙여야 화면에 나온다.</li>
+<li>지울 때는 <code>remove()</code>, 모두 비울 때는 <code>textContent = ""</code>.</li>
+<li>데이터를 바꾸고 <code>render()</code>를 다시 부르면 화면이 데이터를 따라간다. React의 기본 생각이다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="03_DOM-트리와-요소-찾기.html"><span class="lbl">← 이전 절</span>DOM 트리와 요소 찾기 — querySelector</a><a class="nxt" href="05_이벤트와-폼-다루기.html"><span class="lbl">다음 절 →</span>이벤트와 이벤트 객체, 폼 다루기</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

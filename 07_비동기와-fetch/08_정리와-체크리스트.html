@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정리와 체크리스트 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="07_미니-프로젝트-상품-검색-페이지.html" data-next="09_실습문제와-힌트.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">7장 · 비동기와 fetch</span><span class="meta">8 / 9</span><span class="nav-btns"><a class="btn" href="07_미니-프로젝트-상품-검색-페이지.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="09_실습문제와-힌트.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>7장 · 비동기와 fetch</b><a class="" href="01_이-장에서-배우는-것.html">서버에 묻고, 답을 기다린다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_동기와-비동기-콜백.html">동기와 비동기, 콜백</a><a class="" href="04_Promise와-async-await.html">Promise와 async/await</a><a class="" href="05_fetch로-API-불러오기.html">fetch로 공개 API 불러오기, 에러 처리</a><a class="" href="06_localStorage.html">localStorage — 새로고침해도 남는 저장소</a><a class="" href="07_미니-프로젝트-상품-검색-페이지.html">미니 프로젝트 — 공개 API로 상품 검색 페이지 만들기</a><a class="cur" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">7장. 비동기와 fetch</p><h1>정리와 체크리스트</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>20분</span><span><b>개념 지도</b>전체 그림</span></div><h2>7장에서 배운 것</h2>
+<ul>
+<li><strong>동기 · 비동기</strong> — 동기는 끝나야 다음, 비동기는 맡기고 다음을 먼저. 비동기 콜백은 지금 코드가 다 끝난 뒤에 실행된다.</li>
+<li><strong>콜백</strong> — 타이머 · 이벤트 · 응답이 오면 불러 달라고 넘기는 함수. 순서를 이으면 콜백 지옥.</li>
+<li><strong>Promise</strong> — 진동벨. 대기 → 성공(<code>resolve</code>) / 실패(<code>reject</code>). <code>then</code> · <code>catch</code>로 받는다.</li>
+<li><strong>async · await</strong> — Promise를 위에서 아래로. 실패는 <code>try</code> · <code>catch</code>, 마무리는 <code>finally</code>.</li>
+<li><strong>fetch</strong> — <code>await fetch()</code> → <code>response.ok</code> 확인 → <code>await response.json()</code>. 404 · 500은 직접 <code>throw</code>.</li>
+<li><strong>POST</strong> — <code>method</code> · <code>headers</code> · <code>body: JSON.stringify(...)</code>.</li>
+<li><strong>localStorage</strong> — 문자열 저장소. 배열 · 객체는 JSON으로. 민감한 정보는 넣지 않는다.</li>
+</ul>
+<hr />
+<h2>한눈에 보는 핵심</h2>
+<blockquote>
+<p><strong>기다리는 일은 맡기고, 결과는 await로 받는다</strong></p>
+<p><strong>서버 화면은 로딩 · 성공 · 실패 세 상태를 모두 만든다</strong></p>
+</blockquote>
+<hr />
+<h2>자주 쓰는 것 한 장 요약</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>하고 싶은 일</th>
+<th>코드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>몇 초 뒤에 실행</td>
+<td><code>setTimeout(() =&gt; { }, 1000);</code></td>
+</tr>
+<tr>
+<td>Promise 결과 받기</td>
+<td><code>const value = await promise;</code></td>
+</tr>
+<tr>
+<td>실패 받기</td>
+<td><code>try { ... } catch (error) { error.message }</code></td>
+</tr>
+<tr>
+<td>성공 · 실패 상관없이 마무리</td>
+<td><code>finally { button.disabled = false; }</code></td>
+</tr>
+<tr>
+<td>GET 요청</td>
+<td><code>const response = await fetch(url);</code></td>
+</tr>
+<tr>
+<td>실패 응답 확인</td>
+<td><code>if (!response.ok) throw new Error(`요청 실패: ${response.status}`);</code></td>
+</tr>
+<tr>
+<td>JSON 본문 받기</td>
+<td><code>const data = await response.json();</code></td>
+</tr>
+<tr>
+<td>POST 요청</td>
+<td><code>fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj) })</code></td>
+</tr>
+<tr>
+<td>검색어를 주소에</td>
+<td><code>`...?q=${encodeURIComponent(keyword)}`</code></td>
+</tr>
+<tr>
+<td>저장 · 꺼내기</td>
+<td><code>localStorage.setItem("k", JSON.stringify(v))</code> · <code>JSON.parse(localStorage.getItem("k") ?? "[]")</code></td>
+</tr>
+<tr>
+<td>이벤트 리스너에서 await</td>
+<td><code>button.addEventListener("click", async () =&gt; { await ... });</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>체크리스트</h2>
+<p>말로 설명할 수 있으면 통과입니다. 오늘 퀴즈는 이 목록에서 나옵니다.</p>
+<ul>
+<li>[ ] 동기와 비동기의 차이를 카페 예로 설명하고, 브라우저에서 서버 응답을 동기로 기다리면 생기는 문제를 말할 수 있다.</li>
+<li>[ ] <code>setTimeout(f, 0)</code>이 바로 아래 줄보다 늦게 실행되는 이유를 말할 수 있다.</li>
+<li>[ ] 콜백 지옥의 두 가지 문제와, Promise가 그것을 어떻게 푸는지 말할 수 있다.</li>
+<li>[ ] Promise의 세 상태와, 성공 · 실패를 받는 방법을 <code>then</code> 방식과 <code>await</code> 방식으로 각각 말할 수 있다.</li>
+<li>[ ] <code>await</code>를 쓴 함수 밖의 코드가 먼저 실행되는 이유를 말할 수 있다.</li>
+<li>[ ] <code>fetch</code> 뒤에 <code>await</code>가 두 번 나오는 이유를 말할 수 있다.</li>
+<li>[ ] <code>fetch</code>가 404에서 실패하지 않는 이유와, 그래서 꼭 넣어야 하는 한 줄을 말할 수 있다.</li>
+<li>[ ] 로딩 · 성공 · 실패 화면이 각각 왜 필요한지, <code>finally</code>를 어디에 쓰는지 말할 수 있다.</li>
+<li>[ ] POST 요청에 필요한 세 가지(<code>method</code> · <code>headers</code> · <code>body</code>)를 말할 수 있다.</li>
+<li>[ ] localStorage에 배열을 그대로 넣으면 어떻게 되는지, 어떻게 고치는지 말할 수 있다.</li>
+<li>[ ] Todo 앱에 저장 기능을 붙일 때 <code>render()</code> 한 곳만 고쳐도 되는 이유를 말할 수 있다.</li>
+<li>[ ] localStorage에 넣으면 안 되는 정보와 그 이유를 말할 수 있다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="07_미니-프로젝트-상품-검색-페이지.html"><span class="lbl">← 이전 절</span>미니 프로젝트 — 공개 API로 상품 검색 페이지 만들기</a><a class="nxt" href="09_실습문제와-힌트.html"><span class="lbl">다음 절 →</span>실습문제와 힌트 — 기본 · 필수 · 도전</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

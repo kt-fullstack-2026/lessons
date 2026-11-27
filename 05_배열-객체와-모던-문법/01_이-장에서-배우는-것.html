@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>여러 값을 묶어서 다룬다 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="../04_JavaScript-기초-문법/09_실습문제와-힌트.html" data-next="02_용어-정리.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">5장 · 배열 · 객체와 모던 문법</span><span class="meta">1 / 9</span><span class="nav-btns"><a class="btn" href="../04_JavaScript-기초-문법/09_실습문제와-힌트.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="02_용어-정리.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>5장 · 배열 · 객체와 모던 문법</b><a class="cur" href="01_이-장에서-배우는-것.html">여러 값을 묶어서 다룬다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_배열과-배열-메서드.html">배열과 배열 메서드 — map · filter · reduce · find</a><a class="" href="04_객체와-JSON.html">객체와 JSON — 이름표 붙은 데이터</a><a class="" href="05_구조-분해-스프레드-템플릿-문자열.html">구조 분해, 스프레드, 템플릿 문자열 — 짧고 읽기 쉽게</a><a class="" href="06_클래스-맛보기.html">클래스 맛보기 — 같은 모양의 객체를 찍어 내는 틀</a><a class="" href="07_모듈과-npm.html">모듈(import · export)과 npm — 파일을 나누고, 남의 코드를 가져오기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">5장. 배열 · 객체와 모던 문법</p><h1>여러 값을 묶어서 다룬다</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>20분</span><span><b>개념 지도</b>전체 그림</span></div><h2>한 줄 요약</h2>
+<p>4장에서는 상자(변수) 하나에 값 하나를 담았습니다. 실제 서비스의 데이터는 <strong>상품 목록, 게시글 목록</strong>처럼 여러 값이 묶여 있습니다. 이 장에서는 순서대로 묶는 <strong>배열</strong>, 이름표를 붙여 묶는 <strong>객체</strong>, 이 둘을 서버와 주고받는 글자 형식 <strong>JSON</strong>, 그리고 실무 코드에서 매일 보는 <strong>모던 문법</strong>을 배웁니다.</p>
+<blockquote>
+<p>이 장의 문법은 React(8장) 코드에 거의 그대로 나옵니다. React 코드를 읽기 어렵다면 대부분 이 장의 문법 때문입니다.</p>
+</blockquote>
+<hr />
+<h2>1. 전체 그림</h2>
+<figure class="figure">
+<p><img alt="위에는 배열(번호로 꺼내는 칸), 객체(이름표 붙은 칸), 배열 안에 객체를 넣은 목록 데이터. 가운데는 배열 메서드로 목록을 가공하고 JSON 글자로 바꿔 주고받는 흐름. 아래는 클래스와 모듈 · npm" src="img/data_overview.svg" /></p>
+<figcaption>배열과 객체로 데이터를 담고(03 · 04절), 가공하고(03 · 05절), JSON으로 주고받습니다(04절). 06 · 07절은 코드를 정리하는 방법입니다.</figcaption>
+</figure>
+<hr />
+<h2>2. 이 장이 이 과정에서 하는 역할</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>이 장에서 배우는 것</th>
+<th>나중에 다시 쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>배열 · <code>map</code> · <code>filter</code></td>
+<td>6장 목록 화면, 8장 React에서 목록을 화면으로 바꾸는 코드</td>
+</tr>
+<tr>
+<td>객체 · JSON</td>
+<td>7장 fetch로 받은 데이터, 9장 Express API 응답, 10장 Spring API 응답</td>
+</tr>
+<tr>
+<td>구조 분해 · 스프레드 · 템플릿 문자열</td>
+<td>8장 React의 props · state 코드</td>
+</tr>
+<tr>
+<td>클래스</td>
+<td>10장 Java 클래스와 비교</td>
+</tr>
+<tr>
+<td>모듈 · npm</td>
+<td>8장 React 프로젝트, 9장 Node.js 서버 프로젝트의 기본 구조</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>3. 이 장에서 손으로 익힐 것과 나중에 찾아볼 것</h2>
+<div class="box impl">
+<p><strong>손으로 익힐 것</strong>: 배열 만들기 · 꺼내기 · 추가하기, <code>map</code> · <code>filter</code> · <code>find</code> · <code>reduce</code>, 객체 만들기 · 꺼내기, <code>JSON.stringify</code> · <code>JSON.parse</code>, 구조 분해, 스프레드, 템플릿 문자열, <code>import</code> · <code>export</code>, <code>npm install</code></p>
+</div>
+<div class="box more">
+<p><strong>필요할 때 찾아볼 것</strong>: <code>Map</code> · <code>Set</code>, 깊은 복사(<code>structuredClone</code>), 클래스 상속의 자세한 규칙, getter · setter, CommonJS(<code>require</code>)의 자세한 규칙, npm 버전 표기 규칙. 필요해지면 MDN에서 찾아봅니다.</p>
+</div>
+<div class="box core">
+<p><strong>실무 데이터는 대부분 "배열 안에 객체"입니다.</strong> 상품 목록, 게시글 목록, 회원 목록이 모두 이 모양입니다. 이 장의 예제도 상품 목록 하나를 계속 씁니다.</p>
+</div></div></div><div class="pager"><a class="prv" href="../04_JavaScript-기초-문법/09_실습문제와-힌트.html"><span class="lbl">← 이전 절</span>실습문제와 힌트 — 기본 · 필수 · 도전</a><a class="nxt" href="02_용어-정리.html"><span class="lbl">다음 절 →</span>용어 정리</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

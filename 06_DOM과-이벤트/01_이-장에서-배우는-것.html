@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>화면을 코드로 움직인다 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="../05_배열-객체와-모던-문법/09_실습문제와-힌트.html" data-next="02_용어-정리.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">6장 · DOM과 이벤트</span><span class="meta">1 / 8</span><span class="nav-btns"><a class="btn" href="../05_배열-객체와-모던-문법/09_실습문제와-힌트.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="02_용어-정리.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>6장 · DOM과 이벤트</b><a class="cur" href="01_이-장에서-배우는-것.html">화면을 코드로 움직인다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_DOM-트리와-요소-찾기.html">DOM 트리와 요소 찾기 — querySelector</a><a class="" href="04_요소-만들기-바꾸기-지우기.html">요소 만들기 · 바꾸기 · 지우기</a><a class="" href="05_이벤트와-폼-다루기.html">이벤트와 이벤트 객체, 폼 다루기</a><a class="" href="06_따라하기-할-일-목록-앱.html">따라하기 — 할 일 목록(Todo) 앱</a><a class="" href="07_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="08_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">6장. DOM과 이벤트</p><h1>화면을 코드로 움직인다</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>20분</span><span><b>개념 지도</b>전체 그림</span></div><h2>한 줄 요약</h2>
+<p>3장에서 HTML · CSS로 화면을 만들었고, 4 · 5장에서 JavaScript 문법을 배웠습니다. 이 장에서는 둘을 잇습니다. 브라우저는 HTML을 읽어 <strong>DOM</strong>이라는 객체 트리를 만듭니다. JavaScript는 이 트리에서 요소를 <strong>찾고</strong>, 내용을 <strong>바꾸고</strong>, 사용자의 클릭 · 입력(<strong>이벤트</strong>)에 반응합니다.</p>
+<blockquote>
+<p>지금까지 만든 화면은 한 번 열리면 그대로였습니다. 이 장을 마치면 버튼을 누를 때 목록이 늘어나는 화면을 만들 수 있습니다.</p>
+</blockquote>
+<hr />
+<h2>1. 전체 그림</h2>
+<figure class="figure">
+<p><img alt="왼쪽은 글자로 된 index.html, 가운데는 브라우저가 만든 DOM 트리(document 아래 body, h1, ul, li, button), 오른쪽은 화면. 아래 JavaScript 코드가 ① 찾기 ② 바꾸기로 트리를 다루고, 화면의 클릭이 ③ 이벤트로 코드를 실행한다" src="img/dom_overview.svg" /></p>
+<figcaption>HTML(글자) → DOM 트리(객체) → 화면. JavaScript는 트리에서 요소를 찾고(03절), 바꾸고(04절), 사용자 행동에 반응합니다(05절). 06절 Todo 앱은 이 세 가지를 한 바퀴 돕니다.</figcaption>
+</figure>
+<hr />
+<h2>2. 이 장이 이 과정에서 하는 역할</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>이 장에서 배우는 것</th>
+<th>나중에 다시 쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DOM 트리 · 요소 찾기</td>
+<td>8장 React가 DOM을 대신 다뤄 준다. 무엇을 대신하는지 알아야 React가 이해된다</td>
+</tr>
+<tr>
+<td>요소 만들기 · 바꾸기</td>
+<td>7장 fetch로 받은 데이터를 화면에 그리기</td>
+</tr>
+<tr>
+<td>이벤트 · 이벤트 객체</td>
+<td>8장 React의 <code>onClick</code> · <code>onChange</code>, 12장 WebSocket 메시지 받기</td>
+</tr>
+<tr>
+<td>폼 제출 막기(<code>preventDefault</code>)</td>
+<td>7장 검색 폼, 8장 React 폼, 13장 게시판 글쓰기</td>
+</tr>
+<tr>
+<td>"데이터를 바꾸고 → 다시 그린다"</td>
+<td>8장 React의 state가 바로 이 방식이다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>3. 이 장에서 손으로 익힐 것과 나중에 찾아볼 것</h2>
+<div class="box impl">
+<p><strong>손으로 익힐 것</strong>: <code>querySelector</code> · <code>querySelectorAll</code>, <code>textContent</code>, <code>classList</code>, <code>createElement</code> · <code>append</code> · <code>remove</code>, <code>addEventListener</code>, <code>event.target</code>, <code>preventDefault</code>, 입력칸 값 <code>value</code> 읽기</p>
+</div>
+<div class="box more">
+<p><strong>필요할 때 찾아볼 것</strong>: <code>getElementById</code> 같은 옛 찾기 메서드, <code>insertAdjacentHTML</code>, <code>dataset</code>의 자세한 규칙, 이벤트 캡처링 단계, <code>removeEventListener</code>, 키보드 · 마우스 이벤트 전체 목록. 필요해지면 MDN에서 찾아봅니다.</p>
+</div>
+<div class="box core">
+<p><strong>DOM 코드는 세 줄로 요약됩니다.</strong> 찾는다(<code>querySelector</code>) → 이벤트를 단다(<code>addEventListener</code>) → 함수 안에서 바꾼다(<code>textContent</code> · <code>append</code>). 이 장의 모든 예제가 이 모양입니다.</p>
+</div>
+<hr />
+<h2>4. 실습 방법</h2>
+<p>이 장의 코드는 <strong>브라우저에서만</strong> 실행됩니다. <code>document</code>는 브라우저가 만들어 주는 객체라서, 4 · 5장처럼 VS Code의 <code>Ctrl + F5</code>(Node.js)로는 실행되지 않습니다.</p>
+<ol>
+<li>VS Code에서 <code>C:\workspace\web-basic</code> 폴더를 엽니다(3장과 같은 폴더).</li>
+<li>탐색기의 <strong>새 폴더</strong> 버튼으로 <code>dom</code> 폴더를 만듭니다. 절마다 이 폴더에 HTML 파일을 하나씩 만듭니다.</li>
+<li>저장(<code>Ctrl + S</code>) → Windows 탐색기에서 파일을 더블클릭해 엽니다(2장 05절). 고친 뒤에는 브라우저에서 <code>F5</code>로 새로고침합니다.</li>
+</ol>
+<p>결과는 <strong>화면에 직접</strong> 보여 줍니다. 코드가 화면을 바꾸지 않으면 아무 일도 일어나지 않은 것처럼 보이므로, 예제마다 "화면에서 무엇이 바뀌는지"를 함께 적었습니다.</p></div></div><div class="pager"><a class="prv" href="../05_배열-객체와-모던-문법/09_실습문제와-힌트.html"><span class="lbl">← 이전 절</span>실습문제와 힌트 — 기본 · 필수 · 도전</a><a class="nxt" href="02_용어-정리.html"><span class="lbl">다음 절 →</span>용어 정리</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

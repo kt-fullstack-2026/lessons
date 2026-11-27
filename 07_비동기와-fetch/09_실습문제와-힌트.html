@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습문제와 힌트 — 기본 · 필수 · 도전 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="08_정리와-체크리스트.html" data-next="../08_React-핵심/01_이-장에서-배우는-것.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">7장 · 비동기와 fetch</span><span class="meta">9 / 9</span><span class="nav-btns"><a class="btn" href="08_정리와-체크리스트.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="../08_React-핵심/01_이-장에서-배우는-것.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>7장 · 비동기와 fetch</b><a class="" href="01_이-장에서-배우는-것.html">서버에 묻고, 답을 기다린다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_동기와-비동기-콜백.html">동기와 비동기, 콜백</a><a class="" href="04_Promise와-async-await.html">Promise와 async/await</a><a class="" href="05_fetch로-API-불러오기.html">fetch로 공개 API 불러오기, 에러 처리</a><a class="" href="06_localStorage.html">localStorage — 새로고침해도 남는 저장소</a><a class="" href="07_미니-프로젝트-상품-검색-페이지.html">미니 프로젝트 — 공개 API로 상품 검색 페이지 만들기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="cur" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">7장. 비동기와 fetch</p><h1>실습문제와 힌트 — 기본 · 필수 · 도전</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>50분</span><span><b>개념 지도</b>전체 그림</span></div><p>먼저 <strong>스스로 풀어 봅니다</strong>. 막히면 힌트를 하나씩 펼쳐 봅니다. 해답은 수업 시간에 함께 확인합니다. 입문자는 기본 → 필수, 이수자는 필수 → 도전을 목표로 합니다. 문제 1 · 2는 <code>C:\workspace\js-basic\07-quiz.js</code>(<code>Ctrl + F5</code>), 문제 3은 <code>C:\workspace\web-basic\async\users.html</code>(브라우저)에서 풉니다.</p>
+<div class="levels">
+<div class="level basic">
+<p><code>setTimeout</code>과 <code>await</code>가 섞인 코드의 실행 순서를 맞힌다.</p>
+</div>
+<div class="level must">
+<p><code>fetch</code> · <code>response.ok</code> · <code>try</code> · <code>catch</code>로 사용자 정보를 가져오고 404를 처리한다.</p>
+</div>
+<div class="level challenge">
+<p>목록을 불러와 화면에 그리고, 이름을 누르면 그 사람의 글을 다시 불러온다(위임 + fetch 두 번).</p>
+</div>
+</div>
+<hr />
+<h2>문제 1 (기본) — 실행 순서 맞히기</h2>
+<p>실행하기 <strong>전에</strong> 출력 순서를 종이에 적은 뒤, 실행해서 맞춰 보세요.</p>
+<pre><code class="language-js">function wait(ms) {
+    return new Promise((resolve) =&gt; setTimeout(resolve, ms));
+}
+
+console.log(&quot;1&quot;);
+setTimeout(() =&gt; console.log(&quot;2&quot;), 1000);
+setTimeout(() =&gt; console.log(&quot;3&quot;), 0);
+
+async function run() {
+    console.log(&quot;4&quot;);
+    await wait(500);
+    console.log(&quot;5&quot;);
+}
+
+run();
+console.log(&quot;6&quot;);
+</code></pre>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>줄마다 "지금 바로 실행되는가, 맡겨 두고 나중에 실행되는가"를 먼저 나눕니다. 바로 실행되는 줄이 모두 끝난 뒤에야 맡겨 둔 일이 시작됩니다(03절 3).</li>
+<li>0초 타이머도 지금 코드가 다 끝난 <strong>뒤</strong>입니다(03절 5). 맡겨 둔 일끼리는 기다리는 시간이 짧은 것부터 끝납니다. <code>wait(ms)</code>는 <code>setTimeout</code>을 Promise로 감싼 함수입니다(04절 2).</li>
+<li>함정: <code>async</code> 함수도 <code>await</code>를 만나기 <strong>전까지는</strong> 바로 실행됩니다. <code>run()</code> 안의 첫 줄과 <code>run()</code> 바깥의 다음 줄 중 무엇이 먼저인지 04절 4를 다시 봅니다. <code>await</code>에서 쉬는 동안에는 바깥 코드가 먼저 실행됩니다.</li>
+<li>확인하는 법: 종이에 숫자 여섯 개를 다 적은 뒤 <code>Ctrl + F5</code>로 실행해서 맞춰 봅니다. 다른 곳이 있으면 그 숫자가 "바로"인지 "나중"인지, 나중이면 몇 초 뒤인지 다시 따져 봅니다.</li>
+</ol>
+</details>
+<hr />
+<h2>문제 2 (필수) — 사용자 정보 가져오기</h2>
+<p>JSONPlaceholder의 <code>/users/아이디</code>는 사용자 한 명을 돌려줍니다(10명, 아이디 1~10).</p>
+<ol>
+<li><code>getUser(id)</code> 함수를 만드세요. 응답이 실패면 <code>요청 실패: 상태코드</code> 에러를 던지고, 성공이면 사용자 객체를 돌려줍니다.</li>
+<li><code>main()</code>에서 1번 사용자의 <code>name</code>과 <code>email</code>을 <code>이름 (이메일)</code> 모양으로 찍으세요.</li>
+<li>이어서 99번 사용자를 요청하고, 실패하면 <code>에러: ...</code>를 찍으세요.</li>
+</ol>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>일을 둘로 나눕니다. <code>getUser(id)</code>는 "요청하고, 실패면 에러를 던지고, 성공이면 객체를 돌려주는" 일만 합니다. <code>main()</code>은 <code>getUser</code>를 부르고 찍는 일, 에러를 받는 일을 합니다. 둘 다 <code>async function</code>입니다.</li>
+<li>주소는 템플릿 문자열로 <code>`https://jsonplaceholder.typicode.com/users/${id}`</code>처럼 만듭니다. <code>fetch</code>와 <code>response.json()</code>은 05절 2, <code>response.ok</code> · <code>response.status</code>와 <code>throw new Error(...)</code>는 05절 3, <code>try</code> · <code>catch</code>는 04절 5입니다. 함수 머리는 <code>async function getUser(id) { ____ }</code> 모양입니다.</li>
+<li>함정: 404는 <code>fetch</code>가 실패로 보지 않습니다. <code>response.ok</code>를 확인하지 않으면 99번에서 에러 없이 <code>undefined (undefined)</code>가 찍힙니다(05절 3 "실패는 두 종류다").</li>
+<li>확인하는 법: 실행하면 아래처럼 나옵니다.</li>
+</ol>
+<pre><code class="language-text">Leanne Graham (Sincere@april.biz)
+에러: 요청 실패: 404
+</code></pre>
+</details>
+<hr />
+<h2>문제 3 (도전) — 사용자 목록과 글 개수 (<code>users.html</code>)</h2>
+<pre><code class="language-html">&lt;h1&gt;사용자&lt;/h1&gt;
+&lt;button id=&quot;load&quot;&gt;사용자 불러오기&lt;/button&gt;
+&lt;p id=&quot;status&quot;&gt;&lt;/p&gt;
+&lt;ul id=&quot;users&quot;&gt;&lt;/ul&gt;
+&lt;p id=&quot;detail&quot;&gt;&lt;/p&gt;
+</code></pre>
+<ol>
+<li>버튼을 누르면 <code>/users</code>에서 10명을 불러와 이름을 목록으로 보여 줍니다. 불러오는 동안 <code>#status</code>에 <code>불러오는 중...</code>, 끝나면 <code>10명</code>을 보여 줍니다.</li>
+<li>이름을 누르면 <code>/posts?userId=아이디</code>로 그 사람의 글을 불러와 <code>#detail</code>에 <code>Leanne Graham님의 글 10개</code>처럼 보여 줍니다. 리스너는 <code>#users</code> <strong>한 곳에만</strong> 답니다.</li>
+<li>실패하면 <code>#status</code> 또는 <code>#detail</code>에 이유를 보여 줍니다.</li>
+</ol>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>리스너는 둘입니다. 버튼(<code>#load</code>)에 하나, 목록(<code>#users</code>)에 하나. 요청 코드가 두 번 나오므로 문제 2의 <code>getUser</code>처럼 "<code>fetch</code> → <code>ok</code> 확인 → <code>json()</code>"을 하는 <code>getJson(url)</code> 함수를 하나 만들어 두 곳에서 씁니다.</li>
+<li>로딩 · 성공 · 실패를 보여 주는 순서는 05절 4입니다. 요청 전에 <code>불러오는 중...</code>을 넣고, <code>try</code>에서 그리고, <code>catch</code>에서 이유를 보여 줍니다. 끝나면 무조건 해야 할 일(버튼 다시 켜기)은 <code>finally</code>(04절 5)에 둡니다. 이름 줄에는 <code>li.dataset.id</code>로 아이디를 적어 두고, 누른 줄은 <code>event.target.closest("li")</code>로 찾습니다(6장 05절 5 위임). <code>/posts?userId=1</code>은 쿼리 문자열입니다(2장 03절 2).</li>
+<li>함정: 이름(<code>li</code>)은 버튼을 누른 <strong>뒤에</strong> 만들어지므로 <code>li</code>마다 리스너를 달 수 없습니다. 이미 있는 부모 <code>#users</code>에 답니다. 버튼을 두 번 누르면 목록이 두 번 붙지 않도록 그리기 전에 비웁니다.</li>
+<li>확인하는 법: 버튼을 누르고 첫 번째 이름을 누르면 아래처럼 보입니다. 주소를 일부러 틀리게 고쳐 보면 <code>#status</code>나 <code>#detail</code>에 실패 이유가 보여야 합니다.</li>
+</ol>
+<pre><code class="language-text">사용자
+[사용자 불러오기]
+10명
+• Leanne Graham
+• Ervin Howell
+• ...
+Leanne Graham님의 글 10개
+</code></pre>
+</details></div></div><div class="pager"><a class="prv" href="08_정리와-체크리스트.html"><span class="lbl">← 이전 절</span>정리와 체크리스트</a><a class="nxt" href="../08_React-핵심/01_이-장에서-배우는-것.html"><span class="lbl">다음 절 →</span>화면을 컴포넌트로 나누고, 데이터가 바뀌면 다시 그린다</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

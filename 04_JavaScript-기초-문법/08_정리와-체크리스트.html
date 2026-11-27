@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정리와 체크리스트 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="07_문제-풀이-실습.html" data-next="09_실습문제와-힌트.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">4장 · JavaScript 기초 문법</span><span class="meta">8 / 9</span><span class="nav-btns"><a class="btn" href="07_문제-풀이-실습.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="09_실습문제와-힌트.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>4장 · JavaScript 기초 문법</b><a class="" href="01_이-장에서-배우는-것.html">담고, 판단하고, 되풀이하고, 묶는다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_변수와-자료형.html">변수(let · const)와 자료형 — 값을 이름 붙여 담기</a><a class="" href="04_연산자와-조건문.html">연산자와 조건문 — 계산하고 판단하기</a><a class="" href="05_반복문.html">반복문 — 같은 일을 되풀이하기</a><a class="" href="06_함수와-화살표-함수-스코프.html">함수와 화살표 함수, 스코프 — 묶어서 이름 붙이기</a><a class="" href="07_문제-풀이-실습.html">문제 풀이 실습 — 조건 · 반복 · 함수 합치기</a><a class="cur" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">4장. JavaScript 기초 문법</p><h1>정리와 체크리스트</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>20분</span><span><b>개념 지도</b>전체 그림</span></div><h2>4장에서 배운 것</h2>
+<ul>
+<li><strong>실행</strong> — 저장 → <code>Ctrl + F5</code> → 디버그 콘솔. <code>console.log</code>로 값을 찍는다.</li>
+<li><strong>변수</strong> — <code>const</code>가 기본, 바뀌는 값만 <code>let</code>. <code>var</code>는 쓰지 않는다.</li>
+<li><strong>자료형</strong> — number, string, boolean, undefined, null. <code>typeof</code>로 확인한다.</li>
+<li><strong>연산자</strong> — 나머지 <code>%</code>, 비교는 <code>===</code> · <code>!==</code>, 논리는 <code>&amp;&amp;</code> · <code>||</code> · <code>!</code>.</li>
+<li><strong>조건문</strong> — <code>if</code> → <code>else if</code> → <code>else</code>. 위에서부터 처음 참인 곳 하나만.</li>
+<li><strong>반복문</strong> — 횟수가 정해지면 <code>for</code>, 조건만 알면 <code>while</code>. <code>break</code> · <code>continue</code>.</li>
+<li><strong>함수</strong> — 매개변수로 받고 <code>return</code>으로 돌려준다. 화살표 함수 <code>(a, b) =&gt; a + b</code>.</li>
+<li><strong>스코프</strong> — <code>let</code> · <code>const</code>는 <code>{ }</code> 안에서만 보인다.</li>
+</ul>
+<hr />
+<h2>한눈에 보는 핵심</h2>
+<blockquote>
+<p><strong>담고(변수), 판단하고(조건), 되풀이하고(반복), 묶는다(함수)</strong></p>
+<p><strong>같다는 <code>===</code>, 기본은 <code>const</code></strong></p>
+</blockquote>
+<hr />
+<h2>자주 쓰는 것 한 장 요약</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>하고 싶은 일</th>
+<th>코드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>값 찍기</td>
+<td><code>console.log("합계:", sum);</code></td>
+</tr>
+<tr>
+<td>바뀌지 않는 값 / 바뀌는 값</td>
+<td><code>const price = 3000;</code> / <code>let count = 0;</code></td>
+</tr>
+<tr>
+<td>자료형 확인</td>
+<td><code>typeof value</code></td>
+</tr>
+<tr>
+<td>문자열을 숫자로</td>
+<td><code>Number("10")</code></td>
+</tr>
+<tr>
+<td>짝수인가</td>
+<td><code>n % 2 === 0</code></td>
+</tr>
+<tr>
+<td>1 늘리기 / 더해서 넣기</td>
+<td><code>count++;</code> / <code>sum += n;</code></td>
+</tr>
+<tr>
+<td>둘 중 하나 고르기</td>
+<td><code>조건 ? 값1 : 값2</code></td>
+</tr>
+<tr>
+<td>n번 반복</td>
+<td><code>for (let i = 1; i &lt;= n; i++) { }</code></td>
+</tr>
+<tr>
+<td>조건이 참인 동안</td>
+<td><code>while (조건) { }</code></td>
+</tr>
+<tr>
+<td>소수점 아래 버리기</td>
+<td><code>Math.floor(n / 10)</code></td>
+</tr>
+<tr>
+<td>함수</td>
+<td><code>function name(a) { return ...; }</code> / <code>const name = (a) =&gt; ...;</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>체크리스트</h2>
+<p>말로 설명할 수 있으면 통과입니다. 오늘 퀴즈는 이 목록에서 나옵니다.</p>
+<ul>
+<li>[ ] VS Code에서 JS 파일을 실행하고 결과를 찾을 수 있다.</li>
+<li>[ ] <code>let</code>과 <code>const</code>의 차이와, 무엇을 먼저 쓰는지 말할 수 있다.</li>
+<li>[ ] 다섯 가지 기본 자료형과 <code>undefined</code> · <code>null</code>의 차이를 말할 수 있다.</li>
+<li>[ ] <code>"10" + 5</code>와 <code>"10" * 2</code>의 결과와 이유를 말할 수 있다.</li>
+<li>[ ] <code>===</code>와 <code>==</code>의 차이와, 왜 <code>===</code>를 쓰는지 말할 수 있다.</li>
+<li>[ ] <code>else if</code>에서 조건 순서가 왜 중요한지 예를 들 수 있다.</li>
+<li>[ ] 거짓으로 보는 값(falsy) 여섯 가지를 말할 수 있다.</li>
+<li>[ ] <code>for</code>의 세 부분이 각각 언제 실행되는지 말하고, 추적표를 그릴 수 있다.</li>
+<li>[ ] <code>break</code>와 <code>continue</code>의 차이를 말할 수 있다.</li>
+<li>[ ] <code>console.log</code>로 찍는 것과 <code>return</code>으로 돌려주는 것의 차이를 말할 수 있다.</li>
+<li>[ ] 함수 선언을 화살표 함수로 바꿔 쓸 수 있다.</li>
+<li>[ ] 함수 밖에서 함수 안의 변수를 쓰면 어떤 오류가 나는지, 왜인지 말할 수 있다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="07_문제-풀이-실습.html"><span class="lbl">← 이전 절</span>문제 풀이 실습 — 조건 · 반복 · 함수 합치기</a><a class="nxt" href="09_실습문제와-힌트.html"><span class="lbl">다음 절 →</span>실습문제와 힌트 — 기본 · 필수 · 도전</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

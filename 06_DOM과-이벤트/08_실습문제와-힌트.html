@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습문제와 힌트 — 기본 · 필수 · 도전 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="07_정리와-체크리스트.html" data-next="../07_비동기와-fetch/01_이-장에서-배우는-것.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">6장 · DOM과 이벤트</span><span class="meta">8 / 8</span><span class="nav-btns"><a class="btn" href="07_정리와-체크리스트.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="../07_비동기와-fetch/01_이-장에서-배우는-것.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>6장 · DOM과 이벤트</b><a class="" href="01_이-장에서-배우는-것.html">화면을 코드로 움직인다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_DOM-트리와-요소-찾기.html">DOM 트리와 요소 찾기 — querySelector</a><a class="" href="04_요소-만들기-바꾸기-지우기.html">요소 만들기 · 바꾸기 · 지우기</a><a class="" href="05_이벤트와-폼-다루기.html">이벤트와 이벤트 객체, 폼 다루기</a><a class="" href="06_따라하기-할-일-목록-앱.html">따라하기 — 할 일 목록(Todo) 앱</a><a class="" href="07_정리와-체크리스트.html">정리와 체크리스트</a><a class="cur" href="08_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">6장. DOM과 이벤트</p><h1>실습문제와 힌트 — 기본 · 필수 · 도전</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 20분</span><span><b>개념 지도</b>전체 그림</span></div><p>먼저 <strong>스스로 풀어 봅니다</strong>. 막히면 힌트를 하나씩 펼쳐 봅니다. 해답은 수업 시간에 함께 확인합니다. 입문자는 기본 → 필수, 이수자는 필수 → 도전을 목표로 합니다. 파일은 <code>C:\workspace\web-basic\dom</code> 폴더에 문제마다 HTML 파일 하나로 만들고, <code>&lt;script&gt;</code>는 <code>&lt;/body&gt;</code> 바로 위에 둡니다.</p>
+<div class="levels">
+<div class="level basic">
+<p>버튼 이벤트와 <code>textContent</code> · <code>disabled</code>로 카운터를 만든다.</p>
+</div>
+<div class="level must">
+<p><code>input</code> 이벤트와 <code>filter</code> · <code>render()</code>로 실시간 검색 목록을 만든다.</p>
+</div>
+<div class="level challenge">
+<p>이벤트 위임과 <code>data-id</code>, <code>reduce</code>로 수량을 바꾸면 합계가 따라 바뀌는 장바구니를 만든다.</p>
+</div>
+</div>
+<hr />
+<h2>문제 1 (기본) — 카운터 (<code>counter.html</code>)</h2>
+<p>아래 HTML에 동작을 붙이세요.</p>
+<pre><code class="language-html">&lt;h1&gt;카운터&lt;/h1&gt;
+&lt;p id=&quot;count&quot;&gt;0&lt;/p&gt;
+&lt;button id=&quot;minus&quot;&gt;-1&lt;/button&gt;
+&lt;button id=&quot;plus&quot;&gt;+1&lt;/button&gt;
+&lt;button id=&quot;reset&quot;&gt;초기화&lt;/button&gt;
+</code></pre>
+<ol>
+<li><code>+1</code> · <code>-1</code>을 누르면 숫자가 1씩 바뀝니다.</li>
+<li><code>초기화</code>를 누르면 <code>0</code>이 됩니다.</li>
+<li>숫자가 <code>0</code>이면 <code>-1</code> 버튼을 <strong>누를 수 없게</strong>(<code>disabled</code>) 만드세요. 처음 열었을 때도 <code>0</code>이므로 꺼져 있어야 합니다.</li>
+</ol>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>값은 변수 <code>let count = 0;</code> 하나에 둡니다. 화면을 바꾸는 일은 <code>render()</code> 함수 <strong>한 곳</strong>에 모읍니다. 버튼 세 개는 숫자만 바꾸고 <code>render()</code>를 부릅니다.</li>
+<li>요소 찾기는 <code>querySelector</code>(03절), 글자 바꾸기는 <code>textContent</code>(04절 2), 버튼 끄기는 <code>disabled</code>(04절 3), 클릭은 <code>addEventListener("click", ...)</code>(05절 2)입니다.</li>
+<li>함정: 처음 열었을 때도 <code>-1</code>이 꺼져 있어야 합니다. 리스너만 달아 두면 버튼을 누르기 전에는 <code>render()</code>가 한 번도 불리지 않습니다. 스크립트 마지막에 <code>render()</code>를 한 번 부릅니다. <code>disabled</code>에는 <code>if</code> 없이 <code>count === 0</code>의 결과(<code>true</code> · <code>false</code>)를 그대로 넣을 수 있습니다.</li>
+<li>확인하는 법: 처음에는 <code>0</code>이고 <code>-1</code>이 꺼져 있습니다. <code>+1</code>을 두 번, <code>-1</code>을 한 번 누르면 아래처럼 보입니다. <code>초기화</code>를 누르면 <code>0</code>이 되고 <code>-1</code>이 다시 꺼집니다.</li>
+</ol>
+<pre><code class="language-text">카운터
+1
+[-1] [+1] [초기화]
+</code></pre>
+</details>
+<hr />
+<h2>문제 2 (필수) — 실시간 상품 검색 (<code>search.html</code>)</h2>
+<pre><code class="language-html">&lt;h1&gt;상품 검색&lt;/h1&gt;
+&lt;input id=&quot;keyword&quot; placeholder=&quot;상품 이름&quot;&gt;
+&lt;p id=&quot;info&quot;&gt;&lt;/p&gt;
+&lt;ul id=&quot;list&quot;&gt;&lt;/ul&gt;
+</code></pre>
+<pre><code class="language-js">const products = [
+    { name: &quot;무선 키보드&quot;, price: 30000 },
+    { name: &quot;기계식 키보드&quot;, price: 89000 },
+    { name: &quot;무선 마우스&quot;, price: 15000 },
+    { name: &quot;모니터&quot;, price: 200000 },
+    { name: &quot;모니터 받침대&quot;, price: 25000 },
+];
+</code></pre>
+<ol>
+<li>처음에는 상품 다섯 개를 <code>이름 — 가격원</code> 모양으로 모두 보여 줍니다. 가격은 쉼표를 넣습니다.</li>
+<li>입력칸에 글자를 칠 <strong>때마다</strong> 이름에 그 글자가 들어 있는 상품만 보여 줍니다.</li>
+<li><code>#info</code>에 <code>5개 중 2개</code>처럼 개수를 보여 줍니다. 하나도 없으면 <code>검색 결과가 없습니다.</code>를 보여 줍니다.</li>
+<li>앞뒤 공백은 무시합니다.</li>
+</ol>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>원본 <code>products</code>는 그대로 둡니다. <code>render(keyword)</code> 함수가 검색어를 받아서 보여 줄 것만 골라 그리게 합니다. 처음 화면은 빈 검색어로 <code>render("")</code>를 부르면 됩니다.</li>
+<li>고르기는 <code>filter</code>(5장 03절 5)입니다. 문자열에도 <code>includes</code>가 있어서 <code>"모니터 받침대".includes("모니터")</code>는 <code>true</code>입니다. 목록 그리기는 04절 6의 <code>render()</code>처럼 <code>textContent = ""</code>로 비우고 <code>createElement</code> · <code>append</code>로 붙입니다. 쉼표는 <code>toLocaleString()</code>(04절 6), 글자를 칠 때마다는 <code>"input"</code> 이벤트(05절 3), 앞뒤 공백은 <code>trim()</code>(05절 4)입니다.</li>
+<li>함정: 목록을 비우지 않고 붙이면 칠 때마다 줄이 계속 늘어납니다. 개수 문구는 <code>found.length</code>가 0인지 먼저 나눠서 씁니다.</li>
+<li>확인하는 법: 처음에는 다섯 개가 모두 보입니다. <code>모니터</code>를 치면 아래 첫째 화면, <code>태블릿</code>을 치면 둘째 화면이 나옵니다. 앞뒤에 스페이스를 넣어도 결과가 같아야 합니다.</li>
+</ol>
+<pre><code class="language-text">상품 검색
+[모니터      ]
+5개 중 2개
+• 모니터 — 200,000원
+• 모니터 받침대 — 25,000원
+</code></pre>
+<pre><code class="language-text">상품 검색
+[태블릿      ]
+검색 결과가 없습니다.
+</code></pre>
+</details>
+<hr />
+<h2>문제 3 (도전) — 장바구니 수량과 합계 (<code>cart.html</code>)</h2>
+<pre><code class="language-html">&lt;h1&gt;장바구니&lt;/h1&gt;
+&lt;ul id=&quot;cart&quot;&gt;&lt;/ul&gt;
+&lt;p id=&quot;total&quot;&gt;&lt;/p&gt;
+</code></pre>
+<pre><code class="language-js">let cart = [
+    { id: 1, name: &quot;무선 키보드&quot;, price: 30000, qty: 1 },
+    { id: 2, name: &quot;무선 마우스&quot;, price: 15000, qty: 2 },
+    { id: 3, name: &quot;마우스 패드&quot;, price: 5000, qty: 1 },
+];
+</code></pre>
+<ol>
+<li>줄마다 <code>이름 가격원 × 수량 [-] [+]</code>를 보여 줍니다.</li>
+<li><code>+</code> · <code>-</code>를 누르면 그 상품의 수량이 1씩 바뀝니다. 리스너는 <code>#cart</code> <strong>한 곳에만</strong> 답니다.</li>
+<li>수량이 0이 되면 그 줄을 장바구니에서 뺍니다.</li>
+<li><code>#total</code>에 <code>합계: 65,000원</code>처럼 전체 금액(가격 × 수량의 합)을 보여 줍니다. 비면 <code>장바구니가 비었습니다.</code></li>
+</ol>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>06절 할 일 목록 앱과 같은 모양입니다. 데이터 <code>cart</code> → <code>render()</code>로 그리기 → <code>#cart</code>에 리스너 하나 → 누른 줄의 <code>id</code>를 알아내서 데이터를 바꾸고 다시 <code>render()</code>.</li>
+<li>줄마다 <code>li.dataset.id</code>로 번호를 적어 두고, <code>-</code> · <code>+</code> 버튼에는 <code>minus</code> · <code>plus</code> 같은 class를 줍니다. 리스너 안에서는 <code>event.target.closest("li")</code>로 줄을, <code>event.target.matches(".plus")</code>로 어느 버튼인지 알아냅니다(05절 5, 06절 6). 수량 바꾸기는 <code>map</code>과 스프레드 <code>{ ...item, qty: ____ }</code>(5장 05절 3), 0인 줄 빼기는 이어서 <code>filter</code>(5장 03절 6), 합계는 <code>reduce</code>(5장 03절 5)입니다.</li>
+<li>함정: <code>data-id</code>는 <strong>문자열</strong>이라 <code>Number(...)</code>로 바꿔야 <code>item.id</code>와 <code>===</code>로 비교됩니다. 버튼이 아니라 상품 이름 글자를 눌렀을 때는 아무 일도 하지 않게 합니다. <code>reduce</code>의 시작값 <code>0</code>을 빠뜨리지 않습니다.</li>
+<li>확인하는 법: 처음에는 아래 첫째 화면입니다. 키보드 <code>+</code>를 한 번, 마우스 패드 <code>-</code>를 한 번 누르면 둘째 화면이 됩니다. 모두 빼면 <code>장바구니가 비었습니다.</code>가 보입니다.</li>
+</ol>
+<pre><code class="language-text">장바구니
+• 무선 키보드 30,000원 × 1 [-] [+]
+• 무선 마우스 15,000원 × 2 [-] [+]
+• 마우스 패드 5,000원 × 1 [-] [+]
+합계: 65,000원
+</code></pre>
+<pre><code class="language-text">장바구니
+• 무선 키보드 30,000원 × 2 [-] [+]
+• 무선 마우스 15,000원 × 2 [-] [+]
+합계: 90,000원
+</code></pre>
+</details></div></div><div class="pager"><a class="prv" href="07_정리와-체크리스트.html"><span class="lbl">← 이전 절</span>정리와 체크리스트</a><a class="nxt" href="../07_비동기와-fetch/01_이-장에서-배우는-것.html"><span class="lbl">다음 절 →</span>서버에 묻고, 답을 기다린다</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

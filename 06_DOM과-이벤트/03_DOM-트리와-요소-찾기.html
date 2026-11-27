@@ -1,0 +1,294 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOM 트리와 요소 찾기 — querySelector — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="02_용어-정리.html" data-next="04_요소-만들기-바꾸기-지우기.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">6장 · DOM과 이벤트</span><span class="meta">3 / 8</span><span class="nav-btns"><a class="btn" href="02_용어-정리.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="04_요소-만들기-바꾸기-지우기.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>6장 · DOM과 이벤트</b><a class="" href="01_이-장에서-배우는-것.html">화면을 코드로 움직인다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="cur" href="03_DOM-트리와-요소-찾기.html">DOM 트리와 요소 찾기 — querySelector</a><a class="" href="04_요소-만들기-바꾸기-지우기.html">요소 만들기 · 바꾸기 · 지우기</a><a class="" href="05_이벤트와-폼-다루기.html">이벤트와 이벤트 객체, 폼 다루기</a><a class="" href="06_따라하기-할-일-목록-앱.html">따라하기 — 할 일 목록(Todo) 앱</a><a class="" href="07_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="08_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">6장. DOM과 이벤트</p><h1>DOM 트리와 요소 찾기 — querySelector</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 40분</span><span><b>개념 지도</b>① 찾기</span></div><h2>한 줄 요약</h2>
+<p>브라우저는 HTML을 읽어 <strong>DOM 트리</strong>를 만듭니다. JavaScript로 요소를 다루려면 먼저 트리에서 그 요소를 <strong>찾아야</strong> 합니다. 찾을 때는 3장 CSS와 같은 <strong>선택자</strong>를 <code>document.querySelector()</code>에 넣습니다.</p>
+<blockquote>
+<p>실습 파일은 <code>C:\workspace\web-basic\dom\find.html</code>에 만듭니다.</p>
+</blockquote>
+<hr />
+<h2>1. 왜 필요한가</h2>
+<p>HTML 파일은 <strong>글자</strong>입니다. JavaScript는 글자를 고칠 수 없습니다. 그래서 브라우저는 HTML을 읽으면서 태그 하나하나를 <strong>객체</strong>로 만들고, 감싸는 관계대로 이어 붙입니다. 이것이 DOM 트리입니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>HTML 파일</th>
+<th>DOM 트리</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>정체</td>
+<td>글자</td>
+<td>객체</td>
+</tr>
+<tr>
+<td>있는 곳</td>
+<td>하드 디스크</td>
+<td>브라우저 메모리</td>
+</tr>
+<tr>
+<td>JavaScript가 바꾸면</td>
+<td>바뀌지 않는다</td>
+<td>바뀌고, <strong>화면도 바로 바뀐다</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>JavaScript로 바꾼 것은 DOM 트리이지 HTML 파일이 아닙니다. 새로고침하면 HTML 파일을 다시 읽으므로 처음 모습으로 돌아갑니다.</p>
+<hr />
+<h2>2. 첫 DOM 코드</h2>
+<p><code>find.html</code>을 만들고 아래 내용을 <strong>전체 그대로</strong> 붙여 넣습니다. (<code>!</code> + <code>Enter</code>로 만든 틀은 <code>&lt;head&gt;</code> 내용이 조금 달라 교안과 비교하기 어려우므로, 이 장에서는 파일 전체를 붙여 넣습니다.)</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;요소 찾기&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1 id=&quot;title&quot;&gt;장보기 목록&lt;/h1&gt;
+    &lt;ul class=&quot;list&quot;&gt;
+        &lt;li&gt;우유&lt;/li&gt;
+        &lt;li class=&quot;done&quot;&gt;빵&lt;/li&gt;
+        &lt;li&gt;달걀&lt;/li&gt;
+    &lt;/ul&gt;
+    &lt;p id=&quot;out&quot;&gt;&lt;/p&gt;
+
+    &lt;script&gt;
+        const title = document.querySelector(&quot;#title&quot;);
+        title.textContent = &quot;오늘의 장보기 목록&quot;;
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>저장하고 탐색기에서 더블클릭해 엽니다.</p>
+<p>화면 결과</p>
+<pre><code class="language-text">오늘의 장보기 목록
+• 우유
+• 빵
+• 달걀
+</code></pre>
+<p>HTML에는 "장보기 목록"이라고 썼는데 화면에는 "오늘의 장보기 목록"이 보입니다. 두 줄이 한 일은 이렇습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>document.querySelector("#title")</code></td>
+<td>트리에서 id가 <code>title</code>인 요소를 <strong>찾아</strong> 돌려준다</td>
+</tr>
+<tr>
+<td><code>const title = ...</code></td>
+<td>찾은 요소를 변수에 담는다</td>
+</tr>
+<tr>
+<td><code>title.textContent = "..."</code></td>
+<td>그 요소의 글자를 <strong>바꾼다</strong>(04절)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>&lt;script&gt;</code> 태그 안에 쓴 코드가 JavaScript입니다. 브라우저는 HTML을 위에서 아래로 읽다가 <code>&lt;script&gt;</code>를 만나면 그 코드를 실행합니다.</p>
+<hr />
+<h2>3. DOM 트리 그림</h2>
+<figure class="figure">
+<p><img alt="왼쪽은 find.html의 body 부분, 오른쪽은 그 DOM 트리. document 아래 body, body 아래 h1#title과 ul.list, ul 아래 li 세 개. querySelector(&quot;#title&quot;)은 h1을, querySelector(&quot;.list&quot;)는 ul을 가리킨다. querySelectorAll(&quot;li&quot;)는 li 3개, querySelector(&quot;li&quot;)는 첫 번째 li 1개" src="img/dom_tree.svg" /></p>
+<figcaption>태그 하나가 트리의 상자 하나입니다. 감싸는 태그가 부모, 안에 든 태그가 자식입니다.</figcaption>
+</figure>
+<hr />
+<h2>4. 선택자 — CSS와 똑같다</h2>
+<p>3장에서 CSS를 꾸밀 때 쓴 선택자를 그대로 씁니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>선택자</th>
+<th>고르는 것</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"태그"</code></td>
+<td>그 태그</td>
+<td><code>"h1"</code>, <code>"li"</code></td>
+</tr>
+<tr>
+<td><code>"#아이디"</code></td>
+<td>id가 같은 요소</td>
+<td><code>"#title"</code></td>
+</tr>
+<tr>
+<td><code>".클래스"</code></td>
+<td>class가 같은 요소</td>
+<td><code>".list"</code>, <code>".done"</code></td>
+</tr>
+<tr>
+<td><code>"부모 자식"</code> (띄어쓰기)</td>
+<td>부모 <strong>안에 있는</strong> 자식</td>
+<td><code>".list li"</code></td>
+</tr>
+<tr>
+<td><code>"태그.클래스"</code></td>
+<td>그 태그 중 class가 같은 것</td>
+<td><code>"li.done"</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>&lt;script&gt;</code> 안을 아래처럼 바꿔 보세요.</p>
+<pre><code class="language-html">    &lt;script&gt;
+        const doneItem = document.querySelector(&quot;.done&quot;);
+        doneItem.textContent = &quot;빵 (샀음)&quot;;
+
+        const firstItem = document.querySelector(&quot;.list li&quot;);
+        firstItem.textContent = &quot;우유 2개&quot;;
+    &lt;/script&gt;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text">장보기 목록
+• 우유 2개
+• 빵 (샀음)
+• 달걀
+</code></pre>
+<div class="box core">
+<p><strong><code>querySelector</code>는 맞는 요소 중 첫 번째 하나만 돌려줍니다.</strong> <code>.list li</code>에 맞는 <code>li</code>가 셋이지만 <code>firstItem</code>은 첫 번째 <code>li</code>(우유)입니다.</p>
+</div>
+<hr />
+<h2>5. 여러 개 찾기 — querySelectorAll</h2>
+<p>맞는 요소를 <strong>모두</strong> 찾으려면 <code>querySelectorAll</code>을 씁니다. 결과는 배열과 비슷한 목록(NodeList)입니다. 5장의 배열처럼 <code>length</code>와 <code>forEach</code>를 쓸 수 있습니다.</p>
+<pre><code class="language-html">    &lt;script&gt;
+        const items = document.querySelectorAll(&quot;li&quot;);
+        const out = document.querySelector(&quot;#out&quot;);
+
+        out.textContent = &quot;항목 수: &quot; + items.length;
+
+        items.forEach((item, index) =&gt; {
+            item.textContent = `${index + 1}. ${item.textContent}`;
+        });
+    &lt;/script&gt;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text">장보기 목록
+• 1. 우유
+• 2. 빵
+• 3. 달걀
+항목 수: 3
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>querySelector</code></th>
+<th><code>querySelectorAll</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>돌려주는 것</td>
+<td>요소 <strong>1개</strong></td>
+<td>요소 <strong>목록</strong> (NodeList)</td>
+</tr>
+<tr>
+<td>없으면</td>
+<td><code>null</code></td>
+<td>빈 목록 (<code>length</code>가 <code>0</code>)</td>
+</tr>
+<tr>
+<td>바로 <code>.textContent</code>를 쓸 수 있나</td>
+<td>있다</td>
+<td>없다. <code>forEach</code>로 하나씩 꺼낸다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>NodeList는 배열이 아닙니다.</strong> <code>forEach</code>와 <code>length</code>는 되지만 <code>map</code> · <code>filter</code>는 없습니다. 꼭 필요하면 <code>Array.from(items)</code>이나 <code>[...items]</code>로 진짜 배열로 바꾼 뒤 씁니다(5장 05절 스프레드).</p>
+</div>
+<hr />
+<h2>6. 찾은 요소 안에서 다시 찾기, 부모 찾기</h2>
+<p><code>document</code>뿐 아니라 <strong>찾은 요소</strong>에서도 <code>querySelector</code>를 쓸 수 있습니다. 그러면 그 요소 <strong>안에서만</strong> 찾습니다.</p>
+<pre><code class="language-html">    &lt;script&gt;
+        const list = document.querySelector(&quot;.list&quot;);
+        const lastItem = list.querySelector(&quot;li:last-child&quot;);
+        lastItem.textContent = &quot;달걀 (10개)&quot;;
+
+        const ul = lastItem.closest(&quot;ul&quot;);
+        const out = document.querySelector(&quot;#out&quot;);
+        out.textContent = &quot;달걀을 감싼 목록의 class: &quot; + ul.className;
+    &lt;/script&gt;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text">장보기 목록
+• 우유
+• 빵
+• 달걀 (10개)
+달걀을 감싼 목록의 class: list
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>방향</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>요소.querySelector(선택자)</code></td>
+<td>아래로</td>
+<td>이 요소 <strong>안에서</strong> 찾는다</td>
+</tr>
+<tr>
+<td><code>요소.closest(선택자)</code></td>
+<td>위로</td>
+<td>나부터 시작해 <strong>부모 쪽으로 올라가며</strong> 맞는 첫 요소를 찾는다</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>closest</code>는 05절 이벤트 위임에서 "누른 버튼이 들어 있는 <code>li</code>"를 찾을 때 씁니다.</p>
+<hr />
+<h2>7. 화면이 안 바뀔 때 — null</h2>
+<p>선택자에 오타가 있으면 <code>querySelector</code>는 <code>null</code>(없음)을 돌려줍니다. <code>null</code>에는 <code>textContent</code>가 없으므로 그 줄에서 <strong>오류가 나고, 아래 코드는 모두 멈춥니다.</strong></p>
+<pre><code class="language-js">const title = document.querySelector(&quot;#titel&quot;);   // 오타: titel
+title.textContent = &quot;바꾸기&quot;;                     // 오류. 여기서 멈춘다
+</code></pre>
+<p>화면은 아무 일도 없었던 것처럼 HTML 그대로 보입니다. 이때는 아래 순서로 확인합니다.</p>
+<ol>
+<li>선택자 철자가 HTML의 id · class와 <strong>정확히</strong> 같은가? (대소문자 포함)</li>
+<li>id는 <code>#</code>, class는 <code>.</code>을 붙였는가? <code>querySelector("title")</code>은 <code>&lt;title&gt;</code> 태그를 찾는다.</li>
+<li><code>&lt;script&gt;</code>가 찾으려는 요소보다 <strong>아래</strong>에 있는가? (8에서 설명)</li>
+</ol>
+<hr />
+<h2>8. script를 body 맨 끝에 두는 이유</h2>
+<p>브라우저는 HTML을 <strong>위에서 아래로</strong> 읽으며 트리를 만듭니다. <code>&lt;script&gt;</code>를 <code>&lt;h1&gt;</code>보다 위에 두면, 코드가 실행되는 순간 <code>&lt;h1&gt;</code>은 아직 트리에 없습니다.</p>
+<pre><code class="language-html">&lt;body&gt;
+    &lt;script&gt;
+        const title = document.querySelector(&quot;#title&quot;);  // 아직 없다 → null
+        title.textContent = &quot;바뀔까?&quot;;                   // 오류
+    &lt;/script&gt;
+    &lt;h1 id=&quot;title&quot;&gt;장보기 목록&lt;/h1&gt;
+&lt;/body&gt;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text">장보기 목록
+</code></pre>
+<div class="box core">
+<p><strong><code>&lt;script&gt;</code>는 <code>&lt;/body&gt;</code> 바로 위에 둡니다.</strong> 그러면 화면 요소가 모두 트리에 들어간 뒤에 코드가 실행됩니다.</p>
+</div>
+<div class="box more">
+<p><strong><code>defer</code></strong>: 실무에서는 <code>&lt;head&gt;</code> 안에 <code>&lt;script src="app.js" defer&gt;&lt;/script&gt;</code>처럼 쓰기도 합니다. <code>defer</code>는 "HTML을 다 읽은 뒤에 실행하라"는 뜻이라 효과가 같습니다. 8장 React 프로젝트(Vite)가 만드는 <code>index.html</code>은 <code>&lt;script type="module"&gt;</code>을 쓰는데, module도 <code>defer</code>처럼 나중에 실행됩니다.</p>
+</div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>DOM 트리는 브라우저가 HTML을 읽어 만든 객체다. JavaScript가 바꾸면 화면이 바로 바뀐다.</li>
+<li><code>document.querySelector(선택자)</code>는 첫 번째 요소 하나, <code>querySelectorAll</code>은 모두를 목록으로 돌려준다.</li>
+<li>선택자는 CSS와 같다: 태그, <code>#id</code>, <code>.class</code>, <code>부모 자식</code>.</li>
+<li>찾은 요소 안에서 다시 찾을 수 있고(<code>querySelector</code>), 부모 쪽은 <code>closest</code>로 찾는다.</li>
+<li>못 찾으면 <code>null</code>이다. 화면이 안 바뀌면 선택자 철자와 <code>&lt;script&gt;</code> 위치를 먼저 본다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="02_용어-정리.html"><span class="lbl">← 이전 절</span>용어 정리</a><a class="nxt" href="04_요소-만들기-바꾸기-지우기.html"><span class="lbl">다음 절 →</span>요소 만들기 · 바꾸기 · 지우기</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

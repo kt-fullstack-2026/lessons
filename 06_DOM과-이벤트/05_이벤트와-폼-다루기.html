@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이벤트와 이벤트 객체, 폼 다루기 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="04_요소-만들기-바꾸기-지우기.html" data-next="06_따라하기-할-일-목록-앱.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">6장 · DOM과 이벤트</span><span class="meta">5 / 8</span><span class="nav-btns"><a class="btn" href="04_요소-만들기-바꾸기-지우기.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="06_따라하기-할-일-목록-앱.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>6장 · DOM과 이벤트</b><a class="" href="01_이-장에서-배우는-것.html">화면을 코드로 움직인다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_DOM-트리와-요소-찾기.html">DOM 트리와 요소 찾기 — querySelector</a><a class="" href="04_요소-만들기-바꾸기-지우기.html">요소 만들기 · 바꾸기 · 지우기</a><a class="cur" href="05_이벤트와-폼-다루기.html">이벤트와 이벤트 객체, 폼 다루기</a><a class="" href="06_따라하기-할-일-목록-앱.html">따라하기 — 할 일 목록(Todo) 앱</a><a class="" href="07_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="08_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">6장. DOM과 이벤트</p><h1>이벤트와 이벤트 객체, 폼 다루기</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>2시간</span><span><b>개념 지도</b>③ 이벤트</span></div><h2>한 줄 요약</h2>
+<p><strong>이벤트</strong>는 브라우저에서 일어난 일(클릭, 입력, 제출)입니다. <code>요소.addEventListener("이벤트 이름", 함수)</code>로 "이 일이 일어나면 이 함수를 실행하라"고 등록합니다. 함수는 <strong>이벤트 객체</strong>를 받아 무엇이 일어났는지 알 수 있고, 폼 제출처럼 브라우저가 원래 하는 일은 <code>preventDefault()</code>로 막습니다.</p>
+<blockquote>
+<p>실습 파일은 <code>C:\workspace\web-basic\dom\event.html</code>에 만듭니다. <code>&lt;head&gt;</code>는 04절 <code>change.html</code>과 같게 두고(<code>.info</code> · <code>.warn</code> · <code>.sale</code> 스타일), 예제마다 <code>&lt;body&gt;</code> 안만 바꿉니다.</p>
+</blockquote>
+<hr />
+<h2>1. 이벤트 한 번이 처리되는 순서</h2>
+<figure class="figure">
+<p><img alt="위: ① 사용자가 버튼을 클릭 → ② 브라우저가 이벤트 객체를 만든다(event.target = 누른 요소) → ③ 내가 등록한 함수가 event를 받아 실행 → ④ DOM이 바뀌어 화면이 바뀐다. 아래: 삭제 버튼을 눌러도 이벤트가 부모 ul로 올라가므로, ul 한 곳에 등록한 리스너가 e.target.matches(&quot;.delete&quot;)로 확인한 뒤 closest(&quot;li&quot;)를 지운다" src="img/event_flow.svg" /></p>
+<figcaption>위는 이 절의 1~4, 아래는 5(버블링과 이벤트 위임)입니다.</figcaption>
+</figure>
+<hr />
+<h2>2. 첫 이벤트 — 클릭 카운터</h2>
+<pre><code class="language-html">&lt;body&gt;
+    &lt;h1&gt;클릭 카운터&lt;/h1&gt;
+    &lt;p id=&quot;count&quot;&gt;0&lt;/p&gt;
+    &lt;button id=&quot;plus&quot;&gt;+1&lt;/button&gt;
+
+    &lt;script&gt;
+        const countText = document.querySelector(&quot;#count&quot;);
+        const plusButton = document.querySelector(&quot;#plus&quot;);
+        let count = 0;
+
+        plusButton.addEventListener(&quot;click&quot;, () =&gt; {
+            count = count + 1;
+            countText.textContent = count;
+        });
+    &lt;/script&gt;
+&lt;/body&gt;
+</code></pre>
+<p>화면 결과 (버튼을 세 번 누른 뒤)</p>
+<pre><code class="language-text">클릭 카운터
+3
+[+1]
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>plusButton</code></td>
+<td><strong>어디서</strong> — 이 버튼에서</td>
+</tr>
+<tr>
+<td><code>"click"</code></td>
+<td><strong>무슨 일이</strong> — 클릭이 일어나면</td>
+</tr>
+<tr>
+<td><code>() =&gt; { ... }</code></td>
+<td><strong>무엇을</strong> — 이 함수를 실행한다</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>addEventListener</code>는 함수를 <strong>등록만</strong> 합니다. 페이지를 열 때는 함수가 실행되지 않고, 클릭할 때마다 실행됩니다. 4장 06절에서 배운 <strong>콜백 함수</strong>입니다.</p>
+<div class="box core">
+<p><strong>함수를 넘길 때 <code>()</code>를 붙이지 않습니다.</strong></p>
+<pre><code class="language-js">function increase() { /* ... */ }
+
+plusButton.addEventListener(&quot;click&quot;, increase);    // 맞다: 함수를 넘긴다
+plusButton.addEventListener(&quot;click&quot;, increase());  // 틀리다: 지금 바로 실행하고, 그 결과(undefined)를 넘긴다
+</code></pre>
+</div>
+<h3>자주 쓰는 이벤트</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>이벤트 이름</th>
+<th>일어나는 때</th>
+<th>붙이는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"click"</code></td>
+<td>클릭했을 때</td>
+<td>버튼, 목록 등</td>
+</tr>
+<tr>
+<td><code>"input"</code></td>
+<td>입력칸 값이 <strong>바뀔 때마다</strong> (한 글자마다)</td>
+<td><code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code></td>
+</tr>
+<tr>
+<td><code>"change"</code></td>
+<td>값이 바뀐 뒤 <strong>확정될 때</strong> (선택 상자 고름, 체크박스 클릭 등)</td>
+<td><code>&lt;select&gt;</code>, 체크박스</td>
+</tr>
+<tr>
+<td><code>"submit"</code></td>
+<td>폼을 제출할 때 (버튼 클릭 또는 <code>Enter</code>)</td>
+<td><code>&lt;form&gt;</code></td>
+</tr>
+<tr>
+<td><code>"keydown"</code></td>
+<td>키를 누를 때</td>
+<td>입력칸, <code>document</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>3. 이벤트 객체와 입력값</h2>
+<p>리스너 함수는 <strong>이벤트 객체</strong>를 첫 번째 값으로 받습니다. 이름은 보통 <code>event</code>나 <code>e</code>로 씁니다.</p>
+<pre><code class="language-html">&lt;body&gt;
+    &lt;input id=&quot;name&quot; placeholder=&quot;이름을 입력하세요&quot;&gt;
+    &lt;p id=&quot;preview&quot;&gt;안녕하세요!&lt;/p&gt;
+
+    &lt;script&gt;
+        const nameInput = document.querySelector(&quot;#name&quot;);
+        const preview = document.querySelector(&quot;#preview&quot;);
+
+        nameInput.addEventListener(&quot;input&quot;, (event) =&gt; {
+            const value = event.target.value;
+            preview.textContent = `안녕하세요, ${value}님!`;
+        });
+    &lt;/script&gt;
+&lt;/body&gt;
+</code></pre>
+<p>화면 결과 (입력칸에 <code>민지</code>를 친 뒤)</p>
+<pre><code class="language-text">[민지        ]
+안녕하세요, 민지님!
+</code></pre>
+<p>한 글자 칠 때마다 아래 글이 바로 바뀝니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>event.target</code></td>
+<td>이벤트가 일어난 요소. 여기서는 입력칸</td>
+</tr>
+<tr>
+<td><code>event.target.value</code></td>
+<td>입력칸에 지금 적힌 값</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>event.target.value</code> 대신 <code>nameInput.value</code>라고 써도 같습니다. 입력칸을 이미 변수에 담아 두었기 때문입니다.</p>
+<h3>입력값은 언제나 문자열</h3>
+<p>4장 03절에서 "입력값은 문자열로 들어온다"고 했습니다. 숫자 입력칸도 마찬가지입니다.</p>
+<pre><code class="language-html">&lt;body&gt;
+    &lt;p&gt;마우스 15,000원 × &lt;input id=&quot;qty&quot; type=&quot;number&quot; value=&quot;1&quot; min=&quot;1&quot;&gt; 개&lt;/p&gt;
+    &lt;p id=&quot;total&quot;&gt;합계: 15,000원&lt;/p&gt;
+
+    &lt;script&gt;
+        const qtyInput = document.querySelector(&quot;#qty&quot;);
+        const total = document.querySelector(&quot;#total&quot;);
+
+        qtyInput.addEventListener(&quot;input&quot;, () =&gt; {
+            const qty = Number(qtyInput.value);   // 문자열 → 숫자
+            total.textContent = `합계: ${(15000 * qty).toLocaleString()}원`;
+        });
+    &lt;/script&gt;
+&lt;/body&gt;
+</code></pre>
+<p>화면 결과 (수량을 <code>3</code>으로 바꾼 뒤)</p>
+<pre><code class="language-text">마우스 15,000원 × [3] 개
+합계: 45,000원
+</code></pre>
+<div class="box core">
+<p><strong><code>input.value</code>는 <code>type="number"</code>여도 문자열입니다.</strong> 곱하기는 문자열도 숫자로 바꿔 계산하지만, 더하기는 <code>"2" + 1</code>이 <code>"21"</code>이 됩니다. 계산 전에 <code>Number()</code>로 바꾸는 습관을 들입니다.</p>
+</div>
+<hr />
+<h2>4. 폼 다루기 — submit과 preventDefault</h2>
+<p>3장 03절에서 폼을 제출하면 브라우저가 <strong>입력값을 주소에 붙여 페이지를 이동</strong>했습니다(GET). 이것이 폼의 <strong>기본 동작</strong>입니다. JavaScript로 직접 처리하려면 이 이동을 막아야 합니다.</p>
+<pre><code class="language-html">&lt;body&gt;
+    &lt;h1&gt;회원 가입&lt;/h1&gt;
+    &lt;form id=&quot;signup&quot;&gt;
+        &lt;input id=&quot;nick&quot; placeholder=&quot;닉네임&quot;&gt;
+        &lt;button&gt;가입&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;p id=&quot;result&quot;&gt;&lt;/p&gt;
+
+    &lt;script&gt;
+        const form = document.querySelector(&quot;#signup&quot;);
+        const nickInput = document.querySelector(&quot;#nick&quot;);
+        const result = document.querySelector(&quot;#result&quot;);
+
+        form.addEventListener(&quot;submit&quot;, (event) =&gt; {
+            event.preventDefault();               // 1. 페이지 이동을 막는다
+
+            const nick = nickInput.value.trim();  // 2. 앞뒤 공백을 지운 값
+            if (nick === &quot;&quot;) {                    // 3. 빈 칸 검사
+                result.textContent = &quot;닉네임을 입력하세요.&quot;;
+                result.className = &quot;warn&quot;;
+                return;
+            }
+
+            result.textContent = `${nick}님, 가입을 환영합니다!`;
+            result.className = &quot;info&quot;;
+            nickInput.value = &quot;&quot;;                 // 4. 입력칸 비우기
+            nickInput.focus();                    // 5. 커서를 다시 입력칸으로
+        });
+    &lt;/script&gt;
+&lt;/body&gt;
+</code></pre>
+<p>화면 결과 (빈 칸으로 <code>가입</code>을 누른 뒤)</p>
+<pre><code class="language-text">회원 가입
+[            ] [가입]
+닉네임을 입력하세요.        ← 주황 굵은 글씨
+</code></pre>
+<p>화면 결과 (<code>코딩왕</code>을 입력하고 <code>Enter</code>를 누른 뒤)</p>
+<pre><code class="language-text">회원 가입
+[            ] [가입]
+코딩왕님, 가입을 환영합니다!  ← 파란 글씨
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>event.preventDefault()</code></td>
+<td>기본 동작(페이지 이동)을 막는다. <strong>submit 리스너의 첫 줄</strong>에 쓴다</td>
+</tr>
+<tr>
+<td><code>.trim()</code></td>
+<td>문자열 앞뒤의 공백을 지운다. 스페이스만 친 입력을 빈 칸으로 본다</td>
+</tr>
+<tr>
+<td><code>return</code></td>
+<td>함수를 여기서 끝낸다. 아래 코드는 실행되지 않는다(4장 06절)</td>
+</tr>
+<tr>
+<td><code>className = "warn"</code></td>
+<td>class를 통째로 바꾼다. 하나만 붙였다 뗄 때는 <code>classList</code></td>
+</tr>
+<tr>
+<td><code>.focus()</code></td>
+<td>커서를 그 입력칸으로 옮긴다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>폼은 버튼의 <code>click</code>이 아니라 폼의 <code>submit</code>에 겁니다.</strong> <code>submit</code>은 버튼 클릭과 입력칸에서 <code>Enter</code>를 누를 때 모두 일어납니다. <code>click</code>에 걸면 <code>Enter</code>로 제출할 때 처리되지 않습니다.</p>
+</div>
+<p><code>preventDefault()</code>를 지우고 다시 해 보세요. 메시지가 남지 않고, 주소 끝에 <code>?</code>가 붙으며 페이지가 다시 열립니다. 입력칸에 <code>name</code> 속성이 없어서 값은 주소에 붙지 않습니다(3장 03절).</p>
+<hr />
+<h2>5. 버블링과 이벤트 위임</h2>
+<p>1절 그림 아래쪽입니다. <code>li</code> 안의 삭제 버튼을 누르면, 클릭 이벤트는 버튼에서 끝나지 않고 <strong>부모 <code>li</code> → <code>ul</code> → <code>body</code> 쪽으로 올라갑니다.</strong> 이것을 <strong>버블링</strong>이라고 합니다. 그래서 삭제 버튼마다 리스너를 달지 않고, 부모 <code>ul</code> <strong>한 곳</strong>에서 받아 처리할 수 있습니다. 이것이 <strong>이벤트 위임</strong>입니다.</p>
+<pre><code class="language-html">&lt;body&gt;
+    &lt;ul id=&quot;list&quot;&gt;
+        &lt;li&gt;장보기 &lt;button class=&quot;delete&quot;&gt;삭제&lt;/button&gt;&lt;/li&gt;
+        &lt;li&gt;운동 &lt;button class=&quot;delete&quot;&gt;삭제&lt;/button&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+    &lt;button id=&quot;add&quot;&gt;항목 추가&lt;/button&gt;
+
+    &lt;script&gt;
+        const list = document.querySelector(&quot;#list&quot;);
+        const addButton = document.querySelector(&quot;#add&quot;);
+        let n = 1;
+
+        // ul 한 곳에서 모든 삭제 버튼의 클릭을 받는다
+        list.addEventListener(&quot;click&quot;, (event) =&gt; {
+            if (event.target.matches(&quot;.delete&quot;)) {
+                event.target.closest(&quot;li&quot;).remove();
+            }
+        });
+
+        // 새 항목도 삭제 버튼을 가진다
+        addButton.addEventListener(&quot;click&quot;, () =&gt; {
+            const li = document.createElement(&quot;li&quot;);
+            li.textContent = `새 항목 ${n} `;
+
+            const deleteButton = document.createElement(&quot;button&quot;);
+            deleteButton.className = &quot;delete&quot;;
+            deleteButton.textContent = &quot;삭제&quot;;
+
+            li.append(deleteButton);
+            list.append(li);
+            n = n + 1;
+        });
+    &lt;/script&gt;
+&lt;/body&gt;
+</code></pre>
+<p>화면 결과 (<code>항목 추가</code>를 두 번 누르고, <code>장보기</code>와 <code>새 항목 1</code>의 삭제를 누른 뒤)</p>
+<pre><code class="language-text">• 운동 [삭제]
+• 새 항목 2 [삭제]
+[항목 추가]
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>event.target</code></td>
+<td>실제로 누른 요소. <code>ul</code>의 리스너라도 버튼을 눌렀으면 <strong>버튼</strong>이다</td>
+</tr>
+<tr>
+<td><code>.matches(".delete")</code></td>
+<td>그 요소가 이 선택자에 맞으면 <code>true</code>. 글자 부분을 누른 것은 무시한다</td>
+</tr>
+<tr>
+<td><code>.closest("li")</code></td>
+<td>버튼에서 위로 올라가 감싸는 <code>li</code>를 찾는다(03절 6)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>나중에 추가될 요소는 위임으로 처리합니다.</strong> 페이지를 열 때 <code>querySelectorAll(".delete")</code>로 버튼마다 리스너를 달면, 그 뒤에 <code>항목 추가</code>로 만든 버튼에는 리스너가 없어 눌러도 지워지지 않습니다. 부모 <code>ul</code>은 처음부터 끝까지 그대로 있으므로, <code>ul</code>에 단 리스너 하나가 새 버튼까지 모두 처리합니다.</p>
+</div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li><code>요소.addEventListener("이벤트", 함수)</code>로 등록한다. 함수 이름에 <code>()</code>를 붙이지 않는다.</li>
+<li>리스너는 이벤트 객체를 받는다. <code>event.target</code>은 이벤트가 일어난 요소다.</li>
+<li>입력값은 <code>input.value</code>로 읽고, 언제나 문자열이다. 계산 전에 <code>Number()</code>로 바꾼다.</li>
+<li>폼은 <code>submit</code>에 걸고 첫 줄에 <code>event.preventDefault()</code>를 쓴다. <code>trim()</code>으로 빈 칸을 검사한다.</li>
+<li>이벤트는 부모로 올라간다(버블링). 목록은 부모 한 곳에서 받아 <code>matches</code> · <code>closest</code>로 처리한다(위임).</li>
+</ul></div></div><div class="pager"><a class="prv" href="04_요소-만들기-바꾸기-지우기.html"><span class="lbl">← 이전 절</span>요소 만들기 · 바꾸기 · 지우기</a><a class="nxt" href="06_따라하기-할-일-목록-앱.html"><span class="lbl">다음 절 →</span>따라하기 — 할 일 목록(Todo) 앱</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

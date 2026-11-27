@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습문제와 힌트 — 기본 · 필수 · 도전 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="08_정리와-체크리스트.html" data-next="../06_DOM과-이벤트/01_이-장에서-배우는-것.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">5장 · 배열 · 객체와 모던 문법</span><span class="meta">9 / 9</span><span class="nav-btns"><a class="btn" href="08_정리와-체크리스트.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="../06_DOM과-이벤트/01_이-장에서-배우는-것.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>5장 · 배열 · 객체와 모던 문법</b><a class="" href="01_이-장에서-배우는-것.html">여러 값을 묶어서 다룬다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_배열과-배열-메서드.html">배열과 배열 메서드 — map · filter · reduce · find</a><a class="" href="04_객체와-JSON.html">객체와 JSON — 이름표 붙은 데이터</a><a class="" href="05_구조-분해-스프레드-템플릿-문자열.html">구조 분해, 스프레드, 템플릿 문자열 — 짧고 읽기 쉽게</a><a class="" href="06_클래스-맛보기.html">클래스 맛보기 — 같은 모양의 객체를 찍어 내는 틀</a><a class="" href="07_모듈과-npm.html">모듈(import · export)과 npm — 파일을 나누고, 남의 코드를 가져오기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="cur" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">5장. 배열 · 객체와 모던 문법</p><h1>실습문제와 힌트 — 기본 · 필수 · 도전</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 20분</span><span><b>개념 지도</b>전체 그림</span></div><p>먼저 <strong>스스로 풀어 봅니다</strong>. 막히면 힌트를 하나씩 펼쳐 봅니다. 해답은 수업 시간에 함께 확인합니다. 입문자는 기본 → 필수, 이수자는 필수 → 도전을 목표로 합니다. 파일은 <code>C:\workspace\js-basic\05-quiz.js</code>에 만들고 <code>Ctrl + F5</code>로 실행합니다. 세 문제 모두 아래 데이터를 씁니다.</p>
+<pre><code class="language-js">const students = [
+    { name: &quot;민지&quot;, score: 92, track: &quot;백엔드&quot; },
+    { name: &quot;구르미&quot;, score: 78, track: &quot;프론트엔드&quot; },
+    { name: &quot;지은&quot;, score: 85, track: &quot;백엔드&quot; },
+    { name: &quot;현우&quot;, score: 64, track: &quot;프론트엔드&quot; },
+    { name: &quot;서연&quot;, score: 88, track: &quot;백엔드&quot; },
+];
+</code></pre>
+<div class="levels">
+<div class="level basic">
+<p><code>map</code> · <code>reduce</code> · 스프레드로 평균과 최고 점수를 구한다.</p>
+</div>
+<div class="level must">
+<p><code>filter</code> · <code>sort</code> · 템플릿 문자열로 조건에 맞는 순위표를 만들고 JSON으로 바꾼다.</p>
+</div>
+<div class="level challenge">
+<p><code>reduce</code>로 객체를 만들어 트랙별 인원과 평균을 구한다.</p>
+</div>
+</div>
+<hr />
+<h2>문제 1 (기본) — 평균과 최고 점수</h2>
+<ol>
+<li>점수만 모은 배열 <code>scores</code>를 <code>map</code>으로 만드세요.</li>
+<li><code>reduce</code>로 평균을 구하세요.</li>
+<li><code>Math.max</code>와 스프레드로 최고 점수를 구하고, <code>find</code>로 그 학생의 이름을 찾으세요.</li>
+</ol>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>순서대로 생각합니다. 학생 객체 배열 → 점수만 있는 배열 → 합계 → 평균. 최고 점수는 숫자를 먼저 구하고, 그 숫자를 가진 학생을 나중에 찾습니다.</li>
+<li><code>map</code>, <code>reduce</code>, <code>find</code>는 03절 5에서 배웠습니다. <code>reduce</code>는 시작값을 <code>0</code>으로 두고 더한 뒤, 마지막에 <code>scores.length</code>로 나눕니다. 스프레드 <code>...</code>는 05절 3, 결과를 찍는 템플릿 문자열은 05절 1입니다.</li>
+<li>함정: <code>Math.max(scores)</code>처럼 배열을 그대로 넘기면 <code>NaN</code>이 나옵니다. 배열 하나가 아니라 숫자 다섯 개를 넘겨야 합니다.</li>
+<li>확인하는 법: 실행하면 아래처럼 나옵니다.</li>
+</ol>
+<pre><code class="language-text">[ 92, 78, 85, 64, 88 ]
+평균: 81.4
+최고 점수: 92점 (민지)
+</code></pre>
+</details>
+<hr />
+<h2>문제 2 (필수) — 백엔드 순위표</h2>
+<ol>
+<li>백엔드 트랙 학생만 골라 <strong>점수가 높은 순서</strong>로 정렬하세요. 원본 <code>students</code>의 순서는 바뀌면 안 됩니다.</li>
+<li>아래처럼 찍으세요.</li>
+</ol>
+<pre><code class="language-text">1위 민지 92점
+2위 서연 88점
+3위 지은 85점
+</code></pre>
+<ol>
+<li>순위표를 <code>{ rank, name, score }</code> 객체의 배열로 만들고 <code>JSON.stringify</code>로 바꿔 찍으세요.</li>
+</ol>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>"고르기 → 정렬하기 → 찍기 → 객체로 바꾸기" 네 단계로 나눕니다. 고르기와 정렬은 메서드 이어 쓰기(03절 6)로 한 줄에 이을 수 있습니다.</li>
+<li><code>filter</code>와 <code>sort</code>는 03절 5, 원본을 바꾸는 메서드와 안 바꾸는 메서드는 03절 7입니다. <code>sort</code>는 원본을 바꾸므로, <code>filter</code>가 만든 <strong>새 배열</strong>에 <code>sort</code>를 써야 원본이 그대로입니다. 순위는 <code>forEach</code>나 <code>map</code>의 두 번째 매개변수(인덱스)에 1을 더해서 만듭니다. <code>({ name, score }, i)</code>처럼 매개변수에서 구조 분해(05절 2)를 하면 짧아집니다. <code>JSON.stringify</code>는 04절 7입니다.</li>
+<li>함정: 화살표 함수가 객체를 바로 돌려줄 때는 <code>(i) =&gt; ({ ____ })</code>처럼 객체를 괄호로 감쌉니다. 괄호가 없으면 <code>{ }</code>를 함수 몸통으로 읽어서 <code>undefined</code>가 나옵니다.</li>
+<li>확인하는 법: 마지막에 <code>console.log(students[0].name, students[1].name);</code>도 찍어 봅니다. 아래처럼 나오면 원본 순서도 그대로입니다.</li>
+</ol>
+<pre><code class="language-text">1위 민지 92점
+2위 서연 88점
+3위 지은 85점
+[{&quot;rank&quot;:1,&quot;name&quot;:&quot;민지&quot;,&quot;score&quot;:92},{&quot;rank&quot;:2,&quot;name&quot;:&quot;서연&quot;,&quot;score&quot;:88},{&quot;rank&quot;:3,&quot;name&quot;:&quot;지은&quot;,&quot;score&quot;:85}]
+민지 구르미
+</code></pre>
+</details>
+<hr />
+<h2>문제 3 (도전) — 트랙별 통계</h2>
+<p><code>reduce</code>로 아래 모양의 객체를 만드세요. 그다음 트랙마다 인원과 평균을 찍으세요.</p>
+<pre><code class="language-text">{ '백엔드': [ 92, 85, 88 ], '프론트엔드': [ 78, 64 ] }
+</code></pre>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li><code>reduce</code>의 시작값이 결과의 모양을 정합니다. 결과가 객체여야 하므로 시작값은 <code>{}</code>(빈 객체)입니다. 학생을 한 명씩 보면서 "그 학생의 트랙 이름 칸에 점수를 넣는다"고 생각합니다.</li>
+<li>키를 변수(<code>track</code>)로 정하므로 대괄호 표기 <code>acc[track]</code>을 씁니다(04절 1). 다 만든 객체를 돌 때는 <code>Object.entries</code>와 <code>for...of</code>(04절 4)를 쓰고, 구조 분해(05절 2)로 <code>[track, list]</code>처럼 꺼냅니다. 평균은 문제 1처럼 <code>reduce</code>로 구합니다.</li>
+<li>함정: 처음 보는 트랙이면 그 칸이 아직 없어서 <code>push</code>할 수 없습니다. "없으면 빈 배열을 먼저 만들고, 있으면 넣는다"로 씁니다. 콜백 끝에서 <code>acc</code>를 <code>return</code>하는 것도 잊지 않습니다. 빠뜨리면 다음 회차의 <code>acc</code>가 <code>undefined</code>가 됩니다.</li>
+<li>확인하는 법: 소수 첫째 자리까지는 <code>toFixed(1)</code>로 맞춥니다. 실행하면 아래처럼 나옵니다.</li>
+</ol>
+<pre><code class="language-text">{ '백엔드': [ 92, 85, 88 ], '프론트엔드': [ 78, 64 ] }
+백엔드: 3명, 평균 88.3점
+프론트엔드: 2명, 평균 71.0점
+</code></pre>
+</details></div></div><div class="pager"><a class="prv" href="08_정리와-체크리스트.html"><span class="lbl">← 이전 절</span>정리와 체크리스트</a><a class="nxt" href="../06_DOM과-이벤트/01_이-장에서-배우는-것.html"><span class="lbl">다음 절 →</span>화면을 코드로 움직인다</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

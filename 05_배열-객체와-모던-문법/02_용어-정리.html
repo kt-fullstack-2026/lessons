@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>용어 정리 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="01_이-장에서-배우는-것.html" data-next="03_배열과-배열-메서드.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">5장 · 배열 · 객체와 모던 문법</span><span class="meta">2 / 9</span><span class="nav-btns"><a class="btn" href="01_이-장에서-배우는-것.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="03_배열과-배열-메서드.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>5장 · 배열 · 객체와 모던 문법</b><a class="" href="01_이-장에서-배우는-것.html">여러 값을 묶어서 다룬다</a><a class="cur" href="02_용어-정리.html">용어 정리</a><a class="" href="03_배열과-배열-메서드.html">배열과 배열 메서드 — map · filter · reduce · find</a><a class="" href="04_객체와-JSON.html">객체와 JSON — 이름표 붙은 데이터</a><a class="" href="05_구조-분해-스프레드-템플릿-문자열.html">구조 분해, 스프레드, 템플릿 문자열 — 짧고 읽기 쉽게</a><a class="" href="06_클래스-맛보기.html">클래스 맛보기 — 같은 모양의 객체를 찍어 내는 틀</a><a class="" href="07_모듈과-npm.html">모듈(import · export)과 npm — 파일을 나누고, 남의 코드를 가져오기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">5장. 배열 · 객체와 모던 문법</p><h1>용어 정리</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>40분</span><span><b>개념 지도</b>전체 그림</span></div><h2>1. 배열에 관한 말</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>array</strong> (배열)</td>
+<td>값을 <strong>순서대로</strong> 늘어놓은 묶음</td>
+<td><code>["사과", "배", "귤"]</code></td>
+</tr>
+<tr>
+<td><strong>element</strong> (요소)</td>
+<td>배열 안의 값 하나</td>
+<td><code>"배"</code></td>
+</tr>
+<tr>
+<td><strong>index</strong></td>
+<td>요소의 순번. <strong>0부터</strong> 센다</td>
+<td><code>fruits[0]</code>은 <code>"사과"</code></td>
+</tr>
+<tr>
+<td><strong>length</strong> (길이)</td>
+<td>요소의 개수</td>
+<td><code>fruits.length</code>는 <code>3</code></td>
+</tr>
+<tr>
+<td><strong>method</strong></td>
+<td>값에 붙어 있는 함수. <code>값.이름()</code>으로 부른다</td>
+<td><code>fruits.push("감")</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>array는 "<strong>가지런히 늘어놓다</strong>"는 뜻입니다. 3장에서 배운 HTML 요소(element)와 이름이 같지만, 여기서는 "배열 안의 값 하나"를 뜻합니다.</p>
+<hr />
+<h2>2. 객체와 JSON에 관한 말</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>object</strong> (객체)</td>
+<td>값마다 <strong>이름표(키)</strong>를 붙여 묶은 것</td>
+<td><code>{ name: "키보드", price: 30000 }</code></td>
+</tr>
+<tr>
+<td><strong>key</strong> (키) · <strong>property</strong> (속성)</td>
+<td>값에 붙인 이름. 키와 값을 합쳐 속성이라 한다</td>
+<td><code>name</code>, <code>price</code></td>
+</tr>
+<tr>
+<td><strong>value</strong> (값)</td>
+<td>키에 대응하는 데이터</td>
+<td><code>"키보드"</code>, <code>30000</code></td>
+</tr>
+<tr>
+<td><strong>JSON</strong> (JavaScript Object Notation)</td>
+<td>객체를 <strong>글자로 적는 약속</strong>. 서버와 데이터를 주고받을 때 쓴다</td>
+<td><code>{"name":"키보드","price":30000}</code></td>
+</tr>
+<tr>
+<td><strong>직렬화</strong> · <strong>역직렬화</strong></td>
+<td>객체 → 글자로 바꾸기 · 글자 → 객체로 바꾸기</td>
+<td><code>JSON.stringify</code> · <code>JSON.parse</code></td>
+</tr>
+<tr>
+<td><strong>reference</strong> (참조)</td>
+<td>객체가 저장된 <strong>위치</strong>. 객체를 담은 변수는 객체 자체가 아니라 위치를 가진다</td>
+<td>04절 6</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>3. 모던 문법에 관한 말</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ES2015</strong> (ES6)</td>
+<td>2015년에 정해진 JavaScript 표준. <code>let</code> · <code>const</code> · 화살표 함수 · 클래스 · 모듈이 이때 들어왔다. 이후 해마다 새 표준이 나온다</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>템플릿 문자열</strong></td>
+<td>백틱(<code>`</code>)으로 감싸고 <code>${}</code> 안에 값을 넣는 문자열</td>
+<td><code>`${name}님`</code></td>
+</tr>
+<tr>
+<td><strong>destructuring</strong> (구조 분해)</td>
+<td>객체 · 배열에서 값을 꺼내 <strong>변수 여러 개에 한 번에</strong> 담기</td>
+<td><code>const { name } = product;</code></td>
+</tr>
+<tr>
+<td><strong>spread</strong></td>
+<td><code>...</code>으로 배열 · 객체를 <strong>펼쳐 넣기</strong></td>
+<td><code>[...a, ...b]</code></td>
+</tr>
+<tr>
+<td><strong>class</strong></td>
+<td>같은 모양의 객체를 찍어 내는 <strong>틀</strong></td>
+<td><code>new Product("키보드", 30000)</code></td>
+</tr>
+<tr>
+<td><strong>instance</strong></td>
+<td>클래스로 찍어 낸 객체 하나</td>
+<td><code>keyboard</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>ES는 ECMAScript의 줄임말입니다. JavaScript의 <strong>공식 표준 이름</strong>입니다. "모던 JavaScript"는 보통 ES2015 이후의 문법을 가리킵니다.</p>
+<hr />
+<h2>4. 모듈과 npm에 관한 말</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>module</strong></td>
+<td>코드를 나눠 담은 <strong>파일 하나</strong>. 필요한 것만 내보내고 가져온다</td>
+<td><code>price.js</code></td>
+</tr>
+<tr>
+<td><strong><code>export</code></strong> · <strong><code>import</code></strong></td>
+<td>모듈에서 내보내기 · 가져오기</td>
+<td><code>export function getTotal() {}</code></td>
+</tr>
+<tr>
+<td><strong>package</strong></td>
+<td>다른 사람이 만들어 공개한 모듈 묶음</td>
+<td><code>dayjs</code>, <code>react</code>, <code>express</code></td>
+</tr>
+<tr>
+<td><strong>npm</strong> (Node Package Manager)</td>
+<td>패키지를 내려받고 관리하는 도구. Node.js를 설치하면 함께 설치된다</td>
+<td><code>npm install dayjs</code></td>
+</tr>
+<tr>
+<td><strong><code>package.json</code></strong></td>
+<td>프로젝트 이름, 설정, 필요한 패키지 목록을 적은 파일</td>
+<td>07절</td>
+</tr>
+<tr>
+<td><strong><code>node_modules</code></strong></td>
+<td>npm이 내려받은 패키지가 들어가는 폴더</td>
+<td>07절</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>배열은 순서(인덱스, 0부터), 객체는 이름표(키)로 값을 꺼낸다.</li>
+<li>JSON은 객체를 글자로 적는 약속이다. 서버와 주고받을 때 쓴다.</li>
+<li>모던 문법은 ES2015 이후의 문법이다. React 코드에 많이 나온다.</li>
+<li>모듈은 파일 단위로 나눈 코드, npm은 남이 만든 패키지를 가져오는 도구다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="01_이-장에서-배우는-것.html"><span class="lbl">← 이전 절</span>여러 값을 묶어서 다룬다</a><a class="nxt" href="03_배열과-배열-메서드.html"><span class="lbl">다음 절 →</span>배열과 배열 메서드 — map · filter · reduce · find</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

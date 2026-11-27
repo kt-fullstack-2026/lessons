@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정리와 체크리스트 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="06_따라하기-할-일-목록-앱.html" data-next="08_실습문제와-힌트.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">6장 · DOM과 이벤트</span><span class="meta">7 / 8</span><span class="nav-btns"><a class="btn" href="06_따라하기-할-일-목록-앱.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="08_실습문제와-힌트.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>6장 · DOM과 이벤트</b><a class="" href="01_이-장에서-배우는-것.html">화면을 코드로 움직인다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_DOM-트리와-요소-찾기.html">DOM 트리와 요소 찾기 — querySelector</a><a class="" href="04_요소-만들기-바꾸기-지우기.html">요소 만들기 · 바꾸기 · 지우기</a><a class="" href="05_이벤트와-폼-다루기.html">이벤트와 이벤트 객체, 폼 다루기</a><a class="" href="06_따라하기-할-일-목록-앱.html">따라하기 — 할 일 목록(Todo) 앱</a><a class="cur" href="07_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="08_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">6장. DOM과 이벤트</p><h1>정리와 체크리스트</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>20분</span><span><b>개념 지도</b>전체 그림</span></div><h2>6장에서 배운 것</h2>
+<ul>
+<li><strong>DOM</strong> — 브라우저가 HTML을 읽어 만든 객체 트리. JavaScript가 바꾸면 화면이 바로 바뀐다. 파일은 바뀌지 않는다.</li>
+<li><strong>찾기</strong> — <code>querySelector</code>(첫 하나) · <code>querySelectorAll</code>(모두). 선택자는 CSS와 같다. 위로는 <code>closest</code>.</li>
+<li><strong>바꾸기</strong> — 글자 <code>textContent</code>, 모양 <code>classList</code>, 속성 <code>src</code> · <code>disabled</code> · <code>value</code>.</li>
+<li><strong>만들기 · 지우기</strong> — <code>createElement</code> → <code>append</code>, <code>remove()</code>, 비우기 <code>textContent = ""</code>.</li>
+<li><strong>이벤트</strong> — <code>addEventListener("click", 함수)</code>. 함수는 이벤트 객체를 받는다. <code>event.target</code>.</li>
+<li><strong>폼</strong> — <code>submit</code>에 걸고 <code>preventDefault()</code>. 입력값은 문자열, <code>trim()</code>으로 빈 칸 검사.</li>
+<li><strong>위임</strong> — 이벤트는 부모로 올라간다. 목록은 부모 한 곳에서 <code>matches</code> · <code>closest</code>로 처리한다.</li>
+<li><strong>render()</strong> — 데이터를 바꾸고 다시 그린다.</li>
+</ul>
+<hr />
+<h2>한눈에 보는 핵심</h2>
+<blockquote>
+<p><strong>찾는다 → 이벤트를 단다 → 함수 안에서 바꾼다</strong></p>
+<p><strong>화면을 고치지 말고, 데이터를 고치고 다시 그린다</strong></p>
+</blockquote>
+<hr />
+<h2>자주 쓰는 것 한 장 요약</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>하고 싶은 일</th>
+<th>코드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id로 하나 찾기</td>
+<td><code>document.querySelector("#title")</code></td>
+</tr>
+<tr>
+<td>모두 찾기</td>
+<td><code>document.querySelectorAll("li")</code></td>
+</tr>
+<tr>
+<td>감싸는 부모 찾기</td>
+<td><code>button.closest("li")</code></td>
+</tr>
+<tr>
+<td>글자 바꾸기</td>
+<td><code>el.textContent = "새 글자";</code></td>
+</tr>
+<tr>
+<td>class 붙이기 · 떼기 · 뒤집기</td>
+<td><code>el.classList.add("on")</code> · <code>remove</code> · <code>toggle</code></td>
+</tr>
+<tr>
+<td>새 요소 붙이기</td>
+<td><code>const li = document.createElement("li"); list.append(li);</code></td>
+</tr>
+<tr>
+<td>지우기 · 비우기</td>
+<td><code>el.remove();</code> · <code>list.textContent = "";</code></td>
+</tr>
+<tr>
+<td>클릭에 반응</td>
+<td><code>button.addEventListener("click", () =&gt; { });</code></td>
+</tr>
+<tr>
+<td>입력할 때마다</td>
+<td><code>input.addEventListener("input", (e) =&gt; e.target.value);</code></td>
+</tr>
+<tr>
+<td>폼 제출 처리</td>
+<td><code>form.addEventListener("submit", (e) =&gt; { e.preventDefault(); });</code></td>
+</tr>
+<tr>
+<td>입력값 숫자로</td>
+<td><code>Number(input.value)</code></td>
+</tr>
+<tr>
+<td>요소에 데이터 적기 · 읽기</td>
+<td><code>li.dataset.id = 3;</code> · <code>Number(li.dataset.id)</code></td>
+</tr>
+<tr>
+<td>누른 것이 그 버튼인지</td>
+<td><code>e.target.matches(".delete")</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>체크리스트</h2>
+<p>말로 설명할 수 있으면 통과입니다. 오늘 퀴즈는 이 목록에서 나옵니다.</p>
+<ul>
+<li>[ ] HTML 파일과 DOM 트리의 차이, JavaScript로 바꾼 내용이 새로고침하면 사라지는 이유를 말할 수 있다.</li>
+<li>[ ] <code>querySelector</code>와 <code>querySelectorAll</code>이 돌려주는 것과, 못 찾았을 때 각각 무엇이 나오는지 말할 수 있다.</li>
+<li>[ ] <code>&lt;script&gt;</code>를 <code>&lt;/body&gt;</code> 바로 위에 두는 이유를 말할 수 있다.</li>
+<li>[ ] 사용자 입력을 <code>innerHTML</code>에 넣으면 안 되는 이유를 말할 수 있다.</li>
+<li>[ ] <code>createElement</code>로 만든 요소가 화면에 나오려면 무엇이 더 필요한지 말할 수 있다.</li>
+<li>[ ] <code>addEventListener("click", f)</code>와 <code>addEventListener("click", f())</code>의 차이를 말할 수 있다.</li>
+<li>[ ] <code>event.target</code>이 무엇인지 말할 수 있다.</li>
+<li>[ ] 폼을 <code>click</code>이 아니라 <code>submit</code>에 거는 이유와 <code>preventDefault()</code>가 막는 것을 말할 수 있다.</li>
+<li>[ ] <code>type="number"</code> 입력칸의 값에 <code>1</code>을 더하면 어떻게 되는지, 어떻게 고치는지 말할 수 있다.</li>
+<li>[ ] 버블링과 이벤트 위임을 설명하고, 위임이 필요한 경우를 예로 들 수 있다.</li>
+<li>[ ] Todo 앱에서 <code>render()</code> 방식이 "남은 일" 개수를 항상 맞게 만드는 이유를 말할 수 있다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="06_따라하기-할-일-목록-앱.html"><span class="lbl">← 이전 절</span>따라하기 — 할 일 목록(Todo) 앱</a><a class="nxt" href="08_실습문제와-힌트.html"><span class="lbl">다음 절 →</span>실습문제와 힌트 — 기본 · 필수 · 도전</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

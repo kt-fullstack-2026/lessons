@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습문제와 힌트 — 기본 · 필수 · 도전 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="08_정리와-체크리스트.html" data-next="../05_배열-객체와-모던-문법/01_이-장에서-배우는-것.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">4장 · JavaScript 기초 문법</span><span class="meta">9 / 9</span><span class="nav-btns"><a class="btn" href="08_정리와-체크리스트.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="../05_배열-객체와-모던-문법/01_이-장에서-배우는-것.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>4장 · JavaScript 기초 문법</b><a class="" href="01_이-장에서-배우는-것.html">담고, 판단하고, 되풀이하고, 묶는다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_변수와-자료형.html">변수(let · const)와 자료형 — 값을 이름 붙여 담기</a><a class="" href="04_연산자와-조건문.html">연산자와 조건문 — 계산하고 판단하기</a><a class="" href="05_반복문.html">반복문 — 같은 일을 되풀이하기</a><a class="" href="06_함수와-화살표-함수-스코프.html">함수와 화살표 함수, 스코프 — 묶어서 이름 붙이기</a><a class="" href="07_문제-풀이-실습.html">문제 풀이 실습 — 조건 · 반복 · 함수 합치기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="cur" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">4장. JavaScript 기초 문법</p><h1>실습문제와 힌트 — 기본 · 필수 · 도전</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 10분</span><span><b>개념 지도</b>전체 그림</span></div><p>먼저 <strong>스스로 풀어 봅니다.</strong> 막히면 힌트를 하나씩 펼쳐 봅니다. 해답은 수업 시간에 함께 확인합니다. 입문자는 기본 → 필수, 이수자는 필수 → 도전을 목표로 합니다. 파일은 <code>C:\workspace\js-basic\04-quiz.js</code>에 만들고 <code>Ctrl + F5</code>로 실행합니다.</p>
+<div class="levels">
+<div class="level basic">
+<p>조건문으로 값을 바꾸고 고르는 함수를 만든다.</p>
+</div>
+<div class="level must">
+<p>반복 + 조건 + 나머지 연산으로 369 게임을 출력한다.</p>
+</div>
+<div class="level challenge">
+<p><code>while</code>로 최대공약수를 구하고, 그 함수를 다시 써서 최소공배수를 구한다.</p>
+</div>
+</div>
+<hr />
+<h2>문제 1 (기본) — 온도 변환과 입장료</h2>
+<p><strong>(1)</strong> 섭씨온도를 받아 화씨온도를 돌려주는 화살표 함수 <code>toFahrenheit</code>를 만드세요. 공식: 화씨 = 섭씨 × 9 / 5 + 32</p>
+<p><strong>(2)</strong> 나이를 받아 놀이공원 입장료를 돌려주는 함수 <code>getFee(age)</code>를 만드세요.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>나이</th>
+<th>요금</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7세 이하</td>
+<td>0원</td>
+</tr>
+<tr>
+<td>8~19세</td>
+<td>7000원</td>
+</tr>
+<tr>
+<td>20~64세</td>
+<td>10000원</td>
+</tr>
+<tr>
+<td>65세 이상</td>
+<td>0원</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>0, 25, 100</code>도, <code>7, 8, 19, 20, 64, 65</code>(경계값)도 넣어 확인하세요.</p>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li><strong>(1)</strong>은 공식 한 줄을 그대로 돌려주는 함수입니다. 6절 3의 "화살표 함수로 줄여 가기"를 보면 중괄호와 <code>return</code> 없이 한 줄로 쓸 수 있습니다. 모양: <code>const toFahrenheit = (c) =&gt; ____;</code></li>
+<li><strong>(2)</strong>는 4절 5의 <code>if</code> · <code>else if</code>와 4절 4의 논리 연산자를 씁니다. 표에서 요금이 같은 구간(0원 두 개)을 <code>||</code>로 먼저 묶으면 나머지 조건이 단순해집니다.</li>
+<li><strong>함정</strong>: 경계값(7과 8, 19와 20, 64와 65)에서 틀리는 경우가 가장 많습니다. <code>&lt;</code>와 <code>&lt;=</code>를 꼭 확인합니다. 위에서부터 차례로 검사하므로, <code>else if</code>까지 왔다면 앞의 조건은 이미 거짓이라는 점도 이용합니다.</li>
+<li><strong>확인하는 법</strong>: 아래처럼 나오면 맞습니다. 첫 세 줄은 <code>toFahrenheit(0)</code>, <code>toFahrenheit(100)</code>, <code>toFahrenheit(36.5)</code>, 마지막 줄은 <code>getFee</code>에 <code>7, 8, 19, 20, 64, 65</code>를 차례로 넣은 결과입니다.<pre><code>32
+212
+97.7
+0 7000 7000 10000 10000 0
+</code></pre>
+</li>
+</ol>
+</details>
+<hr />
+<h2>문제 2 (필수) — 369 게임</h2>
+<p>1부터 36까지 숫자를 한 줄에 찍되, 숫자에 3 · 6 · 9가 들어 있으면 그 <strong>개수만큼</strong> <code>짝</code>을 찍으세요. 예: <code>13</code> → <code>짝</code>, <code>33</code> → <code>짝짝</code>, <code>36</code> → <code>짝짝</code>.</p>
+<p>힌트: 숫자의 각 자리는 07절 문제 7처럼 <code>% 10</code>과 <code>Math.floor(n / 10)</code>으로 꺼냅니다.</p>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>일을 둘로 나눕니다. "숫자 하나에 3 · 6 · 9가 몇 개 있나"를 세는 함수를 먼저 만들고, 1~36을 도는 반복문에서는 그 개수가 0이면 숫자, 아니면 <code>짝</code>을 찍습니다. 모양: <code>function countClap(n) { ... }</code></li>
+<li>자리 꺼내기는 몇 번 돌지 모르므로 5절 3의 <code>while</code>이 어울립니다. <code>n % 10</code>으로 끝자리를 보고 <code>Math.floor(n / 10)</code>으로 끝자리를 떼어 냅니다. 한 줄에 찍으려면 5절 4의 예처럼 빈 문자열에 <code>+=</code>로 이어 붙인 뒤 마지막에 한 번만 <code>console.log</code>합니다.</li>
+<li><strong>함정</strong>: 비교는 <code>===</code>로 하고, 3 · 6 · 9 세 가지를 <code>||</code>로 묶습니다. <code>짝</code>을 개수만큼 찍으려면 반복이 한 번 더 필요합니다. 30~36은 십의 자리 3 때문에 모두 <code>짝</code> 이상이고, 33과 36은 두 자리 모두 해당합니다.</li>
+<li><strong>확인하는 법</strong>: 실행 결과가 아래와 같으면 맞습니다.<pre><code>1 2 짝 4 5 짝 7 8 짝 10 11 12 짝 14 15 짝 17 18 짝 20 21 22 짝 24 25 짝 27 28 짝 짝 짝 짝 짝짝 짝 짝 짝짝
+</code></pre>
+</li>
+</ol>
+</details>
+<hr />
+<h2>문제 3 (도전) — 최대공약수와 최소공배수</h2>
+<p><strong>(1)</strong> 두 양의 정수의 최대공약수를 돌려주는 함수 <code>gcd(a, b)</code>를 만드세요. <strong>유클리드 호제법</strong>을 씁니다.</p>
+<blockquote>
+<p>유클리드 호제법: <code>a</code>를 <code>b</code>로 나눈 나머지를 <code>r</code>이라 하면, <code>a</code>와 <code>b</code>의 최대공약수는 <code>b</code>와 <code>r</code>의 최대공약수와 같다. <code>r</code>이 0이 되면 그때의 <code>b</code>가 최대공약수다.</p>
+<p>예: gcd(48, 18) → gcd(18, 12) → gcd(12, 6) → 나머지 0 → <strong>6</strong></p>
+</blockquote>
+<p><strong>(2)</strong> <code>gcd</code>를 써서 최소공배수 함수 <code>lcm(a, b)</code>를 만드세요. 최소공배수 = a × b ÷ 최대공약수</p>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>
+<p>문제의 예 gcd(48, 18) → gcd(18, 12) → gcd(12, 6)을 손으로 표에 따라가 봅니다. 한 번 돌 때마다 <code>a</code>, <code>b</code>가 어떻게 바뀌는지 보이면 반복문의 몸통이 보입니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>회차</th>
+<th><code>a</code></th>
+<th><code>b</code></th>
+<th><code>r = a % b</code></th>
+<th>다음 <code>a</code>, <code>b</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>48</td>
+<td>18</td>
+<td>12</td>
+<td>18, 12</td>
+</tr>
+<tr>
+<td>2</td>
+<td>?</td>
+<td>?</td>
+<td>?</td>
+<td>?</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>몇 번 돌지 모르므로 5절 3의 <code>while</code>을 씁니다. 반복을 멈추는 조건은 "나머지가 0이 될 때"입니다. 모양: <code>function gcd(a, b) { while (____) { ... } return ____; }</code></p>
+</li>
+<li><strong>함정</strong>: <code>a</code>와 <code>b</code>를 바꿀 때 나머지를 먼저 다른 변수(<code>r</code>)에 담아 두지 않으면 값이 덮어써져 사라집니다. <strong>두 값을 교대로 바꿀 때는 임시 변수</strong>가 필요합니다. <code>lcm</code>은 새로 계산하지 말고 이미 만든 <code>gcd</code>를 불러서 씁니다(6절 1, 함수를 쓰는 이유).</li>
+<li><strong>확인하는 법</strong>: <code>gcd</code>와 <code>lcm</code>에 <code>(48, 18)</code>, <code>(7, 5)</code>, <code>(12, 36)</code>을 넣어 한 줄에 두 값씩 찍으면 아래처럼 나와야 합니다. <code>(12, 36)</code>처럼 앞 수가 작아도 맞게 나오는지 꼭 봅니다.<pre><code>6 144
+1 35
+12 36
+</code></pre>
+</li>
+</ol>
+</details></div></div><div class="pager"><a class="prv" href="08_정리와-체크리스트.html"><span class="lbl">← 이전 절</span>정리와 체크리스트</a><a class="nxt" href="../05_배열-객체와-모던-문법/01_이-장에서-배우는-것.html"><span class="lbl">다음 절 →</span>여러 값을 묶어서 다룬다</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

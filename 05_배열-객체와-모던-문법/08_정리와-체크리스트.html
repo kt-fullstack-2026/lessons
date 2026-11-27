@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정리와 체크리스트 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="07_모듈과-npm.html" data-next="09_실습문제와-힌트.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">5장 · 배열 · 객체와 모던 문법</span><span class="meta">8 / 9</span><span class="nav-btns"><a class="btn" href="07_모듈과-npm.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="09_실습문제와-힌트.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>5장 · 배열 · 객체와 모던 문법</b><a class="" href="01_이-장에서-배우는-것.html">여러 값을 묶어서 다룬다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_배열과-배열-메서드.html">배열과 배열 메서드 — map · filter · reduce · find</a><a class="" href="04_객체와-JSON.html">객체와 JSON — 이름표 붙은 데이터</a><a class="" href="05_구조-분해-스프레드-템플릿-문자열.html">구조 분해, 스프레드, 템플릿 문자열 — 짧고 읽기 쉽게</a><a class="" href="06_클래스-맛보기.html">클래스 맛보기 — 같은 모양의 객체를 찍어 내는 틀</a><a class="" href="07_모듈과-npm.html">모듈(import · export)과 npm — 파일을 나누고, 남의 코드를 가져오기</a><a class="cur" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">5장. 배열 · 객체와 모던 문법</p><h1>정리와 체크리스트</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>20분</span><span><b>개념 지도</b>전체 그림</span></div><h2>5장에서 배운 것</h2>
+<ul>
+<li><strong>배열</strong> — <code>[ ]</code>, 인덱스는 0부터. <code>push</code> · <code>pop</code>, <code>includes</code> · <code>indexOf</code>.</li>
+<li><strong>배열 메서드</strong> — <code>map</code> 바꾸기, <code>filter</code> 고르기, <code>find</code> 하나 찾기, <code>reduce</code> 모으기. 이어 쓸 수 있다.</li>
+<li><strong>객체</strong> — <code>{ 키: 값 }</code>, <code>객체.키</code>. 없을 수도 있는 값은 <code>?.</code>.</li>
+<li><strong>참조</strong> — 객체 · 배열 변수는 위치를 가진다. <code>b = a</code>는 복사가 아니다.</li>
+<li><strong>JSON</strong> — 객체 ↔ 글자. <code>JSON.stringify</code> · <code>JSON.parse</code>.</li>
+<li><strong>모던 문법</strong> — 템플릿 문자열 <code>`${}`</code>, 구조 분해, 스프레드 <code>...</code>, <code>??</code>.</li>
+<li><strong>클래스</strong> — 객체를 찍어 내는 틀. <code>new</code>, <code>constructor</code>, <code>this</code>, <code>extends</code>.</li>
+<li><strong>모듈 · npm</strong> — <code>export</code> · <code>import</code>, <code>"type": "module"</code>, <code>npm install</code>.</li>
+</ul>
+<hr />
+<h2>한눈에 보는 핵심</h2>
+<blockquote>
+<p><strong>실무 데이터는 배열 안의 객체다</strong></p>
+<p><strong>원본은 두고, 바꾼 복사본을 만든다</strong></p>
+</blockquote>
+<hr />
+<h2>자주 쓰는 것 한 장 요약</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>하고 싶은 일</th>
+<th>코드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>목록에서 이름만</td>
+<td><code>products.map((p) =&gt; p.name)</code></td>
+</tr>
+<tr>
+<td>조건에 맞는 것만</td>
+<td><code>products.filter((p) =&gt; p.price &lt; 20000)</code></td>
+</tr>
+<tr>
+<td>id로 하나 찾기</td>
+<td><code>products.find((p) =&gt; p.id === 3)</code></td>
+</tr>
+<tr>
+<td>합계</td>
+<td><code>products.reduce((sum, p) =&gt; sum + p.price, 0)</code></td>
+</tr>
+<tr>
+<td>숫자 정렬 (원본 유지)</td>
+<td><code>[...nums].sort((a, b) =&gt; a - b)</code></td>
+</tr>
+<tr>
+<td>추가한 새 배열</td>
+<td><code>[...arr, newItem]</code></td>
+</tr>
+<tr>
+<td>지운 새 배열</td>
+<td><code>arr.filter((x) =&gt; x.id !== id)</code></td>
+</tr>
+<tr>
+<td>하나만 바꾼 새 객체</td>
+<td><code>{ ...obj, price: 27000 }</code></td>
+</tr>
+<tr>
+<td>꺼내 담기</td>
+<td><code>const { name, price } = product;</code></td>
+</tr>
+<tr>
+<td>문자열에 값 넣기</td>
+<td><code>`${name}: ${price}원`</code></td>
+</tr>
+<tr>
+<td>객체 → 글자 / 글자 → 객체</td>
+<td><code>JSON.stringify(obj)</code> / <code>JSON.parse(text)</code></td>
+</tr>
+<tr>
+<td>내보내기 / 가져오기</td>
+<td><code>export function f() {}</code> / <code>import { f } from "./file.js";</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>체크리스트</h2>
+<p>말로 설명할 수 있으면 통과입니다. 오늘 퀴즈는 이 목록에서 나옵니다.</p>
+<ul>
+<li>[ ] 세 칸짜리 배열의 마지막 인덱스와, 없는 인덱스를 꺼내면 무엇이 나오는지 말할 수 있다.</li>
+<li>[ ] <code>const</code> 배열에 <code>push</code>가 되는 이유를 말할 수 있다.</li>
+<li>[ ] <code>map</code> · <code>filter</code> · <code>find</code> · <code>reduce</code>가 각각 무엇을 돌려주는지 말할 수 있다.</li>
+<li>[ ] <code>reduce</code>의 시작값이 하는 일을 추적표로 설명할 수 있다.</li>
+<li>[ ] <code>[10, 9, 1].sort()</code>의 결과와 이유를 말할 수 있다.</li>
+<li>[ ] 배열과 객체를 각각 언제 쓰는지 예를 들 수 있다.</li>
+<li>[ ] <code>const p2 = p1; p2.price = 0;</code> 뒤에 <code>p1.price</code>가 무엇인지, 왜인지 말할 수 있다.</li>
+<li>[ ] JS 객체와 JSON의 차이 세 가지를 말할 수 있다.</li>
+<li>[ ] <code>{ ...obj, price: 0 }</code>이 무엇을 만드는지 말할 수 있다.</li>
+<li>[ ] 객체 구조 분해와 배열 구조 분해의 차이를 말할 수 있다.</li>
+<li>[ ] <code>??</code>와 <code>||</code>가 <code>0</code>에서 어떻게 다른지 말할 수 있다.</li>
+<li>[ ] named export와 default export를 가져오는 방법의 차이를 말할 수 있다.</li>
+<li>[ ] <code>node_modules</code>를 Git에 올리지 않아도 되는 이유를 말할 수 있다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="07_모듈과-npm.html"><span class="lbl">← 이전 절</span>모듈(import · export)과 npm — 파일을 나누고, 남의 코드를 가져오기</a><a class="nxt" href="09_실습문제와-힌트.html"><span class="lbl">다음 절 →</span>실습문제와 힌트 — 기본 · 필수 · 도전</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

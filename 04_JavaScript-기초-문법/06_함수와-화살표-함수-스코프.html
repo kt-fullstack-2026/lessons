@@ -1,0 +1,321 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>함수와 화살표 함수, 스코프 — 묶어서 이름 붙이기 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="05_반복문.html" data-next="07_문제-풀이-실습.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">4장 · JavaScript 기초 문법</span><span class="meta">6 / 9</span><span class="nav-btns"><a class="btn" href="05_반복문.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="07_문제-풀이-실습.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>4장 · JavaScript 기초 문법</b><a class="" href="01_이-장에서-배우는-것.html">담고, 판단하고, 되풀이하고, 묶는다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_변수와-자료형.html">변수(let · const)와 자료형 — 값을 이름 붙여 담기</a><a class="" href="04_연산자와-조건문.html">연산자와 조건문 — 계산하고 판단하기</a><a class="" href="05_반복문.html">반복문 — 같은 일을 되풀이하기</a><a class="cur" href="06_함수와-화살표-함수-스코프.html">함수와 화살표 함수, 스코프 — 묶어서 이름 붙이기</a><a class="" href="07_문제-풀이-실습.html">문제 풀이 실습 — 조건 · 반복 · 함수 합치기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">4장. JavaScript 기초 문법</p><h1>함수와 화살표 함수, 스코프 — 묶어서 이름 붙이기</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>3시간</span><span><b>개념 지도</b>06 함수 · 스코프</span></div><h2>한 줄 요약</h2>
+<p><strong>함수</strong>는 코드 묶음에 이름을 붙여 필요할 때마다 부르는 것입니다. 값을 받아(<strong>매개변수</strong>) 일을 하고 결과를 돌려줍니다(<strong>return</strong>). 함수 안에서 만든 변수는 함수 밖에서 보이지 않습니다. 이 "보이는 범위"가 <strong>스코프</strong>입니다.</p>
+<blockquote>
+<p>실습 파일은 <code>C:\workspace\js-basic\06-function.js</code>에 만들고 <code>Ctrl + F5</code>로 실행합니다.</p>
+</blockquote>
+<hr />
+<h2>1. 왜 필요한가</h2>
+<pre><code class="language-js">// 상품 세 개의 합계를 각각 계산한다
+console.log(3000 * 2 + 3000);
+console.log(5000 * 1 + 3000);
+console.log(12000 * 1 + 0);
+</code></pre>
+<p>배송비 규칙(1만 원 이상 무료)이 코드 여러 곳에 흩어져 있습니다. 규칙이 바뀌면 전부 찾아 고쳐야 하고, 하나라도 빠뜨리면 버그가 됩니다. 계산을 <strong>한 곳에 묶고 이름을 붙이면</strong> 고칠 곳이 한 군데로 줄어듭니다.</p>
+<hr />
+<h2>2. 함수 선언과 호출</h2>
+<pre><code class="language-js">function getTotal(price, count) {
+    const subtotal = price * count;
+    const shipping = subtotal &gt;= 10000 ? 0 : 3000;
+    return subtotal + shipping;
+}
+
+console.log(getTotal(3000, 2));
+console.log(getTotal(5000, 1));
+console.log(getTotal(12000, 1));
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">9000
+8000
+12000
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>function</code></td>
+<td>함수를 만든다는 키워드</td>
+</tr>
+<tr>
+<td><code>getTotal</code></td>
+<td>함수 이름. <strong>동사로 시작</strong>하는 카멜 표기법 (<code>get</code>, <code>calc</code>, <code>is</code>)</td>
+</tr>
+<tr>
+<td><code>(price, count)</code></td>
+<td><strong>매개변수</strong>. 받을 값의 이름</td>
+</tr>
+<tr>
+<td><code>return 값;</code></td>
+<td>결과를 돌려주고 <strong>함수를 끝낸다</strong></td>
+</tr>
+<tr>
+<td><code>getTotal(3000, 2)</code></td>
+<td><strong>호출</strong>. <code>3000</code>, <code>2</code>가 <strong>인수</strong>로 <code>price</code>, <code>count</code>에 들어간다</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>getTotal(3000, 2)</code>를 부르면 <code>price = 3000</code>, <code>count = 2</code>로 함수 안 코드가 실행되고, <code>return</code>한 <code>9000</code>이 그 자리에 들어갑니다. 그래서 <code>console.log(getTotal(3000, 2))</code>는 <code>console.log(9000)</code>과 같습니다.</p>
+<h3><code>return</code>이 없으면</h3>
+<pre><code class="language-js">function sayHello(name) {
+    console.log(&quot;안녕, &quot; + name);
+}
+
+const result = sayHello(&quot;구르미&quot;);
+console.log(result);
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">안녕, 구르미
+undefined
+</code></pre>
+<p><code>sayHello</code>는 찍기만 하고 돌려주는 값이 없습니다. 돌려주는 값이 없는 함수를 부르면 <code>undefined</code>가 나옵니다.</p>
+<div class="box core">
+<p><strong>찍는 것(<code>console.log</code>)과 돌려주는 것(<code>return</code>)은 다릅니다.</strong> 찍은 값은 화면에만 보이고 사라집니다. 돌려준 값은 변수에 담아 다시 계산에 쓸 수 있습니다. 계산하는 함수는 <code>return</code>으로 결과를 돌려주고, 찍는 일은 함수를 부른 쪽에서 합니다.</p>
+</div>
+<h3>기본값 매개변수</h3>
+<pre><code class="language-js">function greet(name = &quot;손님&quot;) {
+    return name + &quot;님, 반갑습니다&quot;;
+}
+
+console.log(greet(&quot;지은&quot;));
+console.log(greet());
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">지은님, 반갑습니다
+손님님, 반갑습니다
+</code></pre>
+<p>인수를 넘기지 않으면 매개변수는 <code>undefined</code>인데, <code>= 기본값</code>을 적어 두면 그 값이 대신 들어갑니다.</p>
+<p>출처: <a href="https://developer.mozilla.org/ko/docs/Web/JavaScript/Guide/Functions">MDN — 함수</a></p>
+<hr />
+<h2>3. 함수를 만드는 세 가지 모양</h2>
+<p>같은 함수를 세 가지로 쓸 수 있습니다.</p>
+<pre><code class="language-js">// ① 함수 선언
+function add1(a, b) {
+    return a + b;
+}
+
+// ② 함수 표현식: 함수를 변수에 담는다
+const add2 = function (a, b) {
+    return a + b;
+};
+
+// ③ 화살표 함수
+const add3 = (a, b) =&gt; a + b;
+
+console.log(add1(1, 2), add2(1, 2), add3(1, 2));
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">3 3 3
+</code></pre>
+<h3>화살표 함수로 줄여 가기</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>코드</th>
+<th>바뀐 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>const add = function (a, b) { return a + b; };</code></td>
+<td>함수 표현식</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>const add = (a, b) =&gt; { return a + b; };</code></td>
+<td><code>function</code>을 지우고 <code>=&gt;</code>를 넣는다</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>const add = (a, b) =&gt; a + b;</code></td>
+<td>몸통이 <code>return</code> 한 줄이면 <code>{ }</code>와 <code>return</code>을 함께 지운다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>경우</th>
+<th>쓰는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>매개변수가 하나</td>
+<td><code>const double = n =&gt; n * 2;</code> (괄호 생략 가능. 이 과정은 <code>(n) =&gt;</code>처럼 <strong>괄호를 붙인다</strong>)</td>
+</tr>
+<tr>
+<td>매개변수가 없다</td>
+<td><code>const hello = () =&gt; "안녕";</code></td>
+</tr>
+<tr>
+<td>몸통이 여러 줄</td>
+<td><code>{ }</code>를 쓰고 <code>return</code>을 직접 쓴다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong><code>{ }</code>를 쓰면 <code>return</code>도 써야 합니다.</strong> <code>(a, b) =&gt; { a + b }</code>는 <code>undefined</code>를 돌려줍니다. 화살표 함수에서 가장 흔한 실수입니다.</p>
+</div>
+<h3>무엇을 쓸까</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>모양</th>
+<th>이 과정에서 쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>함수 선언 <code>function 이름() {}</code></td>
+<td>이름 있는 일반 함수 (이 장의 문제 풀이)</td>
+</tr>
+<tr>
+<td>화살표 함수 <code>() =&gt;</code></td>
+<td>다른 함수에 넘기는 짧은 함수 (5장 <code>map</code>, 6장 이벤트), React 컴포넌트(8장)</td>
+</tr>
+</tbody>
+</table></div>
+<p>실무 React 코드에서는 화살표 함수를 가장 많이 봅니다. 두 모양 모두 읽을 수 있어야 합니다.</p>
+<p>출처: <a href="https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Functions/Arrow_functions">MDN — 화살표 함수 표현</a></p>
+<hr />
+<h2>4. 함수에 함수 넘기기 (맛보기)</h2>
+<p>함수도 값이라서 변수에 담고, 다른 함수에 넘길 수 있습니다.</p>
+<pre><code class="language-js">function repeat(times, action) {
+    for (let i = 1; i &lt;= times; i++) {
+        action(i);
+    }
+}
+
+repeat(3, (n) =&gt; console.log(n + &quot;번째 실행&quot;));
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">1번째 실행
+2번째 실행
+3번째 실행
+</code></pre>
+<p><code>repeat</code>에 "무엇을 할지"를 화살표 함수로 넘겼습니다. 이렇게 넘기는 함수를 <strong>콜백 함수</strong>라고 합니다. 5장의 <code>map</code> · <code>filter</code>, 6장의 클릭 이벤트, 7장의 비동기가 모두 이 모양이라 지금은 "함수를 넘길 수 있다"는 것만 기억합니다.</p>
+<hr />
+<h2>5. 스코프 — 변수가 보이는 범위</h2>
+<figure class="figure">
+<p><img alt="전역 스코프 상자 안에 getTotal 함수 스코프, 그 안에 if 블록 스코프가 겹쳐 있다. 안쪽에서는 바깥 변수가 보이고, 바깥에서는 안쪽 변수가 보이지 않는다" src="img/scope.svg" /></p>
+<figcaption>{ } 하나가 상자 하나입니다. 안에서는 밖이 보이고, 밖에서는 안이 안 보입니다.</figcaption>
+</figure>
+<pre><code class="language-js">const shopName = &quot;JS마트&quot;;             // 전역: 파일 어디서나 보인다
+
+function checkShipping(price, count) {
+    const total = price * count;        // 함수 안에서만 보인다
+    if (total &gt;= 10000) {
+        const message = &quot;무료 배송&quot;;    // 이 if 블록 안에서만 보인다
+        console.log(shopName, total, message);
+    }
+    // console.log(message);            // 여기서 쓰면 오류: 블록 밖
+}
+
+checkShipping(5000, 3);
+// console.log(total);                  // 여기서 쓰면 오류: 함수 밖
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">JS마트 15000 무료 배송
+</code></pre>
+<p>주석 처리한 줄의 <code>//</code>를 지우고 실행하면 아래 오류가 납니다.</p>
+<pre><code class="language-text">ReferenceError: message is not defined
+</code></pre>
+<p>"그런 변수는 (여기서는) 없다"는 뜻입니다. 오타일 때도 같은 오류가 나므로, 이 오류를 보면 <strong>이름 오타</strong>와 <strong>스코프</strong> 두 가지를 확인합니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>규칙</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>let</code> · <code>const</code>는 <strong>블록 스코프</strong></td>
+<td>선언한 <code>{ }</code> 안에서만 보인다</td>
+</tr>
+<tr>
+<td>안쪽에서는 바깥이 보인다</td>
+<td><code>if</code> 안에서 <code>total</code>, <code>shopName</code>을 쓸 수 있다</td>
+</tr>
+<tr>
+<td>바깥에서는 안쪽이 안 보인다</td>
+<td>함수 밖에서 <code>total</code>을 쓸 수 없다</td>
+</tr>
+<tr>
+<td>이름이 같으면 가까운 것이 먼저</td>
+<td>안쪽에 같은 이름이 있으면 안쪽 것을 쓴다</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>var</code>를 쓰지 않는 이유</h3>
+<pre><code class="language-js">for (var i = 1; i &lt;= 3; i++) {
+}
+console.log(&quot;var:&quot;, i);
+
+for (let j = 1; j &lt;= 3; j++) {
+}
+// console.log(j);  // ReferenceError: j is not defined
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">var: 4
+</code></pre>
+<p><code>var</code>는 블록 <code>{ }</code>을 무시하고 <strong>반복문 밖까지 새어 나옵니다.</strong> 반복이 끝난 뒤에도 <code>i</code>가 남아 있어서, 다른 곳의 같은 이름과 섞이는 버그를 만듭니다. <code>let</code> · <code>const</code>는 2015년(ES2015) 표준에 들어와 이 문제를 해결했습니다. 그래서 지금은 <code>var</code>를 쓰지 않습니다.</p>
+<div class="box core">
+<p><strong>변수는 필요한 곳 가장 안쪽에서 만듭니다.</strong> 전역 변수가 많으면 어디서 값이 바뀌었는지 찾기 어렵습니다. 함수가 쓰는 값은 매개변수로 받고, 결과는 <code>return</code>으로 돌려줍니다.</p>
+</div>
+<hr />
+<h2>6. 좋은 함수의 기준</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>기준</th>
+<th>나쁜 예</th>
+<th>좋은 예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>이름이 하는 일을 말한다</td>
+<td><code>doIt()</code>, <code>func1()</code></td>
+<td><code>getTotal()</code>, <code>isEven()</code></td>
+</tr>
+<tr>
+<td>한 가지 일만 한다</td>
+<td>계산하고, 찍고, 할인도 하는 함수</td>
+<td>계산은 <code>getTotal</code>, 할인은 <code>applyDiscount</code></td>
+</tr>
+<tr>
+<td>결과는 <code>return</code>으로</td>
+<td>안에서 <code>console.log</code>만 한다</td>
+<td>값을 돌려주고, 찍는 것은 부른 쪽에서</td>
+</tr>
+<tr>
+<td>참 · 거짓을 돌려주면 <code>is</code> · <code>has</code>로 시작</td>
+<td><code>checkEven()</code></td>
+<td><code>isEven()</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>함수 = 이름 붙은 코드 묶음. 매개변수로 받고 <code>return</code>으로 돌려준다.</li>
+<li><code>return</code>이 없으면 <code>undefined</code>. 찍는 것과 돌려주는 것은 다르다.</li>
+<li>화살표 함수: <code>(a, b) =&gt; a + b</code>. <code>{ }</code>를 쓰면 <code>return</code>도 쓴다.</li>
+<li>함수는 값이라 다른 함수에 넘길 수 있다(콜백).</li>
+<li><code>let</code> · <code>const</code>는 <code>{ }</code> 안에서만 보인다. 안에서는 밖이 보이고, 밖에서는 안이 안 보인다.</li>
+<li><code>var</code>는 쓰지 않는다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="05_반복문.html"><span class="lbl">← 이전 절</span>반복문 — 같은 일을 되풀이하기</a><a class="nxt" href="07_문제-풀이-실습.html"><span class="lbl">다음 절 →</span>문제 풀이 실습 — 조건 · 반복 · 함수 합치기</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

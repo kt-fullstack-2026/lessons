@@ -1,0 +1,316 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구조 분해, 스프레드, 템플릿 문자열 — 짧고 읽기 쉽게 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="04_객체와-JSON.html" data-next="06_클래스-맛보기.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">5장 · 배열 · 객체와 모던 문법</span><span class="meta">5 / 9</span><span class="nav-btns"><a class="btn" href="04_객체와-JSON.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="06_클래스-맛보기.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>5장 · 배열 · 객체와 모던 문법</b><a class="" href="01_이-장에서-배우는-것.html">여러 값을 묶어서 다룬다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_배열과-배열-메서드.html">배열과 배열 메서드 — map · filter · reduce · find</a><a class="" href="04_객체와-JSON.html">객체와 JSON — 이름표 붙은 데이터</a><a class="cur" href="05_구조-분해-스프레드-템플릿-문자열.html">구조 분해, 스프레드, 템플릿 문자열 — 짧고 읽기 쉽게</a><a class="" href="06_클래스-맛보기.html">클래스 맛보기 — 같은 모양의 객체를 찍어 내는 틀</a><a class="" href="07_모듈과-npm.html">모듈(import · export)과 npm — 파일을 나누고, 남의 코드를 가져오기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">5장. 배열 · 객체와 모던 문법</p><h1>구조 분해, 스프레드, 템플릿 문자열 — 짧고 읽기 쉽게</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>2시간</span><span><b>개념 지도</b>05 모던 문법</span></div><h2>한 줄 요약</h2>
+<p>모던 문법은 새 기능이라기보다 <strong>같은 일을 짧고 읽기 쉽게</strong> 쓰는 방법입니다. 문자열에 값을 끼워 넣는 <strong>템플릿 문자열</strong>, 객체 · 배열에서 값을 한 번에 꺼내는 <strong>구조 분해</strong>, 펼쳐서 복사 · 합치기를 하는 <strong>스프레드</strong>가 핵심입니다. 세 가지 모두 React 코드에 매일 나옵니다.</p>
+<blockquote>
+<p>실습 파일은 <code>C:\workspace\js-basic\05-syntax.js</code>에 만들고 <code>Ctrl + F5</code>로 실행합니다.</p>
+</blockquote>
+<hr />
+<h2>1. 템플릿 문자열 — <code>${}</code>로 값 끼워 넣기</h2>
+<pre><code class="language-js">const name = &quot;민지&quot;;
+const count = 3;
+const price = 15000;
+
+// 4장 방식
+console.log(name + &quot;님, 상품 &quot; + count + &quot;개, 합계 &quot; + count * price + &quot;원&quot;);
+
+// 템플릿 문자열
+console.log(`${name}님, 상품 ${count}개, 합계 ${count * price}원`);
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">민지님, 상품 3개, 합계 45000원
+민지님, 상품 3개, 합계 45000원
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>`</code> (백틱)</td>
+<td>키보드 숫자 1 왼쪽 키. 따옴표가 아니다</td>
+</tr>
+<tr>
+<td><code>${표현식}</code></td>
+<td>안의 코드를 <strong>계산한 값</strong>이 그 자리에 들어간다</td>
+</tr>
+</tbody>
+</table></div>
+<p>여러 줄도 그대로 씁니다.</p>
+<pre><code class="language-js">const title = &quot;공지&quot;;
+const html = `&lt;article&gt;
+    &lt;h2&gt;${title}&lt;/h2&gt;
+&lt;/article&gt;`;
+console.log(html);
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">&lt;article&gt;
+    &lt;h2&gt;공지&lt;/h2&gt;
+&lt;/article&gt;
+</code></pre>
+<p>6장에서 HTML 조각을 만들 때 이 모양을 씁니다.</p>
+<hr />
+<h2>2. 구조 분해 — 한 번에 꺼내 담기</h2>
+<h3>객체 구조 분해</h3>
+<pre><code class="language-js">const product = { name: &quot;키보드&quot;, price: 30000, stock: 5 };
+
+// 4장 방식
+// const name = product.name;
+// const price = product.price;
+
+const { name, price } = product;
+console.log(name, price);
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">키보드 30000
+</code></pre>
+<p><code>{ name, price } = product</code>는 "<code>product</code>에서 <code>name</code>, <code>price</code> 키의 값을 꺼내 <strong>같은 이름의 변수</strong>에 담아라"는 뜻입니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>쓰는 법</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>const { name } = obj;</code></td>
+<td>같은 이름의 변수로 꺼낸다</td>
+<td><code>name</code></td>
+</tr>
+<tr>
+<td><code>const { name: title } = obj;</code></td>
+<td><strong>다른 이름</strong>으로 꺼낸다</td>
+<td><code>title</code></td>
+</tr>
+<tr>
+<td><code>const { color = "검정" } = obj;</code></td>
+<td>없으면 <strong>기본값</strong></td>
+<td><code>"검정"</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-js">const product = { name: &quot;키보드&quot;, price: 30000 };
+const { name: title, color = &quot;검정&quot; } = product;
+console.log(title, color);
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">키보드 검정
+</code></pre>
+<h3>배열 구조 분해</h3>
+<pre><code class="language-js">const rank = [&quot;민지&quot;, &quot;구르미&quot;, &quot;지은&quot;];
+const [first, second] = rank;
+console.log(first, second);
+
+let a = 1;
+let b = 2;
+[a, b] = [b, a];       // 두 값 바꾸기
+console.log(a, b);
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">민지 구르미
+2 1
+</code></pre>
+<p>배열은 <strong>순서대로</strong> 꺼냅니다. 이름은 마음대로 정합니다. React의 <code>const [count, setCount] = useState(0);</code>이 바로 이 모양입니다(8장).</p>
+<h3>함수 매개변수에서 구조 분해</h3>
+<pre><code class="language-js">function printProduct({ name, price }) {
+    console.log(`${name}: ${price}원`);
+}
+
+printProduct({ name: &quot;마우스&quot;, price: 15000, stock: 3 });
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">마우스: 15000원
+</code></pre>
+<p>객체를 통째로 받아 필요한 키만 꺼냅니다. React 컴포넌트가 props를 받는 모양이 이것입니다(8장).</p>
+<hr />
+<h2>3. 스프레드 — <code>...</code>로 펼치기</h2>
+<h3>배열 펼치기</h3>
+<pre><code class="language-js">const a = [1, 2];
+const b = [3, 4];
+
+const merged = [...a, ...b];        // 합치기
+const copy = [...a];                // 복사
+const added = [...a, 99];           // 원본은 두고 추가한 새 배열
+
+console.log(merged, copy, added, a);
+console.log(Math.max(...b));        // 배열을 인수 여러 개로
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">[ 1, 2, 3, 4 ] [ 1, 2 ] [ 1, 2, 99 ] [ 1, 2 ]
+4
+</code></pre>
+<h3>객체 펼치기</h3>
+<pre><code class="language-js">const product = { name: &quot;키보드&quot;, price: 30000 };
+
+const copy = { ...product };                       // 복사
+const sale = { ...product, price: 27000 };         // 복사하면서 하나만 바꾸기
+const withStock = { ...product, stock: 5 };        // 복사하면서 추가
+
+console.log(sale);
+console.log(withStock);
+console.log(product.price, copy === product);
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">{ name: '키보드', price: 27000 }
+{ name: '키보드', price: 30000, stock: 5 }
+30000 false
+</code></pre>
+<ul>
+<li><code>{ ...product, price: 27000 }</code>은 먼저 <code>product</code>를 펼쳐 넣고, <strong>뒤에 쓴 <code>price</code>가 덮어씁니다.</strong></li>
+<li><code>copy === product</code>가 <code>false</code>입니다. 04절 6의 "같은 주소"가 아니라 <strong>새 객체</strong>라는 뜻입니다.</li>
+</ul>
+<div class="box core">
+<p><strong>"원본은 두고, 바꾼 복사본을 만든다."</strong> <code>[...배열, 새값]</code>, <code>{ ...객체, 키: 새값 }</code>은 React에서 state를 바꿀 때 쓰는 기본 모양입니다. 지금 이 두 줄을 손에 익혀 둡니다.</p>
+</div>
+<blockquote>
+<p>스프레드 복사는 <strong>한 겹만</strong> 복사합니다(얕은 복사). 객체 안의 객체는 여전히 같은 주소를 가리킵니다. 깊이 복사해야 하면 <code>structuredClone(객체)</code>를 찾아봅니다.</p>
+</blockquote>
+<h3>나머지 모으기 — <code>...</code>의 다른 쓰임</h3>
+<pre><code class="language-js">const { name, ...rest } = { name: &quot;키보드&quot;, price: 30000, stock: 5 };
+console.log(name, rest);
+
+function sum(...nums) {
+    return nums.reduce((s, n) =&gt; s + n, 0);
+}
+console.log(sum(1, 2, 3, 4));
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">키보드 { price: 30000, stock: 5 }
+10
+</code></pre>
+<p>같은 <code>...</code>이 <strong>꺼내는 쪽(왼쪽, 매개변수)</strong>에 오면 "나머지를 모은다"는 뜻이 됩니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>자리</th>
+<th>이름</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>값 쪽 <code>[...a]</code>, <code>{ ...o }</code>, <code>f(...a)</code></td>
+<td>스프레드</td>
+<td>펼친다</td>
+</tr>
+<tr>
+<td>받는 쪽 <code>const [x, ...rest]</code>, <code>function f(...args)</code></td>
+<td>나머지 (rest)</td>
+<td>모은다</td>
+</tr>
+</tbody>
+</table></div>
+<p>출처: <a href="https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment">MDN — 구조 분해 할당</a>, <a href="https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Operators/Spread_syntax">MDN — 전개 구문</a></p>
+<hr />
+<h2>4. 그 밖에 자주 보는 짧은 문법</h2>
+<pre><code class="language-js">const name = &quot;키보드&quot;;
+const price = 30000;
+
+const product = { name, price };          // 단축 속성: { name: name, price: price }
+console.log(product);
+
+const input = null;
+console.log(input ?? &quot;기본값&quot;);            // null · undefined일 때만 오른쪽
+console.log(0 ?? 100, 0 || 100);           // ?? 와 || 의 차이
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">{ name: '키보드', price: 30000 }
+기본값
+0 100
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>문법</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ name, price }</code></td>
+<td>변수 이름과 키 이름이 같으면 한 번만 쓴다</td>
+</tr>
+<tr>
+<td><code>a ?? b</code></td>
+<td><code>a</code>가 <code>null</code> · <code>undefined</code>면 <code>b</code></td>
+</tr>
+<tr>
+<td><code>a || b</code></td>
+<td><code>a</code>가 거짓으로 보이는 값(4장 04절 6)이면 <code>b</code>. <code>0</code>, <code>""</code>도 거짓이라 <code>b</code>가 된다</td>
+</tr>
+</tbody>
+</table></div>
+<p>수량 <code>0</code>, 빈 문자열 <code>""</code>처럼 <strong>의미 있는 값</strong>을 지키려면 <code>||</code> 대신 <code>??</code>를 씁니다.</p>
+<hr />
+<h2>5. 합쳐 보기 — React 코드 미리 읽기</h2>
+<p>아래는 8장에서 만날 코드와 같은 모양입니다. 이 절의 문법을 찾아 표시해 봅니다.</p>
+<pre><code class="language-js">const cart = [
+    { id: 1, name: &quot;키보드&quot;, price: 30000, count: 1 },
+    { id: 2, name: &quot;마우스&quot;, price: 15000, count: 2 },
+];
+
+// 2번 상품 수량을 1 늘린 &quot;새&quot; 장바구니
+const nextCart = cart.map((item) =&gt;
+    item.id === 2 ? { ...item, count: item.count + 1 } : item
+);
+
+for (const { name, price, count } of nextCart) {
+    console.log(`${name} × ${count} = ${price * count}원`);
+}
+console.log(cart[1].count);
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">키보드 × 1 = 30000원
+마우스 × 3 = 45000원
+2
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>쓰인 문법</th>
+<th>위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>map</code> (03절)</td>
+<td>상품마다 새 값을 만든다</td>
+</tr>
+<tr>
+<td>삼항 연산자 (4장)</td>
+<td>2번이면 바꾸고, 아니면 그대로</td>
+</tr>
+<tr>
+<td>객체 스프레드</td>
+<td><code>{ ...item, count: ... }</code> 복사하면서 수량만 바꾸기</td>
+</tr>
+<tr>
+<td>구조 분해</td>
+<td><code>for (const { name, price, count } of ...)</code></td>
+</tr>
+<tr>
+<td>템플릿 문자열</td>
+<td><code>`${name} × ${count}`</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>마지막 줄이 <code>2</code>인 것은 <strong>원본 <code>cart</code>가 그대로</strong>라는 뜻입니다.</p>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>템플릿 문자열: <code>`${값}`</code>. 여러 줄도 그대로.</li>
+<li>객체 구조 분해 <code>const { a, b } = obj</code>, 배열 구조 분해 <code>const [x, y] = arr</code>.</li>
+<li>스프레드: <code>[...arr, 새값]</code>, <code>{ ...obj, 키: 새값 }</code> — 원본은 두고 새로 만든다.</li>
+<li>받는 쪽의 <code>...</code>은 나머지를 모은다.</li>
+<li><code>??</code>는 <code>null</code> · <code>undefined</code>일 때만 기본값을 쓴다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="04_객체와-JSON.html"><span class="lbl">← 이전 절</span>객체와 JSON — 이름표 붙은 데이터</a><a class="nxt" href="06_클래스-맛보기.html"><span class="lbl">다음 절 →</span>클래스 맛보기 — 같은 모양의 객체를 찍어 내는 틀</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

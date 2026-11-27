@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>용어 정리 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="01_이-장에서-배우는-것.html" data-next="03_동기와-비동기-콜백.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">7장 · 비동기와 fetch</span><span class="meta">2 / 9</span><span class="nav-btns"><a class="btn" href="01_이-장에서-배우는-것.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="03_동기와-비동기-콜백.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>7장 · 비동기와 fetch</b><a class="" href="01_이-장에서-배우는-것.html">서버에 묻고, 답을 기다린다</a><a class="cur" href="02_용어-정리.html">용어 정리</a><a class="" href="03_동기와-비동기-콜백.html">동기와 비동기, 콜백</a><a class="" href="04_Promise와-async-await.html">Promise와 async/await</a><a class="" href="05_fetch로-API-불러오기.html">fetch로 공개 API 불러오기, 에러 처리</a><a class="" href="06_localStorage.html">localStorage — 새로고침해도 남는 저장소</a><a class="" href="07_미니-프로젝트-상품-검색-페이지.html">미니 프로젝트 — 공개 API로 상품 검색 페이지 만들기</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">7장. 비동기와 fetch</p><h1>용어 정리</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>40분</span><span><b>개념 지도</b>전체 그림</span></div><h2>1. 기다리는 일에 관한 말</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>synchronous</strong> (동기)</td>
+<td>한 일이 <strong>끝나야</strong> 다음 일을 시작한다. 줄 서서 기다리기</td>
+<td>4 · 5장의 모든 코드</td>
+</tr>
+<tr>
+<td><strong>asynchronous</strong> (비동기)</td>
+<td>오래 걸리는 일을 맡겨 두고 <strong>다음 일을 먼저</strong> 한다. 끝나면 알려 준다</td>
+<td>타이머, 서버 요청</td>
+</tr>
+<tr>
+<td><strong>callback</strong></td>
+<td>나중에 불러 달라고 <strong>넘겨주는 함수</strong>(4장 06절)</td>
+<td><code>setTimeout(() =&gt; {...}, 1000)</code></td>
+</tr>
+<tr>
+<td><strong><code>setTimeout</code></strong></td>
+<td>정한 시간(밀리초)이 지난 뒤 함수를 한 번 실행한다</td>
+<td><code>setTimeout(f, 2000)</code>은 2초 뒤</td>
+</tr>
+<tr>
+<td><strong>Promise</strong></td>
+<td>"나중에 결과를 주겠다"는 <strong>약속 객체</strong>. 카페의 진동벨</td>
+<td><code>fetch()</code>가 돌려주는 값</td>
+</tr>
+<tr>
+<td><strong><code>async</code> · <code>await</code></strong></td>
+<td>Promise를 <strong>위에서 아래로 읽히게</strong> 쓰는 문법. <code>await</code>는 결과가 올 때까지 기다린다</td>
+<td><code>const res = await fetch(url);</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>synchronous의 syn은 "같이", chron은 "시간"입니다. "시간을 맞춰 차례대로"라는 뜻입니다. a-는 "아니다"이므로 asynchronous는 "차례를 맞춰 기다리지 않는다"는 뜻입니다.</p>
+<hr />
+<h2>2. 서버와 주고받는 일에 관한 말</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>API</strong> (Application Programming Interface)</td>
+<td>프로그램끼리 주고받기로 정한 <strong>약속된 창구</strong>. 웹에서는 보통 "이 주소로 요청하면 이 JSON을 준다"</td>
+<td><code>https://dummyjson.com/products</code></td>
+</tr>
+<tr>
+<td><strong>공개 API</strong></td>
+<td>누구나 쓸 수 있게 열어 둔 API. 이 장은 <strong>연습용 가짜 데이터</strong> API를 쓴다</td>
+<td>JSONPlaceholder, DummyJSON</td>
+</tr>
+<tr>
+<td><strong>endpoint</strong></td>
+<td>API의 주소 하나하나</td>
+<td><code>/posts/1</code>, <code>/products/search</code></td>
+</tr>
+<tr>
+<td><strong><code>fetch</code></strong></td>
+<td>브라우저와 Node.js에 들어 있는 <strong>HTTP 요청 함수</strong>. Promise를 돌려준다</td>
+<td><code>fetch(url)</code></td>
+</tr>
+<tr>
+<td><strong>Response</strong> (응답 객체)</td>
+<td><code>fetch</code>가 넘겨주는 응답. 상태 코드와 본문이 들어 있다</td>
+<td><code>response.status</code>, <code>response.ok</code></td>
+</tr>
+<tr>
+<td><strong>status code</strong> (상태 코드)</td>
+<td>응답의 결과 번호(2장 04절). 200 성공, 201 만들어짐, 404 없음, 500 서버 오류</td>
+<td><code>response.status</code></td>
+</tr>
+<tr>
+<td><strong>CORS</strong> (교차 출처 리소스 공유)</td>
+<td>다른 주소의 서버에 요청할 때 <strong>그 서버가 허락했는지</strong> 브라우저가 확인하는 규칙</td>
+<td>05절 6</td>
+</tr>
+</tbody>
+</table></div>
+<p>API를 식당 메뉴판에 비유하면, 엔드포인트는 메뉴 하나, 요청은 주문, 응답은 나온 음식입니다. 주방(서버 내부)이 어떻게 생겼는지 몰라도 메뉴판대로 주문하면 됩니다.</p>
+<hr />
+<h2>3. 저장에 관한 말</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>localStorage</strong></td>
+<td>브라우저 안의 <strong>작은 저장소</strong>. 새로고침하거나 브라우저를 껐다 켜도 남는다</td>
+<td><code>localStorage.setItem("key", "값")</code></td>
+</tr>
+<tr>
+<td><strong>key · value</strong> (키 · 값)</td>
+<td>이름표와 내용. localStorage는 <strong>문자열만</strong> 저장한다</td>
+<td><code>"todos"</code> · <code>'[{"id":1}]'</code></td>
+</tr>
+<tr>
+<td><strong>직렬화</strong></td>
+<td>객체 → 글자(5장 04절). localStorage에 배열을 넣을 때 쓴다</td>
+<td><code>JSON.stringify(todos)</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>동기는 끝나야 다음, 비동기는 맡겨 두고 다음을 먼저 한다.</li>
+<li>Promise는 나중에 결과를 주겠다는 약속(진동벨), <code>await</code>는 그 결과를 기다려 받는 문법이다.</li>
+<li>API는 "이 주소로 요청하면 이 데이터를 준다"는 약속된 창구다.</li>
+<li><code>fetch</code>는 HTTP 요청 함수다. 응답의 상태 코드로 성공 · 실패를 확인한다.</li>
+<li>localStorage는 브라우저 안의 문자열 저장소다. 배열 · 객체는 JSON으로 바꿔 넣는다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="01_이-장에서-배우는-것.html"><span class="lbl">← 이전 절</span>서버에 묻고, 답을 기다린다</a><a class="nxt" href="03_동기와-비동기-콜백.html"><span class="lbl">다음 절 →</span>동기와 비동기, 콜백</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>
