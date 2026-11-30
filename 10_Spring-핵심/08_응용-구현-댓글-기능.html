@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>응용 구현 — 댓글 기능을 같은 구조로 붙이기 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="07_따라하기-게시판-CRUD-API.html" data-next="09_정리와-체크리스트.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">10장 · Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</span><span class="meta">8 / 10</span><span class="nav-btns"><a class="btn" href="07_따라하기-게시판-CRUD-API.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="09_정리와-체크리스트.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>10장 · Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</b><a class="" href="01_이-장에서-배우는-것.html">같은 게시판 API를 Java와 Spring으로 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_Java-핵심-요약.html">Java 핵심 요약 — JavaScript와 비교하며</a><a class="" href="04_Spring-Boot-프로젝트-만들기와-DB-연결.html">Spring Boot 프로젝트 만들기와 PostgreSQL 연결</a><a class="" href="05_IoC-컨테이너와-의존성-주입.html">IoC 컨테이너와 의존성 주입 — new는 Spring이 한다</a><a class="" href="06_요청-흐름과-계층-Entity와-DTO.html">요청 흐름과 계층 — Controller · Service · Repository, Entity와 DTO</a><a class="" href="07_따라하기-게시판-CRUD-API.html">따라하기 — 게시판 CRUD API</a><a class="cur" href="08_응용-구현-댓글-기능.html">응용 구현 — 댓글 기능을 같은 구조로 붙이기</a><a class="" href="09_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="10_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수</a></div><div class="md"><p class="chapter-name">10장. Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</p><h1>응용 구현 — 댓글 기능을 같은 구조로 붙이기</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간</span><span><b>개념 지도</b>08 댓글</span></div><h2>목표</h2>
+<p>07절 게시판과 <strong>같은 구조로</strong> 댓글 기능을 직접 붙입니다. 새로 배우는 것은 "댓글은 글 하나에 딸려 있다"는 <strong>관계</strong> 하나뿐이고, 나머지는 07절 파일을 옆에 열어 두고 이름만 바꿔 만듭니다. 기능이 늘어나도 <strong>Controller → Service → Repository</strong> 흐름은 바뀌지 않는다는 것을 손으로 확인하는 것이 이 절의 목표입니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>메서드</th>
+<th>주소</th>
+<th>요청 본문</th>
+<th>성공 응답</th>
+<th>실패 응답</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/api/posts/{postId}/comments</code></td>
+<td><code>{ "content" }</code></td>
+<td><strong>201</strong>, 만든 댓글</td>
+<td>404 (글이 없다)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/posts/{postId}/comments</code></td>
+<td>—</td>
+<td>200, 댓글 배열 (<strong>쓴 순서</strong>)</td>
+<td>404 (글이 없다)</td>
+</tr>
+</tbody>
+</table></div>
+<p>댓글 하나의 모양: <code>{ "id", "postId", "content", "createdAt" }</code></p>
+<p>주소는 9장 08절 2의 "포함 관계는 <strong>계층</strong>으로" 규칙을 따랐습니다. "3번 글의 댓글"이니 <code>/api/posts/3/comments</code>입니다.</p>
+<hr />
+<h2>1. 무엇을 만드나</h2>
+<p><code>com.example.board</code>에 <code>comment</code> 패키지를 만들고, 07절과 같은 여섯 파일을 만듭니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>만들 파일</th>
+<th>참고할 07절 파일</th>
+<th>다른 점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Comment</code> (Entity)</td>
+<td><code>Post</code></td>
+<td><strong>글을 가리키는 <code>post</code> 필드</strong> (2에서 함께 본다)</td>
+</tr>
+<tr>
+<td><code>CommentRepository</code></td>
+<td><code>PostRepository</code></td>
+<td>글 번호로 댓글 찾는 메서드 하나</td>
+</tr>
+<tr>
+<td><code>CommentRequest</code> (DTO)</td>
+<td><code>PostRequest</code></td>
+<td><code>content</code> 하나</td>
+</tr>
+<tr>
+<td><code>CommentResponse</code> (DTO)</td>
+<td><code>PostResponse</code></td>
+<td><code>postId</code>가 더 있다</td>
+</tr>
+<tr>
+<td><code>CommentService</code></td>
+<td><code>PostService</code></td>
+<td>Repository를 <strong>두 개</strong> 받는다</td>
+</tr>
+<tr>
+<td><code>CommentController</code></td>
+<td><code>PostController</code></td>
+<td>주소에 <code>{postId}</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="box impl">
+<p><strong>Entity → Repository → DTO → Service → Controller</strong> 순서로 만듭니다. 07절 파일을 열어 두고 한 줄씩 비교하면서 칩니다. 2의 <code>Comment</code>만 함께 보고, 나머지는 <strong>먼저 혼자 만들고</strong>, 막히면 3의 힌트를 하나씩 펼쳐 봅니다.</p>
+</div>
+<hr />
+<h2>2. 함께 보기 — <code>Comment</code> Entity와 <code>@ManyToOne</code></h2>
+<p>댓글 테이블에는 "어느 글의 댓글인지"를 적는 열이 필요합니다. 9장 09절의 SQL로 쓰면 <code>post_id BIGINT REFERENCES posts(id)</code> 같은 <strong>외래 키</strong> 열입니다. JPA에서는 이 열을 <strong><code>Post</code> 객체를 가리키는 필드</strong>로 씁니다.</p>
+<pre><code class="language-java">package com.example.board.comment;
+
+import com.example.board.post.Post;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+
+@Entity
+@Table(name = &quot;comments&quot;)
+public class Comment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 500)
+    private String content;
+
+    @Column(nullable = false)
+    private LocalDateTime createdAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;post_id&quot;, nullable = false)
+    private Post post;
+
+    protected Comment() {
+    }
+
+    public Comment(Post post, String content) {
+        this.post = post;
+        this.content = content;
+        this.createdAt = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public Post getPost() {
+        return post;
+    }
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@ManyToOne</code></td>
+<td>댓글 <strong>여러 개(Many)</strong>가 글 <strong>하나(One)</strong>에 딸린다</td>
+</tr>
+<tr>
+<td><code>@JoinColumn(name = "post_id", nullable = false)</code></td>
+<td>DB에는 <code>post_id</code> 열로 저장한다. 글 없는 댓글은 안 된다</td>
+</tr>
+<tr>
+<td><code>private Post post;</code></td>
+<td>번호(<code>Long postId</code>)가 아니라 <strong>글 객체</strong>를 가리킨다</td>
+</tr>
+<tr>
+<td><code>fetch = FetchType.LAZY</code></td>
+<td>댓글을 읽을 때 글까지 <strong>한꺼번에 읽지 않는다</strong>. 필요할 때만 읽는다</td>
+</tr>
+<tr>
+<td><code>new Comment(post, content)</code></td>
+<td>댓글을 만들 때 어느 글인지 <strong>글 객체</strong>를 넘긴다</td>
+</tr>
+</tbody>
+</table></div>
+<p>서버를 다시 켜면 <code>ddl-auto=update</code>가 <code>comments</code> 테이블과 외래 키를 만듭니다.</p>
+<p>실행 결과 (Run 창, 일부)</p>
+<pre><code class="language-text">Hibernate: create table comments (id bigint generated by default as identity, content varchar(500) not null, created_at timestamp(6) not null, post_id bigint not null, primary key (id))
+Hibernate: alter table if exists comments add constraint FKh4c7lvsc298whoyd4w9ta25cr foreign key (post_id) references posts
+</code></pre>
+<div class="box more">
+<p><strong>관계는 여기까지만</strong>: 글 쪽에서 댓글 목록을 갖는 <code>@OneToMany</code>, <code>LAZY</code>와 <code>EAGER</code>의 차이, 목록을 읽을 때 SQL이 여러 번 나가는 <strong>N+1 문제</strong>는 <strong>19장</strong>(JPA 연관 관계와 N+1)에서 다룹니다. 이 장에서는 "댓글이 글을 가리킨다(<code>@ManyToOne</code>)" 한 방향만 씁니다. 실무에서도 <code>@ManyToOne</code>에는 <code>LAZY</code>를 붙이는 것이 기본입니다.</p>
+</div>
+<hr />
+<h2>3. 혼자 만들기 — 나머지 다섯 파일</h2>
+<p>아래 힌트만 보고 먼저 만들어 봅니다.</p>
+<ul>
+<li><code>CommentRepository</code>: "글 번호로 찾고 번호 순으로 정렬"을 <strong>메서드 이름</strong>으로 짓습니다. <code>Comment</code>의 <code>post</code> 필드의 <code>id</code>이니 <code>findByPostId...</code>로 시작합니다.</li>
+<li><code>CommentService</code>: 댓글을 쓰려면 <strong>글을 찾아야</strong> 합니다. <code>PostRepository</code>도 생성자로 받습니다. 글이 없으면 07절 <code>getPost</code>처럼 404입니다.</li>
+<li>목록은 글이 없으면 404, 있으면 댓글 배열(없으면 <code>[]</code>)입니다. "있는지만" 확인할 때는 <code>existsById</code>를 씁니다.</li>
+<li><code>CommentController</code>: <code>@RequestMapping("/api/posts/{postId}/comments")</code>. 메서드마다 <code>@PathVariable Long postId</code>를 받습니다.</li>
+</ul>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li><strong>07절과 같은 순서로 한 파일씩</strong> 만듭니다. <code>CommentRepository</code>는 07절 2의 <code>PostRepository</code>, <code>CommentRequest</code> · <code>CommentResponse</code>는 07절 3, <code>CommentService</code>는 07절 4, <code>CommentController</code>는 07절 5를 옆에 열어 두고 <code>Post</code>를 <code>Comment</code>로 바꿔 가며 칩니다.</li>
+<li><strong>이름과 메서드</strong>: Repository 메서드는 07절 2의 <code>findAllByOrderByIdDesc</code>처럼 이름으로 조건을 짓습니다. <code>findByPostId</code> + 번호 오름차순 <code>OrderByIdAsc</code>입니다. <code>CommentResponse</code>의 <code>static from(Comment comment)</code>에서 <code>postId</code>는 <code>comment.getPost().getId()</code>로 꺼냅니다. 쓰기는 07절 4의 <code>findById(...).orElseThrow(...)</code>로 글을 찾은 뒤 <code>new Comment(post, ...)</code>로 만들고, 목록은 <code>existsById</code>로 먼저 확인한 다음 댓글을 <code>CommentResponse</code>로 바꿉니다. Service 쓰기 메서드의 모양은 <code>public CommentResponse create(Long postId, CommentRequest request)</code>입니다. 만들기 응답은 07절 5처럼 <code>ResponseEntity.status(HttpStatus.CREATED)</code>입니다.</li>
+<li><strong>막히기 쉬운 곳</strong>: <code>CommentService</code> 생성자는 <code>CommentRepository</code>와 <code>PostRepository</code> <strong>두 개</strong>를 받습니다(05절). <code>@Transactional</code>은 쓰기에, <code>@Transactional(readOnly = true)</code>는 목록에 붙입니다(06절 5). Controller가 Entity <code>Comment</code>를 그대로 돌려주면 그 안의 <code>post</code>(아직 읽지 않은 글 객체)까지 JSON으로 바꾸려다 500이 납니다(<code>Could not initialize proxy ... - no session</code>). 반드시 <code>CommentResponse</code>로 돌려줍니다.</li>
+<li><strong>확인하는 법</strong>: 4의 <code>comments.http</code> 다섯 요청을 보내 실행 결과 표와 같은지 봅니다. 쓰기 201, 목록 200(쓴 순서), 없는 글 99번은 쓰기 · 목록 모두 404에 <code>"message":"글을 찾을 수 없습니다"</code>입니다. 이어서 6의 구조 체크리스트에 모두 "예"라고 답할 수 있으면 끝입니다.</li>
+</ol>
+<p>10절 실습과 11장이 이 댓글 코드를 그대로 씁니다. 다음 절로 넘어가기 전에 수업에서 함께 확인한 해답 코드로 맞춰 둡니다.</p>
+</details>
+<hr />
+<h2>4. <code>comments.http</code>로 확인하기</h2>
+<p>07절의 1번 글(제목 "고친 첫 글")이 남아 있다고 보고 진행합니다. 번호가 다르면 <code>1</code>을 내 글 번호로 바꿉니다. <code>board-api</code>에 <strong>New → File</strong> → <code>comments.http</code>를 만듭니다.</p>
+<pre><code class="language-text">@base = http://localhost:8080/api/posts
+
+### 1. 1번 글에 댓글 쓰기
+POST {{base}}/1/comments
+Content-Type: application/json
+
+{
+  &quot;content&quot;: &quot;좋은 글이네요&quot;
+}
+
+### 2. 댓글 하나 더
+POST {{base}}/1/comments
+Content-Type: application/json
+
+{
+  &quot;content&quot;: &quot;저도 따라 해 봤습니다&quot;
+}
+
+### 3. 1번 글의 댓글 목록
+GET {{base}}/1/comments
+
+### 4. 없는 글에 댓글 쓰기
+POST {{base}}/99/comments
+Content-Type: application/json
+
+{
+  &quot;content&quot;: &quot;아무도 없나요&quot;
+}
+
+### 5. 없는 글의 댓글 목록
+GET {{base}}/99/comments
+</code></pre>
+<p>실행 결과</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>요청</th>
+<th>상태 코드</th>
+<th>본문</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 댓글 쓰기</td>
+<td>201</td>
+<td><code>{"id":1,"postId":1,"content":"좋은 글이네요","createdAt":"2026-10-18T10:52:21"}</code></td>
+</tr>
+<tr>
+<td>2. 하나 더</td>
+<td>201</td>
+<td><code>{"id":2,"postId":1,"content":"저도 따라 해 봤습니다","createdAt":"2026-10-18T10:52:21"}</code></td>
+</tr>
+<tr>
+<td>3. 목록</td>
+<td>200</td>
+<td>아래</td>
+</tr>
+<tr>
+<td>4. 없는 글에 쓰기</td>
+<td>404</td>
+<td><code>"message":"글을 찾을 수 없습니다"</code>, <code>"path":"/api/posts/99/comments"</code></td>
+</tr>
+<tr>
+<td>5. 없는 글의 목록</td>
+<td>404</td>
+<td>위와 같음</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>3. 1번 글의 댓글 목록</strong></p>
+<pre><code class="language-text">HTTP/1.1 200
+Content-Type: application/json
+
+[
+  {
+    &quot;id&quot;: 1,
+    &quot;postId&quot;: 1,
+    &quot;content&quot;: &quot;좋은 글이네요&quot;,
+    &quot;createdAt&quot;: &quot;2026-10-18T10:52:21&quot;
+  },
+  {
+    &quot;id&quot;: 2,
+    &quot;postId&quot;: 1,
+    &quot;content&quot;: &quot;저도 따라 해 봤습니다&quot;,
+    &quot;createdAt&quot;: &quot;2026-10-18T10:52:21&quot;
+  }
+]
+</code></pre>
+<p>실행 기록 (Run 창, <code>Hibernate:</code> 줄만)</p>
+<pre><code class="language-text">Hibernate: select p1_0.id,p1_0.content,p1_0.created_at,p1_0.title from posts p1_0 where p1_0.id=?
+Hibernate: insert into comments (content,created_at,post_id) values (?,?,?)
+Hibernate: select p1_0.id,p1_0.content,p1_0.created_at,p1_0.title from posts p1_0 where p1_0.id=?
+Hibernate: insert into comments (content,created_at,post_id) values (?,?,?)
+Hibernate: select count(*) from posts p1_0 where p1_0.id=?
+Hibernate: select c1_0.id,c1_0.content,c1_0.created_at,c1_0.post_id from comments c1_0 where c1_0.post_id=? order by c1_0.id
+Hibernate: select p1_0.id,p1_0.content,p1_0.created_at,p1_0.title from posts p1_0 where p1_0.id=?
+Hibernate: select count(*) from posts p1_0 where p1_0.id=?
+</code></pre>
+<ul>
+<li>댓글을 쓸 때마다 글을 먼저 찾고(<code>select ... from posts</code>), 있으면 <code>insert into comments</code>를 합니다. 없는 글(4번)은 <code>select</code>만 하고 404로 끝났습니다.</li>
+<li><code>existsById</code>는 <code>select count(*)</code>로 "있는지"만 묻습니다.</li>
+<li><code>findByPostIdOrderByIdAsc</code>는 <code>where c1_0.post_id=? order by c1_0.id</code>가 되었습니다. 메서드 이름의 <code>PostId</code>(글의 번호)는 댓글 줄의 <code>post_id</code> 열에 이미 있으므로, <code>posts</code> 테이블을 따로 읽지 않고 <code>comments</code> 테이블만 봅니다.</li>
+</ul>
+<hr />
+<h2>5. 해 보기 — 댓글이 달린 글을 지우면?</h2>
+<p><code>posts.http</code>의 지우기 요청을 1번 글로 바꿔 보내 봅니다.</p>
+<pre><code class="language-text">DELETE {{base}}/1
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">HTTP/1.1 500
+Content-Type: application/json
+
+{
+  &quot;timestamp&quot;: &quot;2026-10-18T01:52:23.685Z&quot;,
+  &quot;status&quot;: 500,
+  &quot;error&quot;: &quot;Internal Server Error&quot;,
+  &quot;message&quot;: &quot;could not execute statement [ERROR: update or delete on table \&quot;posts\&quot; violates foreign key constraint \&quot;fkh4c7lvsc298whoyd4w9ta25cr\&quot; on table \&quot;comments\&quot;\n  Detail: Key (id)=(1) is still referenced from table \&quot;comments\&quot;.] ...&quot;,
+  &quot;path&quot;: &quot;/api/posts/1&quot;
+}
+</code></pre>
+<p>"<code>comments</code> 테이블이 아직 1번 글을 가리키고 있어서 지울 수 없다"는 뜻입니다. <strong>외래 키</strong>가 "주인 없는 댓글"이 생기는 것을 DB에서 막은 것입니다. 지우기는 트랜잭션 안에서 실패했으므로 <strong>모두 취소</strong>되어, 1번 글과 댓글은 그대로 남아 있습니다. 어떻게 고치는지는 <strong>10절 실습 문제 3</strong>에서 합니다.</p>
+<blockquote>
+<p>500 응답의 <code>message</code>에 SQL 오류가 그대로 보입니다. 04절에서 공부용으로 <code>include-message=always</code>를 켰기 때문입니다. 실제 서비스에서는 내부 정보가 밖으로 나가지 않도록 11장의 전역 예외 처리로 메시지를 정리합니다.</p>
+</blockquote>
+<hr />
+<h2>6. 구조 체크리스트로 검사하기</h2>
+<p>다 만들었으면 아래 질문에 답합니다. 하나라도 "아니요"면 그 부분을 고칩니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>번호</th>
+<th>검사 질문</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Controller에 Repository를 직접 부르는 코드가 없는가?</td>
+<td>06절 1 · 한 계층은 한 가지 일만</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Controller가 Entity(<code>Comment</code>)가 아니라 DTO를 받고 돌려주는가?</td>
+<td>06절 4 · Entity는 안에서만</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>@Transactional</code>이 Service에 있는가? 읽기 메서드는 <code>readOnly = true</code>인가?</td>
+<td>06절 5</td>
+</tr>
+<tr>
+<td>4</td>
+<td>없는 글 번호로 댓글을 쓰면 404가 나오는가? (500이 아니라)</td>
+<td>4의 4 · 5번 요청</td>
+</tr>
+<tr>
+<td>5</td>
+<td>모든 의존성을 생성자로 받는가? <code>new CommentService(...)</code> 같은 코드가 없는가?</td>
+<td>05절 3</td>
+</tr>
+<tr>
+<td>6</td>
+<td>만들기는 201, 목록은 200인가?</td>
+<td>9장 08절 4</td>
+</tr>
+</tbody>
+</table></div>
+<p>강사가 코드의 아무 줄이나 짚으면, 그 줄이 <strong>어느 계층의 어떤 일</strong>인지 말할 수 있어야 합니다.</p>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>새 기능도 Entity → Repository → DTO → Service → Controller 같은 구조로 만든다. 바뀌는 것은 이름과 관계뿐이다.</li>
+<li>댓글 → 글 관계는 <code>@ManyToOne(fetch = FetchType.LAZY)</code> + <code>@JoinColumn(name = "post_id")</code>. DB에는 외래 키 열이 생긴다.</li>
+<li>포함 관계는 주소도 계층으로: <code>/api/posts/{postId}/comments</code>.</li>
+<li>Service는 필요한 Repository를 몇 개든 생성자로 받는다. 글이 없으면 404.</li>
+<li>외래 키 때문에 댓글이 달린 글은 그냥 지울 수 없다(500). 고치는 법은 10절에서.</li>
+</ul></div></div><div class="pager"><a class="prv" href="07_따라하기-게시판-CRUD-API.html"><span class="lbl">← 이전 절</span>따라하기 — 게시판 CRUD API</a><a class="nxt" href="09_정리와-체크리스트.html"><span class="lbl">다음 절 →</span>정리와 체크리스트</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

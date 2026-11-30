@@ -1,0 +1,788 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DTO 입력 검증(@Valid)과 전역 예외 처리 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="04_페이징과-정렬.html" data-next="06_Swagger로-API-문서-만들기.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">11장 · Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</span><span class="meta">5 / 9</span><span class="nav-btns"><a class="btn" href="04_페이징과-정렬.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="06_Swagger로-API-문서-만들기.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>11장 · Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</b><a class="" href="01_이-장에서-배우는-것.html">10장의 게시판 API를 쓸 수 있는 API로 다듬는다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_영속성-컨텍스트-트랜잭션-변경-감지.html">영속성 컨텍스트, 트랜잭션, 변경 감지</a><a class="" href="04_페이징과-정렬.html">페이징과 정렬 — 목록을 쪽으로 나눠 보내기</a><a class="cur" href="05_입력-검증과-전역-예외-처리.html">DTO 입력 검증(@Valid)과 전역 예외 처리</a><a class="" href="06_Swagger로-API-문서-만들기.html">Swagger(springdoc-openapi)로 API 문서 만들기</a><a class="" href="07_Spring-테스트-맛보기.html">Spring 테스트 맛보기 — @SpringBootTest로 API 하나 확인</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수</a></div><div class="md"><p class="chapter-name">11장. Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</p><h1>DTO 입력 검증(@Valid)과 전역 예외 처리</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>2시간 20분</span><span><b>개념 지도</b>05 검증 · 예외</span></div><h2>한 줄 요약</h2>
+<p>지금 API는 <strong>빈 제목도 저장하고</strong>, 제목을 빠뜨리면 <strong>500과 Hibernate 오류 문장</strong>을 돌려줍니다. 이 절에서 두 가지를 고칩니다. 첫째, <code>PostRequest</code>에 <code>@NotBlank</code> · <code>@Size</code> 같은 <strong>검증 규칙</strong>을 적고 Controller에서 <code>@Valid</code>로 검사를 켜서, 잘못된 입력은 Service에 닿기 전에 <strong>400</strong>으로 돌려보냅니다. 둘째, 여기저기서 생기는 예외를 <strong><code>@RestControllerAdvice</code> 한 클래스</strong>에서 받아, 400 · 404 · 500 모두 <code>{ "status", "message", "errors" }</code>라는 <strong>한 가지 모양</strong>으로 응답합니다.</p>
+<blockquote>
+<p>10장 07절 4에서 "오류 응답의 모양을 9장처럼 <code>{ "message": ... }</code> 하나로 통일하는 전역 예외 처리는 11장에서 합니다"라고 한 내용입니다.</p>
+</blockquote>
+<hr />
+<h2>1. 지금은 어떻게 되나</h2>
+<p><code>board-api</code>에 <strong>New → File</strong> → <code>errors.http</code>를 만들고 아래 여섯 요청을 붙여 넣습니다. 3번 제목은 <code>가나다라마바사아자차</code>를 열 번 쓰고 <code>카</code>를 붙인 <strong>101글자</strong>입니다(복사해서 씁니다).</p>
+<pre><code class="language-text">@base = http://localhost:8080/api/posts
+
+### 1. 제목을 빠뜨렸다
+POST {{base}}
+Content-Type: application/json
+
+{
+  &quot;content&quot;: &quot;제목이 없다&quot;
+}
+
+### 2. 제목이 빈 글자다
+POST {{base}}
+Content-Type: application/json
+
+{
+  &quot;title&quot;: &quot;&quot;,
+  &quot;content&quot;: &quot;제목이 빈 글자다&quot;
+}
+
+### 3. 제목이 101글자다
+POST {{base}}
+Content-Type: application/json
+
+{
+  &quot;title&quot;: &quot;가나다라마바사아자차가나다라마바사아자차가나다라마바사아자차가나다라마바사아자차가나다라마바사아자차가나다라마바사아자차가나다라마바사아자차가나다라마바사아자차가나다라마바사아자차가나다라마바사아자차카&quot;,
+  &quot;content&quot;: &quot;제목이 너무 길다&quot;
+}
+
+### 4. JSON 모양이 깨졌다
+POST {{base}}
+Content-Type: application/json
+
+{
+  &quot;title&quot;: &quot;쉼표를 빠뜨렸다&quot;
+  &quot;content&quot;: &quot;JSON 문법 오류&quot;
+}
+
+### 5. 번호 자리에 글자
+GET {{base}}/abc
+
+### 6. 없는 번호
+GET {{base}}/99
+</code></pre>
+<p>04절까지 마친 서버에 하나씩 보낸 결과입니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>요청</th>
+<th>상태</th>
+<th>응답 본문의 <code>message</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 제목을 빠뜨렸다</td>
+<td><strong>500</strong></td>
+<td><code>not-null property references a null or transient value for entity com.example.board.post.Post.title</code></td>
+</tr>
+<tr>
+<td>2. 제목이 빈 글자다</td>
+<td><strong>201</strong></td>
+<td>(저장됐다! <code>{"id":35,"title":"","content":"제목이 빈 글자다",...}</code>)</td>
+</tr>
+<tr>
+<td>3. 제목이 101글자다</td>
+<td><strong>500</strong></td>
+<td><code>could not execute statement [ERROR: value too long for type character varying(100)] [insert into posts ...]</code></td>
+</tr>
+<tr>
+<td>4. JSON 모양이 깨졌다</td>
+<td>400</td>
+<td><code>JSON parse error: Unexpected character ('"' (code 34)): was expecting comma to separate Object entries</code></td>
+</tr>
+<tr>
+<td>5. 번호 자리에 글자</td>
+<td>400</td>
+<td><code>Method parameter 'id': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Long'; For input string: "abc"</code></td>
+</tr>
+<tr>
+<td>6. 없는 번호</td>
+<td>404</td>
+<td><code>글을 찾을 수 없습니다</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>3번의 응답 전체입니다.</p>
+<pre><code class="language-text">HTTP/1.1 500
+Content-Type: application/json
+
+{
+  &quot;timestamp&quot;: &quot;2026-10-18T01:56:45.036Z&quot;,
+  &quot;status&quot;: 500,
+  &quot;error&quot;: &quot;Internal Server Error&quot;,
+  &quot;message&quot;: &quot;could not execute statement [ERROR: value too long for type character varying(100)] [insert into posts (content,created_at,title) values (?,?,?)]; SQL [insert into posts (content,created_at,title) values (?,?,?)]&quot;,
+  &quot;path&quot;: &quot;/api/posts&quot;
+}
+</code></pre>
+<p>문제를 정리합니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>문제</th>
+<th>왜 나쁜가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>빈 제목이 <strong>저장된다</strong> (2)</td>
+<td>목록에 제목 없는 글이 생긴다. 한 번 들어간 나쁜 데이터는 나중에 고치기 어렵다</td>
+</tr>
+<tr>
+<td>사용자 실수에 <strong>500</strong> (1, 3)</td>
+<td>500은 "서버가 고장 났다"는 뜻이다. 실제로는 요청이 잘못됐으니 <strong>400</strong>이어야 한다</td>
+</tr>
+<tr>
+<td>응답에 <strong>SQL과 테이블 이름</strong>이 보인다 (3)</td>
+<td>내부 구조를 밖에 알려 준다. 공격하는 사람에게 힌트가 된다</td>
+</tr>
+<tr>
+<td>오류마다 <strong>메시지 말투와 언어가 다르다</strong></td>
+<td>화면이 그대로 보여 줄 수 없다. "어느 칸이 틀렸는지"도 알 수 없다</td>
+</tr>
+</tbody>
+</table></div>
+<p>2번 요청으로 생긴 빈 제목 글은 <code>posts.http</code>의 지우기 요청으로 지워 둡니다(번호는 2번 응답의 <code>id</code>, 교안은 35번).</p>
+<hr />
+<h2>2. 입력 검증 붙이기</h2>
+<h3>2-1. 의존성 더하기</h3>
+<p>검증 이름표는 <strong>spring-boot-starter-validation</strong>에 들어 있습니다. 10장 04절에서 고른 세 의존성에는 없어서 더해야 합니다.</p>
+<ol>
+<li><code>build.gradle</code>을 열고 <code>dependencies { ... }</code> 안에 한 줄을 더합니다.</li>
+</ol>
+<pre><code class="language-groovy">dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    runtimeOnly 'org.postgresql:postgresql'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+</code></pre>
+<ol>
+<li>편집기 오른쪽 위의 <strong>코끼리 버튼</strong>(Load Gradle Changes)을 누릅니다. 오른쪽 아래 진행 막대가 끝날 때까지 기다립니다.</li>
+</ol>
+<p>버전은 적지 않습니다. 10장처럼 Spring Boot가 4.1.1에 맞는 버전(Hibernate Validator 9.1)을 골라 줍니다. 처음부터 start.spring.io에서 Validation을 골랐다면 테스트용 짝 <code>spring-boot-starter-validation-test</code>도 함께 들어갑니다. 이 과정의 테스트(07절)는 지금 있는 <code>webmvc-test</code>로 충분하므로 더하지 않습니다.</p>
+<h3>2-2. <code>PostRequest</code>에 규칙 적기</h3>
+<p><code>PostRequest.java</code>를 아래로 바꿉니다. record의 칸 <strong>앞에</strong> 이름표를 붙입니다.</p>
+<pre><code class="language-java">package com.example.board.post;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record PostRequest(
+        @NotBlank(message = &quot;제목을 입력해 주세요&quot;)
+        @Size(max = 100, message = &quot;제목은 100자까지 쓸 수 있습니다&quot;)
+        String title,
+
+        @NotBlank(message = &quot;내용을 입력해 주세요&quot;)
+        String content
+) {
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>이름표</th>
+<th>막는 것</th>
+<th><code>message</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@NotBlank</code></td>
+<td><code>null</code>(칸이 없음), <code>""</code>(빈 글자), <code>"   "</code>(공백만)</td>
+<td>걸렸을 때 보여 줄 문장</td>
+</tr>
+<tr>
+<td><code>@Size(max = 100)</code></td>
+<td>101글자 이상. <code>Post</code>의 <code>@Column(length = 100)</code>과 맞췄다</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<div class="box more">
+<p><strong>자주 쓰는 검증 이름표</strong>: <code>@NotNull</code>(null만 막음, 숫자 · 날짜에), <code>@NotEmpty</code>(null과 빈 글자 · 빈 목록), <code>@Size(min = 2, max = 20)</code>, <code>@Min(1)</code> · <code>@Max(100)</code>(숫자), <code>@Email</code>, <code>@Pattern(regexp = "...")</code>. 모두 <code>jakarta.validation.constraints</code> 패키지에 있습니다. 글자 칸에는 대부분 <code>@NotBlank</code>가 알맞습니다.</p>
+<p>출처: <a href="https://docs.spring.io/spring-boot/4.1/reference/io/validation.html">Spring Boot 4.1 공식 문서 — Validation</a></p>
+</div>
+<h3>2-3. <code>@Valid</code>로 검사 켜기</h3>
+<p>규칙만 적으면 <strong>아무 일도 일어나지 않습니다.</strong> "이 매개변수를 검사하라"는 <code>@Valid</code>를 Controller에 붙여야 합니다. <code>PostController.java</code>의 <code>create</code>와 <code>update</code>를 고칩니다.</p>
+<pre><code class="language-java">    @PostMapping
+    public ResponseEntity&lt;PostResponse&gt; create(@Valid @RequestBody PostRequest request) {
+        PostResponse response = postService.create(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+</code></pre>
+<pre><code class="language-java">    @PutMapping(&quot;/{id}&quot;)
+    public PostResponse update(@PathVariable Long id, @Valid @RequestBody PostRequest request) {
+        return postService.update(id, request);
+    }
+</code></pre>
+<p><code>import jakarta.validation.Valid;</code>를 더합니다.</p>
+<h3>2-4. 다시 보내 보기</h3>
+<p>Rerun하고 <code>errors.http</code>의 1 · 2 · 3번을 보냅니다. 세 요청 모두 같은 응답입니다.</p>
+<pre><code class="language-text">HTTP/1.1 400
+Content-Type: application/json
+
+{
+  &quot;timestamp&quot;: &quot;2026-10-18T01:57:19.509Z&quot;,
+  &quot;status&quot;: 400,
+  &quot;error&quot;: &quot;Bad Request&quot;,
+  &quot;message&quot;: &quot;Validation failed for object='postRequest'. Error count: 1&quot;,
+  &quot;path&quot;: &quot;/api/posts&quot;
+}
+</code></pre>
+<p>실행 결과 (Run 창, 1번 요청, 길어서 줄였다)</p>
+<pre><code class="language-text">... WARN ... .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.bind.MethodArgumentNotValidException: Validation failed for argument [0] in public ... PostController.create(com.example.board.post.PostRequest): [Field error in object 'postRequest' on field 'title': rejected value [null]; ... default message [제목을 입력해 주세요]] ]
+</code></pre>
+<p>좋아진 점과 남은 점입니다.</p>
+<ul>
+<li>500이 <strong>400</strong>으로 바뀌었고, 빈 제목 글이 <strong>저장되지 않습니다.</strong> Run 창에 <code>insert</code> SQL도 없습니다. Service까지 가지 않고 Controller 입구에서 막혔기 때문입니다.</li>
+<li>하지만 응답에는 <code>Validation failed for object='postRequest'. Error count: 1</code>뿐입니다. <strong>어느 칸이 왜</strong> 틀렸는지(<code>제목을 입력해 주세요</code>)는 Run 창에만 있고 응답에는 없습니다.</li>
+</ul>
+<p>검사에 걸리면 Spring은 <strong><code>MethodArgumentNotValidException</code></strong>이라는 예외를 던집니다. 이 예외를 우리가 받아서 응답을 직접 만들면 됩니다. 그 일을 하는 곳이 3 · 4의 <strong>전역 예외 처리</strong>입니다.</p>
+<p>출처: <a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html">Spring Framework 공식 문서 — @RequestBody (검증)</a> (<code>@Valid</code>를 붙이면 Bean Validation이 적용되고, 오류는 <code>MethodArgumentNotValidException</code>이 되어 400으로 바뀐다)</p>
+<hr />
+<h2>3. 오류 응답 모양 정하기 — <code>ErrorResponse</code></h2>
+<p>먼저 <strong>모든 오류 응답이 따를 모양</strong>을 정합니다. 9장 메모 API의 <code>{ "message": ... }</code>에 두 칸을 더했습니다.</p>
+<pre><code class="language-text">{
+  &quot;status&quot;: 400,
+  &quot;message&quot;: &quot;입력값을 확인해 주세요&quot;,
+  &quot;errors&quot;: {
+    &quot;title&quot;: &quot;제목을 입력해 주세요&quot;
+  }
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>칸</th>
+<th>뜻</th>
+<th>화면에서 쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>status</code></td>
+<td>상태 코드를 본문에도 적는다</td>
+<td>기록 · 디버깅</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>사람에게 보여 줄 한 문장</td>
+<td>알림 창</td>
+</tr>
+<tr>
+<td><code>errors</code></td>
+<td><strong>칸 이름 → 그 칸의 오류 문장</strong>. 검증 오류가 아니면 빈 <code>{}</code></td>
+<td>입력 칸 바로 아래 빨간 글씨</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>errors</code>가 늘 있으므로(비어 있을 뿐), 받는 쪽은 "이 칸이 있나?"를 따지지 않고 <code>errors.title</code>을 바로 읽을 수 있습니다.</p>
+<p><code>com.example.board</code>를 오른쪽 클릭 → <strong>New → Package</strong>로 <code>common</code> 패키지를 만들고, 그 안에 <strong>Record</strong> <code>ErrorResponse</code>를 만듭니다. 글 · 댓글 어느 한 기능의 것이 아니라 <strong>모든 기능이 함께 쓰는</strong> 코드라서 <code>common</code>에 둡니다.</p>
+<pre><code class="language-java">package com.example.board.common;
+
+import org.springframework.http.HttpStatus;
+
+import java.util.Map;
+
+public record ErrorResponse(int status, String message, Map&lt;String, String&gt; errors) {
+
+    public static ErrorResponse of(HttpStatus status, String message) {
+        return new ErrorResponse(status.value(), message, Map.of());
+    }
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Map&lt;String, String&gt; errors</code></td>
+<td>칸 이름(글자) → 오류 문장(글자). 10장 03절의 <code>Map</code>. JSON에서는 <code>{ "title": "..." }</code></td>
+</tr>
+<tr>
+<td><code>static ErrorResponse of(HttpStatus status, String message)</code></td>
+<td>검증 오류가 아닐 때 쓰는 <strong>짧은 만들기 메서드</strong>. <code>errors</code>는 빈 <code>Map</code></td>
+</tr>
+<tr>
+<td><code>status.value()</code></td>
+<td><code>HttpStatus.NOT_FOUND</code> → 숫자 <code>404</code></td>
+</tr>
+<tr>
+<td><code>Map.of()</code></td>
+<td>빈 <code>Map</code>. 바꿀 수 없는 Map이다(10장 03절 <code>List.of</code>와 같다)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>4. 전역 예외 처리 — <code>GlobalExceptionHandler</code></h2>
+<h3>4-1. 그림으로 먼저 보기</h3>
+<figure class="figure">
+<p><img alt="세 줄의 흐름. 첫째 줄: POST /api/posts에 빈 제목을 보내면 Controller에서 메서드 실행 전 @Valid 검사에 걸리고, Spring이 MethodArgumentNotValidException을 던져 GlobalExceptionHandler로 가고, 400 입력값을 확인해 주세요, errors에 title이 담겨 나간다. 둘째 줄: GET /api/posts/99는 Service의 getPost(99)에서 못 찾아 우리가 만든 PostNotFoundException을 던지고, 404 글을 찾을 수 없습니다가 나간다. 셋째 줄: GET /api/posts?sort=abc는 Repository에서 SQL을 만들다 실패해 예상 못 한 RuntimeException인 PropertyReferenceException이 나고, 500 서버에 문제가 생겼습니다가 나가며 Run 창에 log.error가 남는다. 가운데 세로로 긴 주황 상자가 GlobalExceptionHandler(@RestControllerAdvice)이고, 예외 종류마다 @ExceptionHandler 메서드가 하나씩 있다. 아래 파란 띠는 ErrorResponse 한 가지 모양, 회색 띠는 없는 주소 404 · 없는 메서드 405 · Content-Type 빠뜨림 415는 RuntimeException이 아니어서 Spring 기본 응답 그대로 나간다는 설명" src="img/error_flow.svg" /></p>
+<figcaption>Controller · Service · Repository는 예외를 **던지기만** 합니다. 어떤 상태 코드와 어떤 JSON으로 답할지는 GlobalExceptionHandler 한곳에서 정합니다.</figcaption>
+</figure>
+<p>9장 Express에서는 핸들러마다 <code>res.status(404).json(...)</code>을 썼습니다. 10장에서는 404를 Service의 <code>getPost</code> 한 곳으로 모았지만, 응답 모양은 Spring 기본 모양이었습니다. 이 절에서는 <strong>응답 모양까지 한 곳</strong>으로 모읍니다.</p>
+<h3>4-2. 404는 우리가 만든 예외로 — <code>PostNotFoundException</code></h3>
+<p>10장에서는 이렇게 던졌습니다.</p>
+<pre><code class="language-java">.orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;글을 찾을 수 없습니다&quot;));
+</code></pre>
+<p>동작은 하지만, <strong>Service가 HTTP 상태 코드(<code>HttpStatus.NOT_FOUND</code>)를 알고 있습니다.</strong> 10장 06절 1에서 Service는 "손님(HTTP)을 직접 상대하지 않는다"고 했습니다. 그래서 "글이 없다"는 <strong>업무의 말</strong>로 된 예외를 직접 만들고, 이것을 404로 바꾸는 일은 GlobalExceptionHandler에 맡깁니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>ResponseStatusException</code> (10장)</th>
+<th><code>PostNotFoundException</code> (11장)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Service 코드</td>
+<td><code>new ResponseStatusException(HttpStatus.NOT_FOUND, "글을 찾을 수 없습니다")</code></td>
+<td><code>new PostNotFoundException(id)</code></td>
+</tr>
+<tr>
+<td>Service가 아는 것</td>
+<td>HTTP 404</td>
+<td>"글이 없다"는 사실만</td>
+</tr>
+<tr>
+<td>메시지</td>
+<td>던지는 곳마다 따로 쓴다 (<code>CommentService</code>에도 두 번)</td>
+<td>예외 클래스 <strong>한 곳</strong>에</td>
+</tr>
+<tr>
+<td>상태 코드를 정하는 곳</td>
+<td>던지는 곳</td>
+<td>GlobalExceptionHandler</td>
+</tr>
+<tr>
+<td>이름만 보고 알 수 있나</td>
+<td>"무슨 상태인가"</td>
+<td>"무슨 일이 일어났나"</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>post</code> 패키지에 <strong>Java Class</strong> <code>PostNotFoundException</code>을 만듭니다.</p>
+<pre><code class="language-java">package com.example.board.post;
+
+public class PostNotFoundException extends RuntimeException {
+
+    public PostNotFoundException(Long id) {
+        super(&quot;글을 찾을 수 없습니다. id=&quot; + id);
+    }
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>extends RuntimeException</code></td>
+<td><code>RuntimeException</code>을 이어받는다. <code>throws</code>를 적지 않아도 던질 수 있고, 03절 3-5처럼 <strong>트랜잭션이 롤백</strong>된다</td>
+</tr>
+<tr>
+<td><code>super("... id=" + id)</code></td>
+<td>부모(<code>RuntimeException</code>)의 생성자에 메시지를 넘긴다. 나중에 <code>e.getMessage()</code>로 꺼낸다</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>PostService.java</code>의 <code>getPost</code>를 고치고, 더는 쓰지 않는 <code>import</code> 두 줄(<code>HttpStatus</code>, <code>ResponseStatusException</code>)을 지웁니다.</p>
+<pre><code class="language-java">    private Post getPost(Long id) {
+        return postRepository.findById(id)
+                .orElseThrow(() -&gt; new PostNotFoundException(id));
+    }
+</code></pre>
+<p><code>CommentService.java</code>도 두 곳을 고칩니다. <code>PostNotFoundException</code>은 <code>post</code> 패키지에 있으므로 <code>import com.example.board.post.PostNotFoundException;</code>이 필요합니다.</p>
+<pre><code class="language-java">    @Transactional
+    public CommentResponse create(Long postId, CommentRequest request) {
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -&gt; new PostNotFoundException(postId));
+        Comment comment = new Comment(post, request.content());
+        Comment saved = commentRepository.save(comment);
+        return CommentResponse.from(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public List&lt;CommentResponse&gt; findByPostId(Long postId) {
+        if (!postRepository.existsById(postId)) {
+            throw new PostNotFoundException(postId);
+        }
+        return commentRepository.findByPostIdOrderByIdAsc(postId).stream()
+                .map(CommentResponse::from)
+                .toList();
+    }
+</code></pre>
+<p><strong>지금 Rerun하면</strong> 없는 글은 500이 됩니다. <code>PostNotFoundException</code>을 404로 바꿔 줄 곳이 아직 없기 때문입니다. 4-3에서 만듭니다.</p>
+<h3>4-3. <code>GlobalExceptionHandler</code> 만들기</h3>
+<p><code>common</code> 패키지에 <strong>Java Class</strong> <code>GlobalExceptionHandler</code>를 만듭니다.</p>
+<pre><code class="language-java">package com.example.board.common;
+
+import com.example.board.post.PostNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+import java.util.Map;
+import java.util.TreeMap;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleValidation(MethodArgumentNotValidException e) {
+        Map&lt;String, String&gt; errors = new TreeMap&lt;&gt;();
+        for (FieldError fieldError : e.getBindingResult().getFieldErrors()) {
+            errors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
+        }
+        ErrorResponse body = new ErrorResponse(HttpStatus.BAD_REQUEST.value(), &quot;입력값을 확인해 주세요&quot;, errors);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleNotReadable(HttpMessageNotReadableException e) {
+        ErrorResponse body = ErrorResponse.of(HttpStatus.BAD_REQUEST, &quot;요청 본문을 읽을 수 없습니다. JSON 모양을 확인해 주세요&quot;);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleTypeMismatch(MethodArgumentTypeMismatchException e) {
+        ErrorResponse body = ErrorResponse.of(HttpStatus.BAD_REQUEST, &quot;주소의 '&quot; + e.getName() + &quot;' 값이 올바르지 않습니다&quot;);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    @ExceptionHandler(PostNotFoundException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handlePostNotFound(PostNotFoundException e) {
+        ErrorResponse body = ErrorResponse.of(HttpStatus.NOT_FOUND, e.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleException(RuntimeException e) {
+        log.error(&quot;처리하지 못한 예외&quot;, e);
+        ErrorResponse body = ErrorResponse.of(HttpStatus.INTERNAL_SERVER_ERROR, &quot;서버에 문제가 생겼습니다&quot;);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
+    }
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@RestControllerAdvice</code></td>
+<td>"이 클래스는 <strong>모든 Controller</strong>에서 나온 예외를 맡는다". 응답은 <code>@RestController</code>처럼 JSON</td>
+</tr>
+<tr>
+<td><code>@ExceptionHandler(X.class)</code></td>
+<td>"X 예외가 나면 이 메서드가 받는다". 메서드 매개변수로 그 예외 객체가 들어온다</td>
+</tr>
+<tr>
+<td>반환 <code>ResponseEntity&lt;ErrorResponse&gt;</code></td>
+<td>10장 07절과 같다. 상태 코드와 본문을 함께 정한다</td>
+</tr>
+<tr>
+<td><code>e.getBindingResult().getFieldErrors()</code></td>
+<td>검사에 걸린 칸 목록. 칸마다 <code>getField()</code>(칸 이름), <code>getDefaultMessage()</code>(2-2의 <code>message</code>)</td>
+</tr>
+<tr>
+<td><code>new TreeMap&lt;&gt;()</code></td>
+<td>칸 이름의 <strong>가나다(알파벳) 순</strong>으로 담는 Map. 두 칸이 틀렸을 때 응답의 순서가 늘 같다</td>
+</tr>
+<tr>
+<td><code>putIfAbsent</code></td>
+<td>한 칸이 규칙 두 개에 걸려도 <strong>첫 문장 하나만</strong> 담는다</td>
+</tr>
+<tr>
+<td><code>HttpMessageNotReadableException</code></td>
+<td>본문 JSON을 읽지 못했다(쉼표 빠짐 등)</td>
+</tr>
+<tr>
+<td><code>MethodArgumentTypeMismatchException</code></td>
+<td><code>/api/posts/abc</code>처럼 주소의 값을 <code>Long</code>으로 바꾸지 못했다. <code>e.getName()</code>은 <code>"id"</code></td>
+</tr>
+<tr>
+<td><code>@ExceptionHandler(RuntimeException.class)</code></td>
+<td>위에서 이름을 적지 않은 나머지 예외 = <strong>예상하지 못한 오류</strong>. 500</td>
+</tr>
+<tr>
+<td><code>log.error("...", e)</code></td>
+<td>예외의 내용과 위치(stack trace)를 Run 창에 남긴다. 응답에는 내부 내용을 싣지 않고, 원인은 <strong>서버 기록</strong>으로 찾는다</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>예외 하나에 메서드가 여러 개 들어맞으면?</strong> <code>PostNotFoundException</code>은 <code>RuntimeException</code>이기도 합니다. Spring은 <strong>더 가까운(구체적인) 쪽</strong>, 즉 <code>PostNotFoundException</code> 메서드를 고릅니다. 그래서 <code>RuntimeException</code> 메서드는 "나머지 모두"를 맡게 됩니다.</p>
+<p>출처: <a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-advice.html">Spring Framework 공식 문서 — Controller Advice</a>, <a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html">Exceptions (@ExceptionHandler)</a></p>
+<hr />
+<h2>5. <code>errors.http</code> 다시 보내기</h2>
+<p>Rerun하고 <code>errors.http</code>의 1 ~ 6번을 다시 보냅니다. 맨 아래에 네 요청을 더 붙여 함께 확인합니다.</p>
+<pre><code class="language-text">### 7. 정렬할 수 없는 이름
+GET {{base}}?sort=abc
+
+### 8. 없는 주소
+GET http://localhost:8080/api/postz
+
+### 9. 없는 메서드
+PATCH {{base}}/3
+
+### 10. Content-Type 빠뜨림
+POST {{base}}
+
+{&quot;title&quot;:&quot;a&quot;,&quot;content&quot;:&quot;b&quot;}
+</code></pre>
+<p>실행 결과</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>요청</th>
+<th>상태</th>
+<th>응답 본문</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 제목을 빠뜨렸다</td>
+<td><strong>400</strong></td>
+<td><code>{"status":400,"message":"입력값을 확인해 주세요","errors":{"title":"제목을 입력해 주세요"}}</code></td>
+</tr>
+<tr>
+<td>2. 제목이 빈 글자다</td>
+<td><strong>400</strong></td>
+<td>1번과 같다</td>
+</tr>
+<tr>
+<td>3. 제목이 101글자다</td>
+<td><strong>400</strong></td>
+<td><code>{"status":400,"message":"입력값을 확인해 주세요","errors":{"title":"제목은 100자까지 쓸 수 있습니다"}}</code></td>
+</tr>
+<tr>
+<td>4. JSON 모양이 깨졌다</td>
+<td>400</td>
+<td><code>{"status":400,"message":"요청 본문을 읽을 수 없습니다. JSON 모양을 확인해 주세요","errors":{}}</code></td>
+</tr>
+<tr>
+<td>5. 번호 자리에 글자</td>
+<td>400</td>
+<td><code>{"status":400,"message":"주소의 'id' 값이 올바르지 않습니다","errors":{}}</code></td>
+</tr>
+<tr>
+<td>6. 없는 번호</td>
+<td>404</td>
+<td><code>{"status":404,"message":"글을 찾을 수 없습니다. id=99","errors":{}}</code></td>
+</tr>
+<tr>
+<td>7. 정렬할 수 없는 이름</td>
+<td>500</td>
+<td><code>{"status":500,"message":"서버에 문제가 생겼습니다","errors":{}}</code></td>
+</tr>
+<tr>
+<td>8. 없는 주소</td>
+<td>404</td>
+<td><code>{"timestamp":"...","status":404,"error":"Not Found","message":"No static resource api/postz.","path":"/api/postz"}</code></td>
+</tr>
+<tr>
+<td>9. 없는 메서드</td>
+<td>405</td>
+<td><code>{"timestamp":"...","status":405,"error":"Method Not Allowed","message":"Method 'PATCH' is not supported.","path":"/api/posts/3"}</code></td>
+</tr>
+<tr>
+<td>10. Content-Type 빠뜨림</td>
+<td>415</td>
+<td><code>{"timestamp":"...","status":415,"error":"Unsupported Media Type","message":"Content-Type 'application/x-www-form-urlencoded;charset=UTF-8' is not supported.","path":"/api/posts"}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>두 칸이 함께 틀리면 <code>errors</code>에 둘 다 담깁니다(<code>"title": ""</code>, <code>"content": ""</code>로 보낸 결과).</p>
+<pre><code class="language-text">HTTP/1.1 400
+Content-Type: application/json
+
+{
+  &quot;status&quot;: 400,
+  &quot;message&quot;: &quot;입력값을 확인해 주세요&quot;,
+  &quot;errors&quot;: {
+    &quot;content&quot;: &quot;내용을 입력해 주세요&quot;,
+    &quot;title&quot;: &quot;제목을 입력해 주세요&quot;
+  }
+}
+</code></pre>
+<p>7번(500)일 때 Run 창에는 원인이 남습니다. 응답에는 없던 내용입니다.</p>
+<pre><code class="language-text">... ERROR ... c.e.board.common.GlobalExceptionHandler  : 처리하지 못한 예외
+
+org.springframework.data.core.PropertyReferenceException: No property 'abc' found for type 'Post'
+    at ...
+</code></pre>
+<ul>
+<li>1 ~ 7번은 모두 <code>status</code> · <code>message</code> · <code>errors</code> <strong>한 모양</strong>입니다. 1 · 3번의 500이 400이 되었고, SQL 문장은 더 이상 응답에 나가지 않습니다.</li>
+<li>7번은 사용자 실수인데 아직 500입니다. <code>PropertyReferenceException</code>을 받는 메서드가 없어서 "나머지(<code>RuntimeException</code>)"로 갔기 때문입니다. <strong>09절 실습 문제 1</strong>에서 400으로 고칩니다.</li>
+<li>8 · 9 · 10번은 Spring 기본 모양 그대로입니다. 6에서 이유를 봅니다.</li>
+</ul>
+<hr />
+<h2>6. 왜 <code>Exception</code>이 아니라 <code>RuntimeException</code>인가</h2>
+<p>인터넷 예제에는 마지막 메서드를 <code>@ExceptionHandler(Exception.class)</code>로 쓴 코드가 많습니다. 이 교안을 만들 때 그렇게 바꿔 8번(없는 주소)을 보내 보았습니다.</p>
+<pre><code class="language-text">HTTP/1.1 500
+Content-Type: application/json
+
+{&quot;status&quot;:500,&quot;message&quot;:&quot;서버에 문제가 생겼습니다&quot;,&quot;errors&quot;:{}}
+</code></pre>
+<p>실행 결과 (Run 창)</p>
+<pre><code class="language-text">... ERROR ... c.e.board.common.GlobalExceptionHandler  : 처리하지 못한 예외
+
+org.springframework.web.servlet.resource.NoResourceFoundException: No static resource api/postz for request '/api/postz'.
+</code></pre>
+<p><strong>주소를 잘못 친 것이 500이 되었습니다.</strong> 9번(405), 10번(415)도 똑같이 500으로 바뀌었습니다. "없는 주소(404)", "허용하지 않는 메서드(405)", "본문 형식이 틀림(415)"은 Spring이 원래 알맞은 상태 코드로 답하던 오류인데, <code>Exception</code>이 <strong>모든 예외</strong>를 가로챘기 때문입니다.</p>
+<p>이 오류들은 <code>RuntimeException</code>이 <strong>아닙니다</strong>(<code>ServletException</code> 가족). 그래서 마지막 메서드를 <code>RuntimeException</code>으로 받으면,</p>
+<ul>
+<li>우리 코드에서 생긴 예상 못 한 오류(DB 오류, <code>NullPointerException</code> 등 대부분 <code>RuntimeException</code>)는 <strong>500 + 우리 모양</strong>으로,</li>
+<li>Spring이 이미 상태 코드를 아는 404 · 405 · 415는 <strong>Spring에게 맡겨</strong> 원래 상태 코드 그대로 나갑니다.</li>
+</ul>
+<p>8 · 9 · 10번은 응답 모양이 조금 다르지만 <code>status</code>와 <code>message</code> 칸은 똑같이 들어 있습니다.</p>
+<div class="box core">
+<p><strong>오류 처리의 원칙 세 가지.</strong> ① 사용자가 고칠 수 있는 오류는 <strong>4xx</strong>(400 · 404 등)와 무엇을 고칠지 알려 주는 <code>message</code>. ② 서버 잘못은 <strong>500</strong>과 짧은 문장, 원인은 <strong>응답이 아니라 서버 기록(<code>log.error</code>)</strong>에. ③ 응답 모양은 <strong>한 클래스</strong>에서 정한다.</p>
+</div>
+<div class="box more">
+<p><strong><code>ProblemDetail</code></strong>: Spring에는 <code>application/problem+json</code>이라는 표준 오류 모양(RFC 9457, <code>type</code> · <code>title</code> · <code>status</code> · <code>detail</code> · <code>instance</code>)을 만드는 <code>ProblemDetail</code> 클래스와, Spring의 기본 오류를 그 모양으로 바꾸는 설정 <code>spring.mvc.problemdetails.enabled=true</code>가 있습니다. 회사에 따라 이 표준 모양을 씁니다. 이 과정은 9장부터 써 온 <code>message</code> 중심의 단순한 모양(<code>ErrorResponse</code>)을 씁니다.</p>
+</div>
+<hr />
+<h2>7. 댓글에도 적용하기</h2>
+<p>댓글도 같은 문제가 있습니다(빈 댓글, <code>@Column(length = 500)</code>을 넘는 댓글). 같은 방법으로 막습니다.</p>
+<p><code>CommentRequest.java</code></p>
+<pre><code class="language-java">package com.example.board.comment;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record CommentRequest(
+        @NotBlank(message = &quot;댓글 내용을 입력해 주세요&quot;)
+        @Size(max = 500, message = &quot;댓글은 500자까지 쓸 수 있습니다&quot;)
+        String content
+) {
+}
+</code></pre>
+<p><code>CommentController.java</code>의 <code>create</code> (<code>import jakarta.validation.Valid;</code> 추가)</p>
+<pre><code class="language-java">    @PostMapping
+    public ResponseEntity&lt;CommentResponse&gt; create(@PathVariable Long postId, @Valid @RequestBody CommentRequest request) {
+        CommentResponse response = commentService.create(postId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+</code></pre>
+<p>GlobalExceptionHandler는 <strong>고치지 않습니다.</strong> 댓글 Controller에서 나온 예외도 같은 클래스가 받습니다. 10장의 <code>comments.http</code> 맨 아래에 요청을 더해 확인합니다.</p>
+<pre><code class="language-text">### 6. 빈 댓글
+POST {{base}}/3/comments
+Content-Type: application/json
+
+{
+  &quot;content&quot;: &quot;   &quot;
+}
+
+### 7. 정상 댓글
+POST {{base}}/3/comments
+Content-Type: application/json
+
+{
+  &quot;content&quot;: &quot;검증을 통과한 댓글&quot;
+}
+</code></pre>
+<p>실행 결과</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>요청</th>
+<th>상태</th>
+<th>응답 본문</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4. 없는 글에 댓글 쓰기 (10장)</td>
+<td>404</td>
+<td><code>{"status":404,"message":"글을 찾을 수 없습니다. id=99","errors":{}}</code></td>
+</tr>
+<tr>
+<td>5. 없는 글의 댓글 목록 (10장)</td>
+<td>404</td>
+<td>위와 같다</td>
+</tr>
+<tr>
+<td>6. 빈 댓글</td>
+<td>400</td>
+<td><code>{"status":400,"message":"입력값을 확인해 주세요","errors":{"content":"댓글 내용을 입력해 주세요"}}</code></td>
+</tr>
+<tr>
+<td>7. 정상 댓글</td>
+<td>201</td>
+<td><code>{"id":3,"postId":3,"content":"검증을 통과한 댓글","createdAt":"2026-10-18T10:58:03"}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>공백만 있는 <code>"   "</code>도 <code>@NotBlank</code>에 걸렸습니다. <code>CommentService</code>는 <code>PostNotFoundException</code>을 던지기만 했는데, 404 응답 모양이 글과 <strong>똑같이</strong> 나왔습니다. 전역 예외 처리의 장점입니다.</p>
+<hr />
+<h2>8. 자주 하는 실수</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>증상</th>
+<th>원인</th>
+<th>고치기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@NotBlank</code>에 빨간 밑줄</td>
+<td>validation 의존성을 더하고 코끼리 버튼을 누르지 않았다</td>
+<td>2-1</td>
+</tr>
+<tr>
+<td>규칙을 적었는데 빈 제목이 201로 저장된다</td>
+<td>Controller 매개변수에 <code>@Valid</code>가 없다</td>
+<td><code>@Valid @RequestBody</code></td>
+</tr>
+<tr>
+<td>없는 글이 404가 아니라 500</td>
+<td><code>PostNotFoundException</code>을 받는 메서드가 없다(4-2까지만 함)</td>
+<td>4-3의 <code>handlePostNotFound</code></td>
+</tr>
+<tr>
+<td>없는 주소 · 잘못된 메서드까지 500</td>
+<td>마지막 메서드를 <code>Exception.class</code>로 받았다</td>
+<td><code>RuntimeException.class</code> (6)</td>
+</tr>
+<tr>
+<td>500인데 Run 창에 원인이 없다</td>
+<td><code>log.error</code>를 빠뜨렸다</td>
+<td><code>log.error("처리하지 못한 예외", e);</code></td>
+</tr>
+<tr>
+<td><code>Logger</code>에 빨간 밑줄</td>
+<td>다른 패키지의 <code>Logger</code>를 골랐다</td>
+<td><code>org.slf4j.Logger</code>, <code>org.slf4j.LoggerFactory</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li><code>spring-boot-starter-validation</code>을 더하고, DTO record 칸에 <code>@NotBlank</code> · <code>@Size(max = ...)</code> 규칙과 <code>message</code>를 적는다. Controller 매개변수의 <code>@Valid</code>가 검사를 켠다.</li>
+<li>검사에 걸리면 Service에 가기 전에 <code>MethodArgumentNotValidException</code>이 난다. <code>getFieldErrors()</code>로 칸별 문장을 모아 <code>errors</code>에 담는다.</li>
+<li>오류 응답은 <code>ErrorResponse(status, message, errors)</code> 한 모양. <code>@RestControllerAdvice</code> + <code>@ExceptionHandler</code> 한 클래스에서 예외 → 상태 코드 · 본문을 정한다.</li>
+<li>404는 <code>PostNotFoundException</code>(<code>extends RuntimeException</code>)처럼 업무의 말로 된 예외를 던지고, HTTP 상태는 핸들러가 정한다. Service는 HTTP를 모른다.</li>
+<li>마지막 그물은 <code>RuntimeException</code>으로 받아 500과 짧은 문장을 주고 원인은 <code>log.error</code>로 남긴다. <code>Exception</code>으로 받으면 Spring의 404 · 405 · 415까지 500이 된다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="04_페이징과-정렬.html"><span class="lbl">← 이전 절</span>페이징과 정렬 — 목록을 쪽으로 나눠 보내기</a><a class="nxt" href="06_Swagger로-API-문서-만들기.html"><span class="lbl">다음 절 →</span>Swagger(springdoc-openapi)로 API 문서 만들기</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

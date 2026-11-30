@@ -1,0 +1,507 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React 메모장과 연결하기 (CORS 첫 만남) — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="10_따라하기-메모-REST-CRUD.html" data-next="12_정리와-체크리스트.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">9장 · TypeScript와 Node.js 핵심</span><span class="meta">11 / 13</span><span class="nav-btns"><a class="btn" href="10_따라하기-메모-REST-CRUD.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="12_정리와-체크리스트.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>9장 · TypeScript와 Node.js 핵심</b><a class="" href="01_이-장에서-배우는-것.html">서버를 직접 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_TypeScript가-필요한-이유-기본-타입과-타입-추론.html">TypeScript가 필요한 이유, 기본 타입과 타입 추론</a><a class="" href="04_interface-type-유니온-제네릭.html">interface · type, 유니온, 제네릭</a><a class="" href="05_TypeScript-프로젝트-설정과-실행.html">TypeScript 프로젝트 설정과 실행</a><a class="" href="06_이벤트-루프와-논블로킹-IO.html">이벤트 루프와 논블로킹 I/O 동작 원리</a><a class="" href="07_Express-라우터-핸들러-미들웨어.html">Express(TypeScript) — 라우터 · 핸들러 · 미들웨어</a><a class="" href="08_REST-규칙.html">REST 규칙 — URL, 메서드, 상태 코드, JSON</a><a class="" href="09_SQL-핵심.html">SQL 핵심</a><a class="" href="10_따라하기-메모-REST-CRUD.html">따라하기 — 메모 REST CRUD (PostgreSQL 연결)</a><a class="cur" href="11_React-메모장과-연결하기.html">React 메모장과 연결하기 (CORS 첫 만남)</a><a class="" href="12_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="13_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">9장. TypeScript와 Node.js 핵심</p><h1>React 메모장과 연결하기 (CORS 첫 만남)</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 40분</span><span><b>개념 지도</b>브라우저 ↔ 서버 (CORS)</span></div><h2>한 줄 요약</h2>
+<p>8장 메모장은 메모를 React의 state에만 두어서 새로고침하면 처음으로 돌아갔습니다. 이제 <code>App.jsx</code>가 10절 서버를 <code>fetch</code>로 불러 <strong>목록 · 만들기 · 지우기</strong>를 하게 바꿉니다. 그런데 처음에는 실패합니다. React 화면(<code>localhost:5173</code>)과 서버(<code>localhost:3000</code>)는 <strong>출처가 달라서</strong>, 서버가 허락하지 않으면 브라우저가 응답을 막기 때문입니다(<strong>CORS</strong>). 서버에 <code>cors</code> 미들웨어 한 줄을 더하면 연결됩니다.</p>
+<blockquote>
+<p>React 코드는 8장처럼 <strong>JavaScript</strong>(<code>.jsx</code>) 그대로 둡니다. 7장 05절 6에서 "9장 11절에서 CORS를 처음 직접 설정한다"고 했던 그 절입니다.</p>
+</blockquote>
+<hr />
+<h2>1. 서버 두 개 켜기</h2>
+<p>이 절은 프로그램 두 개를 <strong>동시에</strong> 켜 둡니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>VS Code 창</th>
+<th>폴더</th>
+<th>터미널 명령</th>
+<th>주소</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>첫 번째 창</td>
+<td><code>C:\workspace\memo-api</code> (10절)</td>
+<td><code>npm run dev</code></td>
+<td><code>http://localhost:3000</code></td>
+</tr>
+<tr>
+<td>두 번째 창</td>
+<td><code>C:\workspace\react-memo</code> (8장 08절)</td>
+<td><code>npm run dev</code></td>
+<td><code>http://localhost:5173</code></td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li><code>memo-api</code> 창의 터미널에서 서버가 켜져 있는지 확인합니다(<code>서버 실행 중: http://localhost:3000</code>).</li>
+<li>VS Code 메뉴 <strong>File → New Window</strong>로 새 창을 열고, <strong>File → Open Folder</strong>로 <code>C:\workspace\react-memo</code>를 엽니다.</li>
+<li>새 창의 터미널에서 Vite 개발 서버를 켭니다(8장 03절).</li>
+</ol>
+<pre><code class="language-text">npm run dev
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">&gt; react-memo@0.0.0 dev
+&gt; vite
+
+  VITE v8.3.4  ready in 380 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+  ➜  press h + enter to show help
+</code></pre>
+<p>두 창을 왔다 갔다 하며 작업합니다. 서버 쪽 기록은 <strong><code>memo-api</code> 창의 터미널</strong>에 나옵니다.</p>
+<hr />
+<h2>2. <code>App.jsx</code>를 서버와 연결하기</h2>
+<p><code>react-memo</code>의 <code>src/App.jsx</code>를 <strong>통째로</strong> 아래로 바꿉니다. <code>MemoForm</code> · <code>MemoList</code> · <code>MemoItem</code>은 고치지 않습니다.</p>
+<pre><code class="language-jsx">import { useEffect, useState } from &quot;react&quot;;
+import MemoForm from &quot;./components/MemoForm.jsx&quot;;
+import MemoList from &quot;./components/MemoList.jsx&quot;;
+import &quot;./App.css&quot;;
+
+const API_URL = &quot;http://localhost:3000/api/memos&quot;;
+
+function App() {
+  const [memos, setMemos] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(&quot;&quot;);
+
+  // 처음 화면이 그려진 뒤 한 번: 목록 불러오기
+  useEffect(() =&gt; {
+    async function loadMemos() {
+      try {
+        const response = await fetch(API_URL);
+        if (!response.ok) {
+          throw new Error(`요청 실패: ${response.status}`);
+        }
+        const data = await response.json();
+        setMemos(data);
+      } catch (error) {
+        setError(`메모를 불러오지 못했습니다. (${error.message})`);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadMemos();
+  }, []);
+
+  async function addMemo(title, content) {
+    try {
+      const response = await fetch(API_URL, {
+        method: &quot;POST&quot;,
+        headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },
+        body: JSON.stringify({ title, content }),
+      });
+      if (!response.ok) {
+        throw new Error(`요청 실패: ${response.status}`);
+      }
+      const created = await response.json();
+      setMemos([created, ...memos]);
+      setError(&quot;&quot;);
+    } catch (error) {
+      setError(`메모를 저장하지 못했습니다. (${error.message})`);
+    }
+  }
+
+  async function deleteMemo(id) {
+    try {
+      const response = await fetch(`${API_URL}/${id}`, { method: &quot;DELETE&quot; });
+      if (!response.ok) {
+        throw new Error(`요청 실패: ${response.status}`);
+      }
+      setMemos(memos.filter((memo) =&gt; memo.id !== id));
+      setError(&quot;&quot;);
+    } catch (error) {
+      setError(`메모를 지우지 못했습니다. (${error.message})`);
+    }
+  }
+
+  return (
+    &lt;main className=&quot;memo-app&quot;&gt;
+      &lt;h1&gt;메모장&lt;/h1&gt;
+      &lt;MemoForm onAdd={addMemo} /&gt;
+      {error &amp;&amp; &lt;p className=&quot;error&quot;&gt;{error}&lt;/p&gt;}
+      {loading ? &lt;p&gt;불러오는 중...&lt;/p&gt; : &lt;MemoList memos={memos} onDelete={deleteMemo} /&gt;}
+    &lt;/main&gt;
+  );
+}
+
+export default App;
+</code></pre>
+<p><code>src/App.css</code> 맨 아래에 오류 글자 색을 더합니다.</p>
+<pre><code class="language-css">.error {
+  color: #c2410c;
+}
+</code></pre>
+<p>8장과 달라진 곳입니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>8장</th>
+<th>이 절</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>useState(sampleMemos)</code> (예시 메모 두 개)</td>
+<td><code>useState([])</code> + <code>useEffect</code>에서 <code>GET</code></td>
+<td>처음 목록을 <strong>서버에서</strong> 가져온다(8장 07절 useEffect)</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>loading</code> · <code>error</code> state</td>
+<td>로딩 · 성공 · 실패 세 화면(7장 05절 4)</td>
+</tr>
+<tr>
+<td><code>addMemo</code>: <code>Date.now()</code>로 번호를 만들어 state에 추가</td>
+<td><code>POST</code>하고, 서버가 돌려준 메모(<code>created</code>)를 맨 앞에 추가</td>
+<td>번호 · 시각은 <strong>서버(DB)가 정한다</strong>(08절 6)</td>
+</tr>
+<tr>
+<td><code>deleteMemo</code>: state에서만 뺀다</td>
+<td><code>DELETE</code>가 성공한 <strong>뒤에</strong> state에서 뺀다</td>
+<td>서버에서 실패했는데 화면에서만 사라지면 새로고침할 때 다시 나타난다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>화면(state)은 서버가 성공했다고 답한 뒤에 바꿉니다.</strong> <code>if (!response.ok) throw ...</code>로 실패를 먼저 걸러 내고, 성공했을 때만 <code>setMemos</code>를 부릅니다. 그래야 화면과 DB가 어긋나지 않습니다.</p>
+</div>
+<hr />
+<h2>3. 첫 실행 — CORS에 막힌다</h2>
+<p>브라우저에서 <code>http://localhost:5173</code>을 엽니다.</p>
+<p>화면 결과</p>
+<pre><code class="language-text">메모장
+[제목                         ]
+[내용                         ]
+                         [저장]
+메모를 불러오지 못했습니다. (Failed to fetch)
+메모가 없습니다. 첫 메모를 써 보세요.
+</code></pre>
+<p><code>fetch</code>가 실패했습니다. 그런데 <code>memo-api</code> 창의 터미널을 보세요.</p>
+<p>실행 결과 (memo-api 터미널)</p>
+<pre><code class="language-text">GET /api/memos 200
+GET /api/memos 200
+</code></pre>
+<p><strong>서버는 요청을 받아 200으로 정상 응답했습니다.</strong> 그런데 브라우저가 그 응답을 React 코드에 넘겨주지 않고 버렸습니다. 이것이 7장 05절 6에서 본 <strong>CORS</strong> 규칙입니다.</p>
+<p>(같은 요청이 두 번 온 것은 8장 07절 5에서 본 React의 StrictMode가 개발 중에 <code>useEffect</code>를 일부러 두 번 실행하기 때문입니다. 배포한 화면에서는 한 번입니다.)</p>
+<figure class="figure">
+<p><img alt="위: cors 설정 전. React의 fetch가 Origin 헤더를 붙여 GET을 보내고, 서버는 200과 메모 JSON으로 응답하며 터미널에 GET /api/memos 200이 찍힌다. 하지만 응답에 허락 헤더가 없어 브라우저가 응답을 버리고 화면에 Failed to fetch가 나온다. 아래: cors 설정 뒤. 같은 요청에 서버가 Access-Control-Allow-Origin: http://localhost:5173 헤더를 붙여 응답하고, 브라우저는 허락을 확인해 통과시켜 화면에 목록이 나온다. 맨 아래: JSON을 보내는 POST와 PUT · DELETE는 먼저 OPTIONS 예비 요청으로 묻는다" src="img/cors_flow.svg" /></p>
+<figcaption>서버는 응답했지만, 허락 표시(Access-Control-Allow-Origin)가 없으면 브라우저가 버립니다.</figcaption>
+</figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>낱말</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>출처</strong>(origin)</td>
+<td>프로토콜 + 호스트 + 포트. <code>http://localhost:5173</code>과 <code>http://localhost:3000</code>은 <strong>포트가 달라서 다른 출처</strong></td>
+</tr>
+<tr>
+<td><code>Origin</code> 요청 헤더</td>
+<td>브라우저가 "이 요청은 이 출처의 페이지가 보냈다"고 <strong>자동으로</strong> 붙인다</td>
+</tr>
+<tr>
+<td><code>Access-Control-Allow-Origin</code> 응답 헤더</td>
+<td>서버가 "이 출처의 페이지는 내 응답을 읽어도 된다"고 <strong>허락하는</strong> 표시</td>
+</tr>
+</tbody>
+</table></div>
+<p>출처는 <strong>세 칸이 모두 같아야</strong> 같은 출처입니다. 화면이 <code>http://localhost:5173</code>일 때 아래 주소들과 견주어 봅니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부르는 주소</th>
+<th>같은 출처?</th>
+<th>다른 칸</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http://localhost:5173/api/memos</code></td>
+<td>같다</td>
+<td>없음. 경로(<code>/api/memos</code>)는 출처에 들어가지 않는다</td>
+</tr>
+<tr>
+<td><code>http://localhost:3000/api/memos</code></td>
+<td><strong>다르다</strong></td>
+<td>포트(5173과 3000). 이 절의 상황</td>
+</tr>
+<tr>
+<td><code>https://localhost:5173/api/memos</code></td>
+<td><strong>다르다</strong></td>
+<td>프로토콜(http와 https)</td>
+</tr>
+<tr>
+<td><code>http://127.0.0.1:5173/api/memos</code></td>
+<td><strong>다르다</strong></td>
+<td>호스트. 같은 내 컴퓨터를 가리켜도 <strong>글자가 다르면</strong> 다른 출처다</td>
+</tr>
+<tr>
+<td><code>http://localhost/api/memos</code></td>
+<td><strong>다르다</strong></td>
+<td>포트. 적지 않으면 http는 80번으로 본다</td>
+</tr>
+</tbody>
+</table></div>
+<p>넷째 줄은 실제로 자주 막히는 곳입니다. 4에서 서버가 <code>http://localhost:5173</code>만 허락하면, 같은 화면을 주소창에 <code>http://127.0.0.1:5173</code>으로 열었을 때는 <code>Failed to fetch</code>가 납니다. 브라우저가 보내는 <code>Origin</code>이 <code>http://127.0.0.1:5173</code>이 되어 허락 목록과 글자가 다르기 때문입니다. 이 과정에서는 화면을 늘 <code>localhost</code>로 엽니다.</p>
+<p>브라우저가 이렇게 막는 이유는 <strong>사용자를 지키기 위해서</strong>입니다. 내가 은행 사이트에 로그인해 둔 상태에서 나쁜 사이트를 열었을 때, 그 사이트의 JavaScript가 몰래 은행 API를 불러 내 계좌 정보를 <strong>읽어 가면</strong> 안 됩니다. 그래서 브라우저는 "다른 출처의 응답은 그 서버가 허락했을 때만 읽게 한다"는 규칙을 지킵니다. 허락은 <strong>서버가</strong> 합니다. 그래서 고치는 곳도 React가 아니라 <strong>서버</strong>입니다.</p>
+<div class="box core">
+<p><strong>CORS는 브라우저의 규칙입니다.</strong> REST Client나 Node.js의 <code>fetch</code>는 브라우저가 아니므로 CORS와 상관없이 응답을 받습니다. 10절에서 REST Client로는 잘 되다가 React에서만 안 되는 이유입니다. 그리고 <code>Failed to fetch</code>는 서버가 <strong>꺼져 있을 때</strong>도 똑같이 나옵니다. 둘을 구분하려면 서버 터미널에 요청 기록이 찍혔는지 봅니다. 찍혔으면 CORS, 안 찍혔으면 서버가 꺼졌거나 주소가 틀렸습니다.</p>
+</div>
+<hr />
+<h2>4. 서버에 CORS 허락 붙이기</h2>
+<p><code>memo-api</code> 창으로 돌아가 터미널에서 서버를 <code>Ctrl + C</code>로 끄고 설치합니다.</p>
+<pre><code class="language-text">npm install cors
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">added 2 packages, and audited 96 packages in 1s
+
+found 0 vulnerabilities
+</code></pre>
+<pre><code class="language-text">npm install -D @types/cors
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">added 1 package, and audited 97 packages in 1s
+
+found 0 vulnerabilities
+</code></pre>
+<p><code>src/server.ts</code>에 두 줄을 더합니다. 10절 끝 상태(7-1의 <code>stats</code> 라우터, 8-2의 <code>DatabaseError</code> 처리 포함)에 <code>cors</code> 두 줄이 더해진, 완성된 <code>server.ts</code>입니다.</p>
+<pre><code class="language-ts">import express from &quot;express&quot;;
+import cors from &quot;cors&quot;;
+import type { Request, Response, NextFunction } from &quot;express&quot;;
+import memosRouter from &quot;./routes/memos.ts&quot;;
+import statsRouter from &quot;./routes/stats.ts&quot;;
+import { DatabaseError } from &quot;pg&quot;;
+
+const app = express();
+const PORT = 3000;
+
+// ① 요청 기록
+function logger(req: Request, res: Response, next: NextFunction) {
+  res.on(&quot;finish&quot;, () =&gt; {
+    console.log(`${req.method} ${req.originalUrl} ${res.statusCode}`);
+  });
+  next();
+}
+
+app.use(logger);
+app.use(cors({ origin: &quot;http://localhost:5173&quot; }));   // React 개발 서버만 허락
+app.use(express.json());           // ② 본문 JSON → req.body
+
+app.use(&quot;/api/memos&quot;, memosRouter); // ③ 메모 라우터
+app.use(&quot;/api/stats&quot;, statsRouter);
+
+// ④ 404
+app.use((req, res) =&gt; {
+  res.status(404).json({ message: &quot;요청한 주소를 찾을 수 없습니다&quot; });
+});
+
+// ⑤ 에러 처리 — PostgreSQL 오류 코드 → 사용자에게 보낼 상태 코드와 문장 (10절 8-2)
+const PG_ERROR_STATUS: Record&lt;string, { status: number; message: string }&gt; = {
+  &quot;23502&quot;: { status: 400, message: &quot;필수 값이 비어 있습니다&quot; },
+  &quot;23505&quot;: { status: 409, message: &quot;이미 있는 값입니다&quot; },
+  &quot;23503&quot;: { status: 409, message: &quot;다른 데이터가 가리키고 있어 처리할 수 없습니다&quot; },
+  &quot;23514&quot;: { status: 400, message: &quot;허용되지 않는 값입니다&quot; },
+  &quot;22P02&quot;: { status: 400, message: &quot;값의 형식이 올바르지 않습니다&quot; },
+};
+
+function errorHandler(err: Error, req: Request, res: Response, next: NextFunction) {
+  if (err instanceof SyntaxError) {
+    res.status(400).json({ message: &quot;JSON 형식이 올바르지 않습니다&quot; });
+    return;
+  }
+  if (err instanceof DatabaseError &amp;&amp; err.code &amp;&amp; PG_ERROR_STATUS[err.code]) {
+    const { status, message } = PG_ERROR_STATUS[err.code];
+    res.status(status).json({ message });
+    return;
+  }
+  console.error(&quot;에러:&quot;, err.message);
+  res.status(500).json({ message: &quot;서버 오류가 발생했습니다&quot; });
+}
+app.use(errorHandler);
+
+app.listen(PORT, (error) =&gt; {
+  if (error) {
+    throw error;
+  }
+  console.log(`서버 실행 중: http://localhost:${PORT}`);
+});
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>import cors from "cors"</code></td>
+<td>설치한 <code>cors</code> 미들웨어를 가져온다</td>
+</tr>
+<tr>
+<td><code>cors({ origin: "http://localhost:5173" })</code></td>
+<td>응답에 <code>Access-Control-Allow-Origin: http://localhost:5173</code>을 붙이고, 예비 요청(5)에도 대신 답해 준다</td>
+</tr>
+<tr>
+<td>위치: 라우터들보다 <strong>위</strong></td>
+<td>미들웨어는 순서대로 지나간다(07절 4). 라우터 아래에 두면 라우터가 먼저 응답해 버려 허락 헤더가 붙지 않는다</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>npm run dev</code>로 서버를 다시 켜고, 브라우저에서 <code>http://localhost:5173</code>을 <strong>새로고침</strong>합니다.</p>
+<p>화면 결과</p>
+<pre><code class="language-text">메모장
+[제목                         ]
+[내용                         ]
+                         [저장]
+메모 2개
+장보기                         삭제
+우유, 달걀
+2026-10-16
+React 복습                     삭제
+props와 state 차이 정리하기
+2026-10-16
+</code></pre>
+<div class="box more">
+<p><strong><code>cors</code> 패키지 대신 직접 만들 수도 있습니다.</strong> 응답 헤더 몇 개를 붙이는 미들웨어라서 직접 쓸 수도 있지만, 예비 요청(OPTIONS)에 답하기, 허락할 메서드 · 헤더 목록 맞추기 등 챙길 것이 많고 하나만 틀려도 브라우저가 막습니다. 그래서 실무에서는 대부분 검증된 <code>cors</code> 패키지를 씁니다. <code>cors()</code>처럼 괄호를 비우면 <strong>모든 출처</strong>를 허락합니다. 누구나 쓰는 공개 API(7장의 JSONPlaceholder)가 이렇게 설정되어 있고, 로그인이 있는 서비스에서는 이 절처럼 <strong>출처를 정해 둡니다.</strong></p>
+</div>
+<hr />
+<h2>5. 만들기 · 지우기, 그리고 예비 요청</h2>
+<ol>
+<li>제목 <code>React에서 쓴 메모</code>, 내용 <code>서버를 거쳐 DB에 저장된다</code>를 쓰고 <strong>저장</strong>을 누릅니다. 맨 위에 새 메모가 생깁니다.</li>
+<li><code>장보기</code> 메모의 <strong>삭제</strong>를 누릅니다.</li>
+<li>브라우저를 <strong>새로고침</strong>합니다.</li>
+</ol>
+<p>화면 결과 (새로고침한 뒤)</p>
+<pre><code class="language-text">메모 2개
+React에서 쓴 메모              삭제
+서버를 거쳐 DB에 저장된다
+2026-10-16
+React 복습                     삭제
+props와 state 차이 정리하기
+2026-10-16
+</code></pre>
+<p>8장과 달리 <strong>새로고침해도 그대로</strong>입니다. 메모가 DB에 있기 때문입니다. pgAdmin의 Query Tool에서 <code>SELECT * FROM memos;</code>를 실행해도 같은 두 줄이 보입니다.</p>
+<p>실행 결과 (memo-api 터미널, 새로고침 → 저장 → 삭제 → 새로고침 순서)</p>
+<pre><code class="language-text">GET /api/memos 200
+GET /api/memos 304
+OPTIONS /api/memos 204
+POST /api/memos 201
+OPTIONS /api/memos/2 204
+DELETE /api/memos/2 204
+GET /api/memos 200
+GET /api/memos 304
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>기록</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /api/memos 304</code></td>
+<td>StrictMode의 두 번째 요청. <strong>304</strong>(Not Modified)는 "방금 받은 것과 같으니 다시 보내지 않는다"는 뜻으로, 브라우저가 가지고 있는 응답을 그대로 쓴다. 정상이다. (200으로 찍힐 때도 있다)</td>
+</tr>
+<tr>
+<td><code>OPTIONS /api/memos 204</code></td>
+<td><strong>예비 요청</strong>(preflight). JSON 본문을 보내는 POST 전에 브라우저가 "이 출처에서 POST를 보내도 되나요?"를 먼저 물었고, <code>cors</code>가 204로 허락했다</td>
+</tr>
+<tr>
+<td><code>POST /api/memos 201</code></td>
+<td>허락을 받은 뒤 보낸 본 요청</td>
+</tr>
+<tr>
+<td><code>OPTIONS /api/memos/2 204</code> → <code>DELETE ... 204</code></td>
+<td>DELETE도 예비 요청을 먼저 보낸다</td>
+</tr>
+</tbody>
+</table></div>
+<p>예비 요청은 데이터를 바꿀 수 있는 요청(JSON을 보내는 POST, PUT, DELETE 등)을 보내기 <strong>전에</strong> 서버의 허락부터 받는 단계입니다. 직접 코드로 만들지 않아도 브라우저가 알아서 보내고, <code>cors</code>가 알아서 답합니다.</p>
+<hr />
+<h2>6. REST Client로 허락 헤더 확인하기</h2>
+<p><code>memo-api</code>의 <code>memos.http</code> 맨 아래에 요청 하나를 더합니다. 브라우저 대신 <code>Origin</code> 헤더를 직접 붙여 봅니다.</p>
+<pre><code class="language-text">### 9. CORS 허락 헤더 확인
+GET {{base}}/1
+Origin: http://localhost:5173
+</code></pre>
+<p>실행 결과 (REST Client, 헤더 일부 생략)</p>
+<pre><code class="language-text">HTTP/1.1 200 OK
+X-Powered-By: Express
+Access-Control-Allow-Origin: http://localhost:5173
+Vary: Origin
+Content-Type: application/json; charset=utf-8
+
+{
+  &quot;id&quot;: 1,
+  &quot;title&quot;: &quot;React 복습&quot;,
+  &quot;content&quot;: &quot;props와 state 차이 정리하기&quot;,
+  &quot;createdAt&quot;: &quot;2026-10-16T04:24:44.853Z&quot;
+}
+</code></pre>
+<p><code>Access-Control-Allow-Origin</code> 헤더가 붙었습니다. 브라우저는 이 값과 페이지의 출처(<code>http://localhost:5173</code>)가 <strong>글자 하나까지 같을 때만</strong> 통과시킵니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>자주 하는 실수</th>
+<th>결과</th>
+<th>고치는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>origin: "http://localhost:5173/"</code> (끝에 <code>/</code>)</td>
+<td>글자가 달라 <strong>막힌다</strong></td>
+<td>끝의 <code>/</code>를 뺀다</td>
+</tr>
+<tr>
+<td>브라우저 주소를 <code>http://127.0.0.1:5173</code>으로 열었다</td>
+<td><code>localhost</code>와 글자가 달라 <strong>막힌다</strong></td>
+<td><code>http://localhost:5173</code>으로 연다</td>
+</tr>
+<tr>
+<td><code>app.use(cors(...))</code>를 라우터 <strong>아래</strong>에 썼다</td>
+<td>허락 헤더가 안 붙어 <strong>막힌다</strong></td>
+<td>라우터보다 위로 옮긴다</td>
+</tr>
+<tr>
+<td>서버를 켜지 않았다</td>
+<td><code>Failed to fetch</code>. 서버 터미널에 기록이 없다</td>
+<td><code>memo-api</code>에서 <code>npm run dev</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>7. 지금까지 만든 것</h2>
+<figure class="figure">
+<p><img alt="01절의 전체 그림. 브라우저의 React 메모장이 요청을 보내면 Express 서버의 미들웨어(logger, cors, express.json) → 라우터 → 핸들러를 지나 PostgreSQL의 memo_db에 SQL을 보내고, 결과를 JSON으로 응답한다" src="img/node_overview.svg" /></p>
+<figcaption>01절의 그림이 모두 채워졌습니다.</figcaption>
+</figure>
+<div class="box more">
+<p><strong>React도 TypeScript로 쓸 수 있습니다.</strong> Vite로 프로젝트를 만들 때 <code>react-ts</code> 템플릿을 고르면 <code>App.tsx</code> · <code>main.tsx</code>로 시작합니다. 그때는 <code>useState&lt;Memo[]&gt;([])</code>처럼 state에 타입을 붙이고, 서버의 <code>types.ts</code>에 있는 <code>Memo</code> interface를 함께 씁니다. 화면과 서버가 <strong>같은 타입</strong>을 쓰면 한쪽에서 속성 이름을 바꿨을 때 다른 쪽 오류가 바로 보입니다. 이 과정의 React는 JavaScript로 진행하고, TypeScript는 프로젝트에서 필요할 때 적용합니다. 출처: <a href="https://vite.dev/guide/#scaffolding-your-first-vite-project">Vite 문서 — Scaffolding Your First Vite Project</a></p>
+</div>
+<div class="box more">
+<p><strong>CORS를 피하는 다른 방법 — 개발 서버 프록시</strong>: Vite 설정(<code>vite.config.js</code>)의 <code>server.proxy</code>에 <code>/api</code>를 <code>http://localhost:3000</code>으로 넘기도록 적으면, React 코드는 <code>fetch("/api/memos")</code>처럼 <strong>같은 출처</strong>로 요청하고 Vite가 대신 서버에 전달합니다. 출처가 같아지니 CORS가 생기지 않습니다. 개발할 때 편리해서 많이 쓰지만, 배포할 때는 다시 설정이 필요합니다. 13장에서 React와 Spring을 연결할 때 다시 봅니다.</p>
+</div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li><code>App.jsx</code>는 <code>useEffect</code>에서 GET, 저장에서 POST, 삭제에서 DELETE를 보내고, 서버가 성공한 뒤에 state를 바꾼다.</li>
+<li><code>localhost:5173</code>과 <code>localhost:3000</code>은 포트가 달라 다른 출처다. 서버가 허락하지 않으면 브라우저가 응답을 버린다(<code>Failed to fetch</code>).</li>
+<li>출처는 프로토콜 · 호스트 · 포트 세 칸이 모두 같아야 같다. 경로는 상관없고, <code>localhost</code>와 <code>127.0.0.1</code>은 다른 출처다.</li>
+<li>서버 터미널에 기록이 찍혔는데 화면은 실패라면 CORS다.</li>
+<li><code>app.use(cors({ origin: "http://localhost:5173" }))</code>를 라우터보다 위에 둔다. 출처는 글자 하나까지 같아야 한다.</li>
+<li>JSON을 보내는 POST, PUT, DELETE 앞에는 예비 요청(OPTIONS)이 먼저 간다. <code>cors</code>가 답한다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="10_따라하기-메모-REST-CRUD.html"><span class="lbl">← 이전 절</span>따라하기 — 메모 REST CRUD (PostgreSQL 연결)</a><a class="nxt" href="12_정리와-체크리스트.html"><span class="lbl">다음 절 →</span>정리와 체크리스트</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

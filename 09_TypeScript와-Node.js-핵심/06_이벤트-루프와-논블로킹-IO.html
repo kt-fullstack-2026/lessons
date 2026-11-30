@@ -1,0 +1,409 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이벤트 루프와 논블로킹 I/O 동작 원리 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="05_TypeScript-프로젝트-설정과-실행.html" data-next="07_Express-라우터-핸들러-미들웨어.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">9장 · TypeScript와 Node.js 핵심</span><span class="meta">6 / 13</span><span class="nav-btns"><a class="btn" href="05_TypeScript-프로젝트-설정과-실행.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="07_Express-라우터-핸들러-미들웨어.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>9장 · TypeScript와 Node.js 핵심</b><a class="" href="01_이-장에서-배우는-것.html">서버를 직접 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_TypeScript가-필요한-이유-기본-타입과-타입-추론.html">TypeScript가 필요한 이유, 기본 타입과 타입 추론</a><a class="" href="04_interface-type-유니온-제네릭.html">interface · type, 유니온, 제네릭</a><a class="" href="05_TypeScript-프로젝트-설정과-실행.html">TypeScript 프로젝트 설정과 실행</a><a class="cur" href="06_이벤트-루프와-논블로킹-IO.html">이벤트 루프와 논블로킹 I/O 동작 원리</a><a class="" href="07_Express-라우터-핸들러-미들웨어.html">Express(TypeScript) — 라우터 · 핸들러 · 미들웨어</a><a class="" href="08_REST-규칙.html">REST 규칙 — URL, 메서드, 상태 코드, JSON</a><a class="" href="09_SQL-핵심.html">SQL 핵심</a><a class="" href="10_따라하기-메모-REST-CRUD.html">따라하기 — 메모 REST CRUD (PostgreSQL 연결)</a><a class="" href="11_React-메모장과-연결하기.html">React 메모장과 연결하기 (CORS 첫 만남)</a><a class="" href="12_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="13_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">9장. TypeScript와 Node.js 핵심</p><h1>이벤트 루프와 논블로킹 I/O 동작 원리</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 50분</span><span><b>개념 지도</b>바탕 — 이벤트 루프 · libuv</span></div><h2>한 줄 요약</h2>
+<p>Node.js에서 JavaScript를 실행하는 일꾼(<strong>콜 스택</strong>)은 <strong>한 명</strong>입니다. 그런데도 서버 하나가 수많은 요청을 받을 수 있는 이유는, 파일 읽기 · DB 요청처럼 <strong>기다리는 일(I/O)은 libuv에 맡기고</strong> 바로 다음 일을 하기 때문입니다. 맡긴 일이 끝나면 콜백이 <strong>큐</strong>에 줄을 서고, 콜 스택이 빌 때마다 <strong>이벤트 루프</strong>가 하나씩 꺼내 실행합니다. 그래서 서버 코드에서는 기다리는 동안 멈추는 <strong>블로킹</strong> 함수(<code>readFileSync</code> 등)를 쓰지 않습니다.</p>
+<blockquote>
+<p>7장 03절에서 "이벤트 루프는 9장에서 그림으로 자세히 봅니다"라고 했던 그 내용입니다. 실습은 <code>C:\workspace\ts-basic</code>에서 이어서 합니다.</p>
+</blockquote>
+<p>Node.js를 이해할 때 가장 중요한 개념 중 하나가 <strong>이벤트 루프(Event Loop) · I/O · libuv</strong>입니다. 이 세 가지는 Node.js가 하나의 JavaScript 실행 스레드로도 수많은 요청을 효율적으로 처리할 수 있는 이유와 연결됩니다. 이 절은 그 셋이 어떻게 맞물리는지를 그림과 실험으로 봅니다.</p>
+<figure class="figure">
+<p><img alt="위에서 아래로 다섯 층. 내가 쓴 JavaScript 코드 → V8(JavaScript 실행 엔진) → Node.js(JavaScript와 시스템 기능을 잇는 내장 모듈) → libuv(이벤트 루프 · I/O 관리 · 스레드 풀 · 타이머를 구현한 C 라이브러리) → 운영체제(네트워크 · 파일 · 소켓). 기다리는 일은 아래로 내려가 libuv가 대신 맡고, 끝나면 콜백이 위로 올라온다" src="img/node_layers.svg" /></p>
+<figcaption>JavaScript는 맨 위 한 층에서만 실행됩니다. 기다리는 일은 libuv 층이 대신 맡고, 실제 읽기 · 쓰기는 운영체제가 합니다.</figcaption>
+</figure>
+<hr />
+<h2>1. 서버는 대부분의 시간을 기다린다</h2>
+<p>메모 목록을 달라는 요청이 오면 서버는 이런 일을 합니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>일</th>
+<th>걸리는 시간 (예)</th>
+<th>서버가 하는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>요청 해석, 응답 만들기</td>
+<td>0.1ms</td>
+<td><strong>계산</strong> (CPU)</td>
+</tr>
+<tr>
+<td>DB에 쿼리를 보내고 결과 받기</td>
+<td>5ms</td>
+<td><strong>기다림</strong> (I/O)</td>
+</tr>
+</tbody>
+</table></div>
+<p>시간 대부분이 <strong>기다림</strong>입니다. 만약 서버가 DB 결과를 받을 때까지 멈춰 서 있다면, 1초에 받을 수 있는 요청은 200개(1000ms ÷ 5ms)뿐입니다. 기다리는 동안 <strong>다른 요청을 받으면</strong> 훨씬 많이 처리할 수 있습니다.</p>
+<p>7장의 카페를 떠올려 보세요. 직원이 한 명뿐인 카페라도, 주문을 받아 주방에 넘기고 바로 다음 손님 주문을 받으면 줄이 금방 줄어듭니다. Node.js가 바로 이 방식입니다.</p>
+<hr />
+<h2>2. 그림으로 보는 이벤트 루프</h2>
+<figure class="figure">
+<p><img alt="왼쪽 콜 스택에는 main과 readFile이 쌓여 있다. ① readFile이 가운데 libuv의 스레드 풀에 파일 읽기를 맡기고, ② 콜 스택은 기다리지 않고 다음 줄을 실행한다. libuv에는 타이머, 스레드 풀(일꾼 4명, 파일 · 암호화), 운영체제 비동기 기능(네트워크)이 있다. ③ 일이 끝나면 콜백이 오른쪽 작업 큐에 줄을 선다. 그 위의 마이크로태스크 큐에는 Promise의 then과 await 다음 줄이 서며 항상 먼저 처리된다. ④ 이벤트 루프는 콜 스택이 비면 큐에서 꺼내 실행한다. 아래에 식당 비유" src="img/event_loop.svg" /></p>
+<figcaption>① 맡기고 → ② 다음 줄 → ③ 끝나면 줄 서고 → ④ 스택이 비면 꺼내 실행. 이 네 단계가 계속 돕니다.</figcaption>
+</figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>하는 일</th>
+<th>식당</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>콜 스택</strong></td>
+<td>지금 실행 중인 함수를 쌓아 둔다. 맨 위 하나만 실행한다. JavaScript 코드는 <strong>모두 여기서</strong> 실행된다</td>
+<td>홀 직원 한 명</td>
+</tr>
+<tr>
+<td><strong>libuv</strong></td>
+<td>Node.js가 비동기 I/O와 이벤트 루프를 구현하기 위해 쓰는 <strong>C 기반 라이브러리</strong>. 파일 · 네트워크 · 타이머처럼 기다리는 일을 <strong>대신 맡는다</strong></td>
+<td>주방</td>
+</tr>
+<tr>
+<td><strong>마이크로태스크 큐</strong></td>
+<td>Promise의 <code>then</code>, <code>await</code> 다음 줄이 줄을 선다</td>
+<td>급한 일 메모</td>
+</tr>
+<tr>
+<td><strong>작업 큐</strong></td>
+<td>타이머 · 파일 읽기 등이 끝난 콜백이 줄을 선다</td>
+<td>완성된 음식 선반</td>
+</tr>
+<tr>
+<td><strong>이벤트 루프</strong></td>
+<td>콜 스택이 비면 ① 마이크로태스크를 <strong>모두</strong> 처리하고 ② 작업 큐에서 <strong>하나</strong>를 꺼내 실행한다. 이것을 계속 반복한다</td>
+<td>손이 빌 때마다 선반을 보는 습관</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>3. 실행 순서 실험</h2>
+<p><code>06-order.ts</code>를 만듭니다. 실행하기 <strong>전에</strong> 순서를 짐작해 보세요.</p>
+<pre><code class="language-ts">console.log(&quot;1. 첫 줄&quot;);
+
+setTimeout(() =&gt; {
+  console.log(&quot;5. 타이머 콜백 (0ms)&quot;);
+}, 0);
+
+Promise.resolve().then(() =&gt; {
+  console.log(&quot;4. Promise 콜백&quot;);
+});
+
+console.log(&quot;2. 셋째 줄&quot;);
+console.log(&quot;3. 마지막 줄&quot;);
+</code></pre>
+<pre><code class="language-text">node 06-order.ts
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">1. 첫 줄
+2. 셋째 줄
+3. 마지막 줄
+4. Promise 콜백
+5. 타이머 콜백 (0ms)
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>차례</th>
+<th>일어난 일</th>
+<th>어디서</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>"1. 첫 줄"</code>을 찍는다</td>
+<td>콜 스택</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>setTimeout</code>이 0ms 타이머를 libuv에 맡긴다. 0ms가 지나 콜백이 <strong>작업 큐</strong>에 선다</td>
+<td>libuv → 작업 큐</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Promise.resolve().then(...)</code>의 콜백이 <strong>마이크로태스크 큐</strong>에 선다</td>
+<td>마이크로태스크 큐</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>"2. ..."</code>, <code>"3. ..."</code>을 찍는다. 파일 끝까지 실행했으니 콜 스택이 빈다</td>
+<td>콜 스택</td>
+</tr>
+<tr>
+<td>5</td>
+<td>이벤트 루프: 마이크로태스크 큐부터 → <code>"4. Promise 콜백"</code></td>
+<td>마이크로태스크 큐 → 콜 스택</td>
+</tr>
+<tr>
+<td>6</td>
+<td>다음으로 작업 큐 → <code>"5. 타이머 콜백"</code></td>
+<td>작업 큐 → 콜 스택</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>순서 규칙 두 줄</strong>: ① 지금 실행 중인 코드(동기 코드)가 <strong>끝까지</strong> 먼저 실행된다. ② 그다음 Promise(마이크로태스크)가 타이머 · I/O 콜백(작업 큐)보다 <strong>먼저</strong> 실행된다. 7장 03절의 "0초를 맡겨도 나중이다"가 바로 ①입니다.</p>
+</div>
+<h3>타이머 콜백 안에서 만든 Promise는 언제 실행될까</h3>
+<p>이번에는 0ms 타이머 두 개를 맡기고, <strong>첫 타이머 안에서</strong> Promise를 하나 더 만듭니다. <code>06-order2.ts</code>를 만들고, 실행하기 <strong>전에</strong> "2"와 "3" 중 무엇이 먼저 찍힐지 짐작해 보세요.</p>
+<pre><code class="language-ts">setTimeout(() =&gt; {
+  console.log(&quot;1. 타이머 A&quot;);
+  Promise.resolve().then(() =&gt; {
+    console.log(&quot;2. 타이머 A가 맡긴 Promise&quot;);
+  });
+}, 0);
+
+setTimeout(() =&gt; {
+  console.log(&quot;3. 타이머 B&quot;);
+}, 0);
+</code></pre>
+<pre><code class="language-text">node 06-order2.ts
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">1. 타이머 A
+2. 타이머 A가 맡긴 Promise
+3. 타이머 B
+</code></pre>
+<p>타이머 A와 B는 둘 다 작업 큐에서 기다리고 있었습니다. 그런데도 A가 맡긴 Promise가 B보다 먼저 실행됐습니다. 2의 표에서 이벤트 루프가 하는 일을 다시 보면 까닭이 보입니다. 작업 큐에서 <strong>하나</strong>(타이머 A)를 꺼내 실행하고 콜 스택이 비면, 다음 것을 꺼내기 <strong>전에</strong> 마이크로태스크 큐를 먼저 <strong>모두</strong> 비웁니다. 그래서 순서는 "타이머 A → A가 만든 Promise → 타이머 B"입니다.</p>
+<div class="box more">
+<p><strong>옛 자료와 결과가 다를 수 있습니다.</strong> Node.js 10까지는 타이머 콜백을 한꺼번에 다 실행한 <strong>뒤에</strong> 마이크로태스크를 비웠습니다. 그 시절에는 위 코드가 <code>1 → 3 → 2</code> 순서로 찍혔고, 그때 쓰인 글에는 "마이크로태스크는 이벤트 루프의 <strong>단계 사이마다</strong> 비워진다"고 적혀 있습니다. Node.js 11부터는 브라우저와 같게 <strong>콜백 하나가 끝날 때마다</strong> 마이크로태스크를 비웁니다. 이 과정의 Node.js 24에서는 언제나 <code>1 → 2 → 3</code>입니다. 인터넷 글을 볼 때는 어느 버전 이야기인지 확인합니다. Node.js 전용인 <code>process.nextTick</code>(Promise보다도 먼저)과 <code>setImmediate</code>(I/O 다음 단계)까지 넣은 실행 순서는 20장에서 다룹니다. 출처: <a href="https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick">Node.js 문서 — The Node.js Event Loop</a></p>
+</div>
+<hr />
+<h2>4. 파일 읽기 세 가지 — 블로킹과 논블로킹</h2>
+<p><code>ts-basic</code> 폴더에 <strong>새 파일</strong> 버튼으로 <code>memo.txt</code>를 만들고 아래 한 줄을 씁니다.</p>
+<pre><code class="language-text">오늘은 이벤트 루프를 배운다
+</code></pre>
+<p>Node.js의 파일 모듈 <code>node:fs</code>에는 같은 일을 하는 함수가 세 가지 모양으로 있습니다.</p>
+<h3>① <code>readFileSync</code> — 다 읽을 때까지 멈춘다 (블로킹)</h3>
+<p><code>06-sync.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">import { readFileSync } from &quot;node:fs&quot;;
+
+console.log(&quot;1. 파일 읽기 시작&quot;);
+const text = readFileSync(&quot;memo.txt&quot;, &quot;utf8&quot;);   // 다 읽을 때까지 여기서 멈춘다
+console.log(`2. 다 읽었다: ${text.trim()}`);
+console.log(&quot;3. 다음 일&quot;);
+</code></pre>
+<pre><code class="language-text">node 06-sync.ts
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">1. 파일 읽기 시작
+2. 다 읽었다: 오늘은 이벤트 루프를 배운다
+3. 다음 일
+</code></pre>
+<h3>② <code>readFile</code> + 콜백 — 맡기고 다음 줄로 (논블로킹)</h3>
+<p><code>06-callback.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">import { readFile } from &quot;node:fs&quot;;
+
+console.log(&quot;1. 파일 읽기 시작&quot;);
+readFile(&quot;memo.txt&quot;, &quot;utf8&quot;, (err, text) =&gt; {    // 맡기고 바로 다음 줄로
+  if (err) {
+    console.log(&quot;읽기 실패:&quot;, err.message);
+    return;
+  }
+  console.log(`3. 다 읽었다: ${text.trim()}`);
+});
+console.log(&quot;2. 기다리지 않고 다음 일&quot;);
+</code></pre>
+<pre><code class="language-text">node 06-callback.ts
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">1. 파일 읽기 시작
+2. 기다리지 않고 다음 일
+3. 다 읽었다: 오늘은 이벤트 루프를 배운다
+</code></pre>
+<h3>③ <code>fs/promises</code>의 <code>readFile</code> + <code>await</code> — 논블로킹을 읽기 쉽게</h3>
+<p><code>06-promise.ts</code>를 만듭니다. 없는 파일도 읽어 봅니다.</p>
+<pre><code class="language-ts">import { readFile } from &quot;node:fs/promises&quot;;
+
+async function main() {
+  try {
+    const text = await readFile(&quot;memo.txt&quot;, &quot;utf8&quot;);
+    console.log(`3. 다 읽었다: ${text.trim()}`);
+    await readFile(&quot;없는파일.txt&quot;, &quot;utf8&quot;);
+  } catch (error) {
+    if (error instanceof Error) {
+      console.log(&quot;4. 읽기 실패:&quot;, error.message);
+    }
+  }
+}
+
+console.log(&quot;1. 파일 읽기 시작&quot;);
+main();
+console.log(&quot;2. 기다리지 않고 다음 일&quot;);
+</code></pre>
+<pre><code class="language-text">node 06-promise.ts
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">1. 파일 읽기 시작
+2. 기다리지 않고 다음 일
+3. 다 읽었다: 오늘은 이벤트 루프를 배운다
+4. 읽기 실패: ENOENT: no such file or directory, open '없는파일.txt'
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>① <code>readFileSync</code></th>
+<th>② <code>readFile</code> + 콜백</th>
+<th>③ <code>await readFile</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>가져오는 곳</td>
+<td><code>node:fs</code></td>
+<td><code>node:fs</code></td>
+<td><code>node:fs/promises</code></td>
+</tr>
+<tr>
+<td>기다리는 동안</td>
+<td><strong>멈춘다</strong> (블로킹)</td>
+<td>다음 줄 실행 (논블로킹)</td>
+<td>다음 줄 실행 (논블로킹)</td>
+</tr>
+<tr>
+<td>결과 받는 법</td>
+<td>반환값</td>
+<td>콜백의 <code>(err, text)</code></td>
+<td><code>await</code>의 값</td>
+</tr>
+<tr>
+<td>실패 받는 법</td>
+<td><code>try</code> · <code>catch</code></td>
+<td>콜백의 <code>err</code></td>
+<td><code>try</code> · <code>catch</code></td>
+</tr>
+<tr>
+<td>모양</td>
+<td>위에서 아래로</td>
+<td>콜백 안으로 깊어진다 (7장 03절)</td>
+<td>위에서 아래로</td>
+</tr>
+<tr>
+<td>서버의 요청 처리 코드에서</td>
+<td><strong>쓰지 않는다</strong></td>
+<td>옛 코드에서 본다</td>
+<td><strong>이것을 쓴다</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>ENOENT</code>는 "Error NO ENTry", 그런 파일이 없다는 뜻의 오류 코드입니다.</li>
+<li><code>"utf8"</code>은 파일의 바이트를 한글이 들어 있는 <strong>글자</strong>로 읽으라는 뜻입니다. 빼면 글자가 아닌 바이트 묶음(<code>Buffer</code>)이 옵니다.</li>
+<li>③의 <code>main()</code>도 첫 <code>await</code>를 만나면 쉬기 때문에, 함수 밖의 <code>"2. ..."</code>가 먼저 찍힙니다(7장 04절).</li>
+</ul>
+<hr />
+<h2>5. 콜 스택을 붙잡으면 모두 멈춘다</h2>
+<p><code>readFileSync</code>가 왜 서버에서 문제인지 실험으로 봅니다. 콜 스택이 바쁘면 <strong>이미 끝난 일의 콜백도 실행되지 못합니다.</strong> <code>06-block.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">const start = Date.now();
+
+setTimeout(() =&gt; {
+  const waited = Date.now() - start;
+  console.log(`타이머 실행: 100ms를 약속했지만 약 ${Math.round(waited / 100) * 100}ms 뒤`);
+}, 100);
+
+// 1초 동안 CPU를 붙잡고 놓지 않는 반복문
+while (Date.now() - start &lt; 1000) {
+  // 아무것도 안 하고 시간만 보낸다
+}
+console.log(&quot;반복문 끝 (1초)&quot;);
+</code></pre>
+<pre><code class="language-text">node 06-block.ts
+</code></pre>
+<p>실행 결과 (1초 뒤 두 줄이 함께)</p>
+<pre><code class="language-text">반복문 끝 (1초)
+타이머 실행: 100ms를 약속했지만 약 1000ms 뒤
+</code></pre>
+<p>타이머는 100ms 뒤에 작업 큐에 줄을 섰지만, 콜 스택이 <code>while</code>로 1초 동안 비지 않아서 <strong>900ms를 더 기다렸습니다.</strong> 이벤트 루프는 콜 스택이 <strong>비어야만</strong> 큐의 콜백을 꺼낼 수 있기 때문입니다.</p>
+<p>서버에서는 이 타이머 자리에 <strong>다른 손님의 요청</strong>이 있습니다. 요청 하나를 처리하다가 1초를 붙잡으면, 그 1초 동안 들어온 다른 모든 요청이 기다립니다. <code>readFileSync</code>로 큰 파일을 읽거나, 무거운 계산을 오래 하면 같은 일이 생깁니다.</p>
+<h3>진짜 계산으로 재 보기 — 0ms 타이머는 몇 ms 뒤에 실행될까</h3>
+<p>위 실험은 시계만 보며 1초를 버텼습니다. 이번에는 <strong>진짜 계산</strong>을 시키고, "바로(0ms) 실행해 달라"고 맡긴 타이머가 실제로 몇 ms 뒤에 실행되는지 숫자로 찍어 봅니다. <code>06-block2.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">const start = Date.now();
+
+setTimeout(() =&gt; {
+  console.log(`2. 타이머 실행: 0ms를 약속했지만 ${Date.now() - start}ms 뒤`);
+}, 0);
+
+// 1부터 5억까지 돌며 7로 나눈 나머지를 더하는 무거운 계산
+let sum = 0;
+for (let i = 1; i &lt;= 500_000_000; i++) {
+  sum += i % 7;
+}
+console.log(`1. 계산 끝 (합계 ${sum}): ${Date.now() - start}ms 걸림`);
+</code></pre>
+<pre><code class="language-text">node 06-block2.ts
+</code></pre>
+<p>실행 결과 (세 번 실행한 예)</p>
+<pre><code class="language-text">1. 계산 끝 (합계 1499999997): 1237ms 걸림
+2. 타이머 실행: 0ms를 약속했지만 1241ms 뒤
+
+1. 계산 끝 (합계 1499999997): 1066ms 걸림
+2. 타이머 실행: 0ms를 약속했지만 1069ms 뒤
+
+1. 계산 끝 (합계 1499999997): 867ms 걸림
+2. 타이머 실행: 0ms를 약속했지만 869ms 뒤
+</code></pre>
+<ul>
+<li>숫자는 컴퓨터마다, 실행할 때마다 다릅니다. 늘 같은 것은 <strong>"2"가 "1" 바로 뒤에 찍힌다</strong>는 점입니다. 타이머는 0ms 만에 줄을 섰지만, <code>for</code> 문이 콜 스택을 놓아줄 때까지 꺼내질 수 없었습니다.</li>
+<li><code>500_000_000</code>의 <code>_</code>는 숫자를 읽기 쉽게 끊어 쓰는 표시입니다. 값은 <code>500000000</code>과 같습니다.</li>
+<li>너무 오래 걸리면 <code>500_000_000</code>을 <code>100_000_000</code>으로 줄여 봅니다. 늦어진 시간도 함께 줄어듭니다. 늦어지는 시간이 <strong>계산 시간과 같다</strong>는 것을 확인할 수 있습니다.</li>
+</ul>
+<div class="box core">
+<p><strong>서버의 요청 처리 코드에서는 <code>...Sync</code> 함수를 쓰지 않고, 기다리는 일은 모두 <code>await</code>로 합니다.</strong> 콜 스택을 빨리 비워 줘야 다음 요청이 처리됩니다. (서버가 켜질 때 설정 파일을 <strong>한 번</strong> 읽는 정도의 <code>Sync</code>는 괜찮습니다. 그때는 아직 받을 요청이 없기 때문입니다.)</p>
+</div>
+<hr />
+<h2>6. libuv와 스레드 풀 — "Node.js는 싱글 스레드"의 진짜 뜻</h2>
+<p>"Node.js는 싱글 스레드(일꾼 한 명)"라는 말을 자주 듣습니다. 정확히는 <strong>JavaScript를 실행하는 콜 스택이 하나</strong>라는 뜻입니다. 뒤에서는 libuv가 여러 일꾼을 씁니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>맡기는 일</th>
+<th>libuv가 처리하는 방법</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>파일 읽기 · 쓰기</td>
+<td><strong>스레드 풀</strong>(기본 일꾼 4명)이 대신 읽는다</td>
+<td><code>readFile</code></td>
+</tr>
+<tr>
+<td>암호화 등 무거운 내장 계산</td>
+<td>스레드 풀</td>
+<td><code>crypto.pbkdf2</code> (비밀번호 암호화)</td>
+</tr>
+<tr>
+<td>네트워크 (HTTP 요청 받기, DB와 주고받기)</td>
+<td>운영체제(OS)에 "끝나면 알려 달라"고 등록한다. 스레드를 쓰지 않는다</td>
+<td>07절의 서버, 10절의 <code>pg</code></td>
+</tr>
+<tr>
+<td>타이머</td>
+<td>libuv가 시간을 재다가 작업 큐에 넣는다</td>
+<td><code>setTimeout</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>그래서 Node.js는 <strong>기다리는 일이 많은 서버</strong>(API, 채팅)에 잘 맞고, <strong>계산이 무거운 일</strong>(영상 변환, 큰 데이터 분석)에는 맞지 않습니다. 계산은 콜 스택에서 해야 하기 때문입니다.</p>
+<div class="box more">
+<p><strong>더 깊이 알고 싶다면</strong>: 이벤트 루프는 실제로 타이머 → I/O 대기 → <code>setImmediate</code> → 닫기 콜백 같은 여러 <strong>단계</strong>(phase)를 돕니다. Windows에서는 libuv가 운영체제의 IOCP, Linux에서는 epoll이라는 기능으로 네트워크를 기다립니다. 무거운 계산이 꼭 필요하면 <code>worker_threads</code>로 콜 스택을 하나 더 만들 수 있습니다. 20장에서 프로세스 · 스레드를 배울 때 다시 봅니다. 출처: <a href="https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick">Node.js 문서 — The Node.js Event Loop</a></p>
+</div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>JavaScript를 실행하는 콜 스택은 하나다. 기다리는 일(I/O)은 libuv에 맡기고 바로 다음 줄로 간다.</li>
+<li>맡긴 일이 끝나면 콜백이 큐에 서고, 이벤트 루프가 콜 스택이 빌 때 꺼내 실행한다.</li>
+<li>동기 코드가 먼저, 그다음 Promise(마이크로태스크), 그다음 타이머 · I/O 콜백(작업 큐).</li>
+<li><code>readFileSync</code>는 블로킹, <code>readFile</code>(콜백)과 <code>await readFile</code>(fs/promises)은 논블로킹. 서버에서는 <code>await</code>를 쓴다.</li>
+<li>작업 큐에서 콜백 <strong>하나</strong>를 실행할 때마다 마이크로태스크를 모두 비운다(Node.js 11부터). 그래서 타이머 안에서 만든 Promise가 다음 타이머보다 먼저다.</li>
+<li>콜 스택을 오래 붙잡으면 다른 모든 요청이 기다린다. 0ms 타이머도 계산이 끝날 때까지 실행되지 못한다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="05_TypeScript-프로젝트-설정과-실행.html"><span class="lbl">← 이전 절</span>TypeScript 프로젝트 설정과 실행</a><a class="nxt" href="07_Express-라우터-핸들러-미들웨어.html"><span class="lbl">다음 절 →</span>Express(TypeScript) — 라우터 · 핸들러 · 미들웨어</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

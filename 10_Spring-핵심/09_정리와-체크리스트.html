@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정리와 체크리스트 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="08_응용-구현-댓글-기능.html" data-next="10_실습문제와-힌트.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">10장 · Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</span><span class="meta">9 / 10</span><span class="nav-btns"><a class="btn" href="08_응용-구현-댓글-기능.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="10_실습문제와-힌트.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>10장 · Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</b><a class="" href="01_이-장에서-배우는-것.html">같은 게시판 API를 Java와 Spring으로 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_Java-핵심-요약.html">Java 핵심 요약 — JavaScript와 비교하며</a><a class="" href="04_Spring-Boot-프로젝트-만들기와-DB-연결.html">Spring Boot 프로젝트 만들기와 PostgreSQL 연결</a><a class="" href="05_IoC-컨테이너와-의존성-주입.html">IoC 컨테이너와 의존성 주입 — new는 Spring이 한다</a><a class="" href="06_요청-흐름과-계층-Entity와-DTO.html">요청 흐름과 계층 — Controller · Service · Repository, Entity와 DTO</a><a class="" href="07_따라하기-게시판-CRUD-API.html">따라하기 — 게시판 CRUD API</a><a class="" href="08_응용-구현-댓글-기능.html">응용 구현 — 댓글 기능을 같은 구조로 붙이기</a><a class="cur" href="09_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="10_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수</a></div><div class="md"><p class="chapter-name">10장. Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</p><h1>정리와 체크리스트</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>20분</span><span><b>개념 지도</b>전체 그림</span></div><h2>10장에서 배운 것</h2>
+<ul>
+<li><strong>Java 핵심</strong> — 타입을 앞에 적고 컴파일한 뒤 실행한다. 모든 코드는 클래스 안에. 클래스(필드 · 생성자 · 메서드), 인터페이스와 <code>implements</code>, <code>List</code> · <code>Map</code>과 제네릭, <code>stream().map().toList()</code>, <code>try</code> · <code>catch</code>와 <code>Optional.orElseThrow</code>, 어노테이션, <code>record</code>.</li>
+<li><strong>Spring Boot 프로젝트</strong> — start.spring.io에서 Spring Boot 4.1.x로 만든다(웹 의존성은 <code>spring-boot-starter-webmvc</code>). 설정은 <code>application.properties</code>, 비밀번호는 <code>.env</code>. ▶로 켜고 <code>Tomcat started on port 8080</code>을 확인한다.</li>
+<li><strong>IoC · DI</strong> — <code>@Service</code> · <code>@RestController</code> · <code>@Bean</code>으로 등록한 객체(Bean)를 Spring이 한 번 만들어 보관한다. 필요한 Bean은 생성자로 받는다. <code>new</code>는 쓰지 않는다.</li>
+<li><strong>계층</strong> — Controller(받고 답하기) → Service(업무 규칙 · 트랜잭션) → Repository(DB). 밖과는 DTO(record), 안에서는 Entity.</li>
+<li><strong>JPA</strong> — <code>@Entity</code>를 보고 테이블을 만들고(<code>ddl-auto=update</code>), <code>JpaRepository</code>가 저장 · 조회 메서드를 준다. 메서드 이름이 조회 조건이 된다.</li>
+<li><strong>트랜잭션 · 변경 감지</strong> — 쓰기는 <code>@Transactional</code>, 읽기는 <code>readOnly = true</code>. 트랜잭션 안에서 Entity 값을 바꾸면 <code>save()</code> 없이 <code>UPDATE</code>가 나간다.</li>
+<li><strong>게시판 CRUD</strong> — <code>POST</code> 201, <code>GET</code> 200, 없는 번호 404(<code>ResponseStatusException</code>), <code>PUT</code> 200, <code>DELETE</code> 204. <code>.http</code> 파일로 확인한다.</li>
+<li><strong>댓글</strong> — 같은 구조 + <code>@ManyToOne</code>. 주소는 <code>/api/posts/{postId}/comments</code>.</li>
+</ul>
+<hr />
+<h2>한눈에 보는 핵심</h2>
+<blockquote>
+<p><strong>요청 = Controller → Service → Repository → DB, 응답은 거꾸로</strong></p>
+<p><strong>new는 Spring이 한다. 나는 생성자로 받는다</strong></p>
+<p><strong>바깥과는 DTO, 안에서는 Entity. 트랜잭션은 Service에</strong></p>
+</blockquote>
+<hr />
+<h2>자주 쓰는 것 한 장 요약</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>하고 싶은 일</th>
+<th>코드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bean으로 등록</td>
+<td>클래스에 <code>@Service</code> / <code>@RestController</code>, 고칠 수 없는 클래스는 <code>@Configuration</code> 안의 <code>@Bean</code> 메서드</td>
+</tr>
+<tr>
+<td>의존성 받기</td>
+<td><code>private final PostService postService;</code> + <code>public PostController(PostService postService) { this.postService = postService; }</code></td>
+</tr>
+<tr>
+<td>Entity</td>
+<td><code>@Entity</code> <code>@Table(name = "posts")</code>, <code>@Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;</code>, <code>protected Post() { }</code></td>
+</tr>
+<tr>
+<td>Repository</td>
+<td><code>public interface PostRepository extends JpaRepository&lt;Post, Long&gt; { }</code></td>
+</tr>
+<tr>
+<td>DTO</td>
+<td><code>public record PostRequest(String title, String content) { }</code></td>
+</tr>
+<tr>
+<td>Entity → DTO</td>
+<td><code>public static PostResponse from(Post post) { return new PostResponse(...); }</code></td>
+</tr>
+<tr>
+<td>목록 바꾸기</td>
+<td><code>posts.stream().map(PostResponse::from).toList()</code></td>
+</tr>
+<tr>
+<td>없으면 404</td>
+<td><code>repository.findById(id).orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND, "..."))</code></td>
+</tr>
+<tr>
+<td>트랜잭션</td>
+<td>쓰기 <code>@Transactional</code>, 읽기 <code>@Transactional(readOnly = true)</code></td>
+</tr>
+<tr>
+<td>주소 묶기</td>
+<td><code>@RestController</code> + <code>@RequestMapping("/api/posts")</code></td>
+</tr>
+<tr>
+<td>주소 · 본문 받기</td>
+<td><code>@GetMapping("/{id}")</code> + <code>@PathVariable Long id</code>, <code>@RequestBody PostRequest request</code></td>
+</tr>
+<tr>
+<td>201 · 204</td>
+<td><code>ResponseEntity.status(HttpStatus.CREATED).body(response)</code> · <code>ResponseEntity.noContent().build()</code></td>
+</tr>
+<tr>
+<td>관계</td>
+<td><code>@ManyToOne(fetch = FetchType.LAZY)</code> + <code>@JoinColumn(name = "post_id", nullable = false)</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>체크리스트</h2>
+<p>말로 설명할 수 있으면 통과입니다. 오늘 퀴즈는 이 목록에서 나옵니다.</p>
+<ul>
+<li>[ ] Java와 JavaScript의 큰 차이 두 가지(타입 · 클래스)를 말할 수 있다.</li>
+<li>[ ] 글자를 <code>==</code>가 아니라 <code>equals</code>로 비교하는 이유를 말할 수 있다.</li>
+<li>[ ] 필드를 <code>private</code>으로 두고 메서드로만 바꾸게 하는 이유를 말할 수 있다.</li>
+<li>[ ] 인터페이스 타입으로 받으면 좋은 점을 콘센트 비유로 설명할 수 있다.</li>
+<li>[ ] <code>Optional</code>의 <code>orElseThrow</code>가 하는 일을 말할 수 있다.</li>
+<li>[ ] <code>record</code> 한 줄이 자동으로 만들어 주는 것 세 가지를 말할 수 있다.</li>
+<li>[ ] start.spring.io에서 고른 의존성 세 가지와 각각이 하는 일을 말할 수 있다.</li>
+<li>[ ] <code>build.gradle</code>을 고친 뒤 해야 할 일과, Java 코드를 고친 뒤 해야 할 일을 말할 수 있다.</li>
+<li>[ ] 비밀번호를 <code>.env</code>에 두는 이유와, <code>ddl-auto=update</code>가 공부용인 이유를 말할 수 있다.</li>
+<li>[ ] Bean, IoC 컨테이너, 의존성 주입을 각각 한 문장으로 말할 수 있다.</li>
+<li>[ ] <code>required a bean of type ... that could not be found</code> 오류의 원인 두 가지를 말할 수 있다.</li>
+<li>[ ] 직접 <code>new</code> 할 때와 생성자 주입의 차이를 05절의 실행 기록으로 설명할 수 있다.</li>
+<li>[ ] Controller · Service · Repository가 각각 하는 일과 하지 않는 일을 말할 수 있다.</li>
+<li>[ ] Entity를 그대로 응답으로 내보내면 생기는 문제를 예를 들어 말할 수 있다.</li>
+<li>[ ] <code>@Transactional</code>을 Service에 두는 이유를 말할 수 있다.</li>
+<li>[ ] 수정 메서드에 <code>save()</code>가 없어도 DB가 바뀌는 이유와, <code>@Transactional</code>을 지우면 생기는 일을 말할 수 있다.</li>
+<li>[ ] 없는 글을 조회하면 404가 나오는 코드 위치를 찾을 수 있다.</li>
+<li>[ ] 댓글이 달린 글을 지울 때 500이 나는 이유를 말할 수 있다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="08_응용-구현-댓글-기능.html"><span class="lbl">← 이전 절</span>응용 구현 — 댓글 기능을 같은 구조로 붙이기</a><a class="nxt" href="10_실습문제와-힌트.html"><span class="lbl">다음 절 →</span>실습문제와 힌트 — 기본 · 필수</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

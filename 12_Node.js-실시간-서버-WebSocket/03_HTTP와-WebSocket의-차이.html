@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP와 WebSocket의 차이 — 묻고 답하기 vs 열어 둔 통로 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="02_용어-정리.html" data-next="04_Socket.IO로-채팅방-만들기.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">12장 · Node.js 실시간 서버 — WebSocket</span><span class="meta">3 / 8</span><span class="nav-btns"><a class="btn" href="02_용어-정리.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="04_Socket.IO로-채팅방-만들기.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>12장 · Node.js 실시간 서버 — WebSocket</b><a class="" href="01_이-장에서-배우는-것.html">묻지 않아도 바로 알려 주는 서버를 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="cur" href="03_HTTP와-WebSocket의-차이.html">HTTP와 WebSocket의 차이 — 묻고 답하기 vs 열어 둔 통로</a><a class="" href="04_Socket.IO로-채팅방-만들기.html">Socket.IO로 채팅방 서버 만들기</a><a class="" href="05_React-화면과-연결하기.html">React 화면과 연결하기</a><a class="" href="06_구조-예-Spring-API-서버와-Node.js-실시간-서버.html">구조 예 — Spring API 서버 + Node.js 실시간 서버를 함께 쓰기</a><a class="" href="07_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="08_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">12장. Node.js 실시간 서버 — WebSocket</p><h1>HTTP와 WebSocket의 차이 — 묻고 답하기 vs 열어 둔 통로</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 10분</span><span><b>개념 지도</b>WebSocket (03절)</span></div><h2>한 줄 요약</h2>
+<p>HTTP는 <strong>브라우저가 물어야 서버가 답하는</strong> 방식이고, 답하면 그 요청은 끝납니다. 그래서 서버는 새 소식이 생겨도 먼저 알려 줄 수 없습니다. <strong>WebSocket</strong>은 처음에 HTTP 요청 한 번으로 "연결 방식을 바꾸자"고 약속(<code>Upgrade</code> → <code>101 Switching Protocols</code>)한 뒤, <strong>끊을 때까지 열려 있는 통로</strong>로 양쪽이 아무 때나 메시지를 보냅니다. 이 장에서는 WebSocket을 직접 다루지 않고, 그 위에 이벤트 · 방 · 자동 재연결을 더한 <strong>Socket.IO</strong>를 씁니다.</p>
+<blockquote>
+<p>2장 04절의 요청 · 응답, 9장의 Express 서버를 떠올리며 읽습니다. 이 절에는 따라 칠 코드가 없습니다. 04절에서 서버를 만들면서 이 절의 내용을 터미널 출력으로 직접 확인합니다.</p>
+</blockquote>
+<hr />
+<h2>1. HTTP로 채팅을 만들면 — 계속 물어봐야 한다</h2>
+<p>9장 메모 API처럼 HTTP로 채팅을 만든다고 해 봅시다. 메시지 보내기는 쉽습니다. <code>POST /api/messages</code>로 보내면 서버가 저장합니다.</p>
+<p>문제는 <strong>받기</strong>입니다. 지은이 메시지를 보냈다는 사실을 구르미의 브라우저는 어떻게 알까요? HTTP에서 서버는 <strong>요청이 와야만</strong> 응답할 수 있습니다. 서버가 먼저 구르미의 브라우저에 "새 메시지 왔어요"라고 보낼 방법이 없습니다. 그래서 브라우저가 몇 초마다 계속 물어봅니다.</p>
+<pre><code class="language-text">구르미 브라우저 → 서버   GET /api/messages?after=15   &quot;15번 다음 메시지 있어요?&quot;
+서버 → 구르미 브라우저   200 []                          &quot;없어요&quot;
+(3초 뒤)
+구르미 브라우저 → 서버   GET /api/messages?after=15   &quot;있어요?&quot;
+서버 → 구르미 브라우저   200 []                          &quot;없어요&quot;
+(3초 뒤)
+구르미 브라우저 → 서버   GET /api/messages?after=15   &quot;있어요?&quot;
+서버 → 구르미 브라우저   200 [{ &quot;id&quot;: 16, &quot;nickname&quot;: &quot;지은&quot;, ... }]   &quot;있어요!&quot;
+</code></pre>
+<p>이렇게 정해진 간격으로 계속 묻는 방식을 <strong>폴링</strong>(polling)이라고 합니다. <code>fetch</code>를 정해진 시간마다 부르면(<code>setInterval</code>) 쉽게 만들 수 있지만, 두 가지 문제가 있습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>문제</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>늦다</strong></td>
+<td>3초마다 물으면 메시지는 최대 3초 늦게 보인다. 간격을 1초로 줄이면 요청이 세 배가 된다</td>
+</tr>
+<tr>
+<td><strong>헛걸음이 많다</strong></td>
+<td>대부분의 응답이 "없어요"다. 100명이 3초마다 물으면 아무도 말하지 않아도 1분에 2,000번(100명 × 20번) 요청이 간다. 요청마다 헤더도 매번 붙는다</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>비유하면 HTTP는 <strong>택배 조회</strong>입니다. 궁금하면 내가 조회 버튼을 눌러야 하고, 조회할 때마다 "아직 배송 중"이라는 답을 받습니다. 택배사가 먼저 문을 두드려 주지는 않습니다.</p>
+</blockquote>
+<div class="box more">
+<p><strong>롱 폴링</strong>(long polling)은 폴링을 조금 고친 방식입니다. 서버가 "없어요"를 바로 답하지 않고, 새 메시지가 생길 때까지 <strong>응답을 붙잡고 기다렸다가</strong> 답합니다. 헛걸음은 줄지만 메시지마다 요청 · 응답이 한 번씩 새로 오가는 것은 같습니다. Socket.IO는 처음 연결을 이 방식으로 시작하고, 곧 WebSocket으로 바꿉니다(5, 04절 3).</p>
+</div>
+<hr />
+<h2>2. WebSocket — 한 번 연결하면 계속 열려 있다</h2>
+<p><strong>WebSocket</strong>은 브라우저와 서버 사이에 <strong>계속 열려 있는 통로</strong>를 만듭니다. 통로가 열려 있는 동안에는 요청 · 응답의 짝이 없습니다. <strong>양쪽 누구나, 아무 때나</strong> 메시지를 보냅니다. 지은이 말하면 서버는 그 즉시 구르미에게 보냅니다. 구르미의 브라우저는 묻지 않아도 받습니다.</p>
+<figure class="figure">
+<p><img alt="왼쪽 HTTP 칸: 브라우저와 서버 사이에 GET &quot;새 메시지 있어요?&quot; → 200 [] &quot;없어요&quot; → 연결 끝이 3초마다 되풀이된다. 그 사이 지은이 말해도 서버는 먼저 알려 줄 수 없고, 다음 GET에 대한 응답으로 겨우 전달된다. 아래 주황 상자: 늦게 보이고 대부분 헛걸음. 오른쪽 WebSocket 칸: ① GET + Upgrade: websocket ② 101 Switching Protocols 다음에 초록 상자 ③ 열린 연결 안에서 &quot;구르미: 안녕하세요!&quot;가 브라우저에서 서버로, &quot;지은: 반가워요&quot;와 &quot;현우님이 들어왔습니다&quot;가 서버에서 브라우저로 서버가 먼저 보낸다. 아래 초록 상자: 생긴 즉시 도착하고 보낼 것이 있을 때만 보낸다. 맨 아래 표: 누가 먼저 보내나(HTTP는 언제나 브라우저, WebSocket은 양쪽 누구나), 연결(응답하면 끝 / 끊을 때까지 열려 있다), 주소(http · https / ws · wss)" src="img/http_vs_websocket.svg" /></p>
+<figcaption>HTTP는 물을 때마다 연결이 끝나고, WebSocket은 한 번 열면 양쪽이 아무 때나 보냅니다.</figcaption>
+</figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>비교</th>
+<th>HTTP (2 · 7 · 9장)</th>
+<th>WebSocket (이 장)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>누가 먼저 보내나</td>
+<td>언제나 브라우저(요청) → 서버(응답)</td>
+<td>양쪽 누구나, 아무 때나</td>
+</tr>
+<tr>
+<td>연결</td>
+<td>응답하면 그 요청은 끝</td>
+<td>끊을 때까지 계속 열려 있다</td>
+</tr>
+<tr>
+<td>헤더</td>
+<td>요청 · 응답마다 매번</td>
+<td>처음 연결할 때 한 번</td>
+</tr>
+<tr>
+<td>주소</td>
+<td><code>http://</code> · <code>https://</code></td>
+<td><code>ws://</code> · <code>wss://</code></td>
+</tr>
+<tr>
+<td>잘 맞는 일</td>
+<td>글 목록 · 글쓰기 · 로그인처럼 <strong>물으면 답하는</strong> 일</td>
+<td>채팅 · 알림 · 함께 편집하기 · 게임처럼 <strong>바로 알려야 하는</strong> 일</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>비유하면 WebSocket은 <strong>전화 통화</strong>입니다. 한 번 연결되면 끊을 때까지 양쪽이 아무 때나 말할 수 있습니다. 상대가 말하면 바로 들립니다.</p>
+</blockquote>
+<div class="box core">
+<p><strong>WebSocket이 HTTP를 대신하는 것은 아닙니다.</strong> 글 목록을 불러오고 글을 저장하는 일은 지금처럼 HTTP(REST)가 더 단순하고 알맞습니다. WebSocket은 "서버가 먼저 알려야 하는" 일에만 씁니다. 그래서 실제 서비스는 둘을 <strong>함께</strong> 씁니다(06절).</p>
+</div>
+<p>출처: <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API">MDN — WebSocket API</a></p>
+<hr />
+<h2>3. 핸드셰이크 — HTTP로 시작해서 WebSocket으로 바꾼다</h2>
+<p>WebSocket 연결은 <strong>평범한 HTTP 요청 한 번</strong>으로 시작합니다. 브라우저가 "이 연결을 WebSocket으로 바꿔 주세요"라고 요청하고, 서버가 "바꿉니다"라고 답하면 그때부터 같은 연결이 WebSocket 통로가 됩니다. 이 첫인사를 <strong>핸드셰이크</strong>(handshake, 악수)라고 합니다.</p>
+<p>아래는 교안을 만들 때 04절에서 만드는 채팅 서버(<code>localhost:4000</code>)에 WebSocket 연결을 요청하고 받은 <strong>실제 요청과 응답</strong>입니다. 브라우저와 <code>socket.io-client</code>는 이 요청을 알아서 만들어 보내므로, 여러분이 직접 쓸 일은 없습니다.</p>
+<p>요청 (브라우저 → 서버)</p>
+<pre><code class="language-text">GET /socket.io/?EIO=4&amp;transport=websocket HTTP/1.1
+Host: localhost:4000
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
+Sec-WebSocket-Version: 13
+</code></pre>
+<p>응답 (서버 → 브라우저)</p>
+<pre><code class="language-text">HTTP/1.1 101 Switching Protocols
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>줄</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /socket.io/?...</code></td>
+<td>평범한 HTTP <strong>GET</strong> 요청으로 시작한다. <code>/socket.io/</code>는 Socket.IO가 쓰는 주소다</td>
+</tr>
+<tr>
+<td><code>Upgrade: websocket</code></td>
+<td>"이 연결을 <strong>WebSocket으로 바꿔</strong> 주세요"</td>
+</tr>
+<tr>
+<td><code>Connection: Upgrade</code></td>
+<td>"이 연결은 바꾸기용입니다" (<code>Upgrade</code>와 짝으로 쓴다)</td>
+</tr>
+<tr>
+<td><code>Sec-WebSocket-Key</code></td>
+<td>브라우저가 만든 무작위 글자. 서버가 WebSocket을 정말 아는지 확인하는 데 쓴다</td>
+</tr>
+<tr>
+<td><code>Sec-WebSocket-Version: 13</code></td>
+<td>WebSocket 약속의 버전. 지금은 13이다</td>
+</tr>
+<tr>
+<td><code>101 Switching Protocols</code></td>
+<td>"좋아요, <strong>프로토콜을 바꿉니다</strong>." 2장에서 본 200 · 404처럼 상태 코드다. 1로 시작하는 상태 코드는 "정보"를 뜻한다</td>
+</tr>
+<tr>
+<td><code>Sec-WebSocket-Accept</code></td>
+<td>서버가 <code>Sec-WebSocket-Key</code>에 정해진 글자를 붙여 계산한 값. 브라우저가 이 값을 확인하고 나서 연결을 연다</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>101</code> 응답이 끝나면 <strong>같은 연결</strong>이 끊기지 않고 남아 WebSocket 통로가 됩니다. 이후로 오가는 것은 HTTP 요청 · 응답이 아니라 WebSocket <strong>메시지</strong>(프레임)입니다. 위 응답 바로 뒤에 서버가 보낸 첫 메시지는 아래와 같았습니다. 04절 9에서 이 메시지를 다시 봅니다.</p>
+<pre><code class="language-text">0{&quot;sid&quot;:&quot;ezSXKiRgEdDgy0epAAAF&quot;,&quot;upgrades&quot;:[],&quot;pingInterval&quot;:25000,&quot;pingTimeout&quot;:20000,&quot;maxPayload&quot;:1000000}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>주소</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ws://</code></td>
+<td>암호화하지 않은 WebSocket. <code>http://</code>와 짝</td>
+<td>개발할 때 <code>ws://localhost:4000</code></td>
+</tr>
+<tr>
+<td><code>wss://</code></td>
+<td>암호화한 WebSocket. <code>https://</code>와 짝</td>
+<td>배포한 서비스(15장)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>WebSocket도 HTTP로 시작합니다.</strong> 그래서 같은 포트(4000번)에서 Express의 HTTP 요청과 WebSocket 연결을 <strong>함께</strong> 받을 수 있습니다. 04절에서 Express 앱과 Socket.IO를 하나의 HTTP 서버에 붙이는 이유입니다. 그리고 HTTPS 페이지에서는 <code>wss://</code>를 써야 합니다. 암호화한 페이지 안에서 암호화하지 않은 연결을 열면 브라우저가 막습니다.</p>
+</div>
+<p>출처: <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API/Writing_WebSocket_servers">MDN — Writing WebSocket servers (The WebSocket handshake)</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/101">MDN — 101 Switching Protocols</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Protocol_upgrade_mechanism">MDN — Protocol upgrade mechanism</a>. WebSocket의 표준 문서 이름은 <strong>RFC 6455</strong>입니다(MDN 문서가 안내하는 표준).</p>
+<hr />
+<h2>4. 어떤 일에 무엇을 쓰나</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>하고 싶은 일</th>
+<th>알맞은 방식</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>게시글 목록 보기, 글쓰기, 로그인</td>
+<td>HTTP (REST)</td>
+<td>내가 원할 때 묻고 답을 받으면 끝</td>
+</tr>
+<tr>
+<td>채팅, "○○님이 입력 중..."</td>
+<td>WebSocket</td>
+<td>상대가 한 일이 바로 내 화면에 나와야 한다. 양쪽이 계속 주고받는다</td>
+</tr>
+<tr>
+<td>새 댓글 · 새 글 알림</td>
+<td>WebSocket (또는 SSE)</td>
+<td>서버가 먼저 알려야 한다</td>
+</tr>
+<tr>
+<td>하루 한 번 바뀌는 날씨</td>
+<td>HTTP (가끔 다시 불러오기)</td>
+<td>바뀌는 일이 드물어서 연결을 계속 열어 둘 필요가 없다</td>
+</tr>
+<tr>
+<td>주문 상태 확인(가끔)</td>
+<td>HTTP 폴링도 괜찮다</td>
+<td>사용자가 적고 몇 초 늦어도 문제없다면 가장 단순하다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box more">
+<p><strong>SSE</strong>(Server-Sent Events)는 서버 → 브라우저 <strong>한 방향</strong>으로만 계속 보내는 HTTP 기능입니다. 알림 · 진행률처럼 서버만 말하면 되는 일에 씁니다. 챗봇이 답을 글자씩 흘려보내는 화면에도 자주 쓰입니다. 채팅처럼 양쪽이 모두 말해야 하면 WebSocket을 씁니다.</p>
+</div>
+<hr />
+<h2>5. 왜 WebSocket을 직접 쓰지 않고 Socket.IO를 쓰나</h2>
+<p>브라우저에는 <code>new WebSocket("ws://...")</code>이 들어 있고, Node.js 24에도 같은 것이 들어 있습니다. 하지만 WebSocket은 <strong>글자를 주고받는 통로</strong>만 줍니다. 채팅을 만들려면 그 위에 많은 것을 직접 만들어야 합니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>채팅에 필요한 것</th>
+<th>WebSocket만 쓰면</th>
+<th>Socket.IO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>메시지 종류 나누기 ("입장" · "말하기" · "입력 중")</td>
+<td>메시지 안에 종류를 적는 약속을 직접 만든다</td>
+<td><strong>이벤트 이름</strong>으로 나눈다. <code>socket.emit("join", ...)</code>, <code>socket.on("message", ...)</code></td>
+</tr>
+<tr>
+<td>방마다 나눠 보내기</td>
+<td>누가 어느 방인지 목록을 직접 관리한다</td>
+<td><strong>방</strong>(room). <code>socket.join("자유")</code>, <code>io.to("자유").emit(...)</code></td>
+</tr>
+<tr>
+<td>연결이 끊기면 다시 붙기</td>
+<td>직접 만든다</td>
+<td><strong>자동 재연결</strong></td>
+</tr>
+<tr>
+<td>연결이 살아 있는지 확인</td>
+<td>직접 만든다</td>
+<td>주기적인 신호(heartbeat)로 확인</td>
+</tr>
+<tr>
+<td>WebSocket이 막힌 회사 · 학교 네트워크</td>
+<td>연결 실패</td>
+<td><strong>HTTP 롱 폴링으로 대신</strong> 연결한다</td>
+</tr>
+<tr>
+<td>끊긴 사이에 보낸 메시지</td>
+<td>사라진다</td>
+<td>다시 연결될 때까지 모아 두었다 보낸다(buffering)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Socket.IO 공식 문서는 이 기능들을 "WebSocket 위에 더한 기능"으로 소개합니다. 연결 방식도 알아서 고릅니다. 처음에는 어디서나 되는 <strong>HTTP 롱 폴링</strong>으로 연결하고, WebSocket이 되면 곧바로 <strong>WebSocket으로 바꿉니다</strong>(upgrade). 04절에서 서버 터미널에 <code>polling</code> → <code>websocket</code>이 찍히는 것을 직접 봅니다.</p>
+<div class="box core">
+<p><strong>Socket.IO는 WebSocket 그 자체가 아닙니다.</strong> 통로로 WebSocket을 쓰지만, 메시지마다 자기만의 표시(위 3의 <code>0{"sid":...}</code> 앞의 <code>0</code> 같은 것)를 붙이는 <strong>자기만의 약속</strong>이 있습니다. 그래서 <strong>브라우저의 <code>new WebSocket(...)</code>으로는 Socket.IO 서버와 이야기할 수 없고</strong>, 반대로 <code>socket.io-client</code>로는 일반 WebSocket 서버에 접속할 수 없습니다. 서버가 Socket.IO면 클라이언트도 <code>socket.io-client</code>를 씁니다. 04절 9에서 직접 확인합니다.</p>
+</div>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>다른 선택지</th>
+<th>특징</th>
+<th>이 과정에서는</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ws</code> 패키지 (Node.js)</td>
+<td>일반 WebSocket 서버. 가볍고 빠르다. 방 · 재연결은 직접 만든다</td>
+<td>쓰지 않는다</td>
+</tr>
+<tr>
+<td>Spring WebSocket (STOMP)</td>
+<td>Spring 서버에서 WebSocket을 쓴다</td>
+<td>쓰지 않는다. 실시간은 Node가 맡는다(06절)</td>
+</tr>
+<tr>
+<td>다른 언어로 만든 Socket.IO 서버</td>
+<td>Java · Python · Go 등으로 만든 Socket.IO 서버도 있다</td>
+<td>쓰지 않는다</td>
+</tr>
+</tbody>
+</table></div>
+<p>출처: <a href="https://socket.io/docs/v4/">Socket.IO 문서 — Introduction (What Socket.IO is not, Features)</a>, <a href="https://socket.io/docs/v4/how-it-works/">Socket.IO 문서 — How it works</a></p>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>HTTP는 브라우저가 물어야 서버가 답하고, 응답하면 끝난다. 서버는 먼저 알려 줄 수 없어서, 새 소식은 폴링(계속 묻기)으로 알아내야 한다. 폴링은 늦고 헛걸음이 많다.</li>
+<li>WebSocket은 한 번 연결하면 끊을 때까지 열려 있는 양방향 통로다. 양쪽 누구나 아무 때나 보낸다. 주소는 <code>ws://</code> · <code>wss://</code>.</li>
+<li>WebSocket도 HTTP로 시작한다. <code>GET</code> + <code>Upgrade: websocket</code> 요청에 서버가 <code>101 Switching Protocols</code>로 답하면, 같은 연결이 WebSocket 통로가 된다.</li>
+<li>목록 · 저장처럼 묻고 답하는 일은 HTTP, 채팅 · 알림처럼 바로 알려야 하는 일은 WebSocket. 실제 서비스는 둘을 함께 쓴다.</li>
+<li>Socket.IO는 WebSocket 위에 이벤트 이름 · 방 · 자동 재연결 · 롱 폴링 대체를 더한다. 자기만의 약속이 있어서 일반 WebSocket 클라이언트와는 서로 접속할 수 없다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="02_용어-정리.html"><span class="lbl">← 이전 절</span>용어 정리</a><a class="nxt" href="04_Socket.IO로-채팅방-만들기.html"><span class="lbl">다음 절 →</span>Socket.IO로 채팅방 서버 만들기</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

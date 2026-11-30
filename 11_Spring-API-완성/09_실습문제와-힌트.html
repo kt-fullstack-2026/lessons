@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습문제와 힌트 — 기본 · 필수 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="08_정리와-체크리스트.html" data-next="../12_Node.js-실시간-서버-WebSocket/01_이-장에서-배우는-것.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">11장 · Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</span><span class="meta">9 / 9</span><span class="nav-btns"><a class="btn" href="08_정리와-체크리스트.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="../12_Node.js-실시간-서버-WebSocket/01_이-장에서-배우는-것.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>11장 · Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</b><a class="" href="01_이-장에서-배우는-것.html">10장의 게시판 API를 쓸 수 있는 API로 다듬는다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_영속성-컨텍스트-트랜잭션-변경-감지.html">영속성 컨텍스트, 트랜잭션, 변경 감지</a><a class="" href="04_페이징과-정렬.html">페이징과 정렬 — 목록을 쪽으로 나눠 보내기</a><a class="" href="05_입력-검증과-전역-예외-처리.html">DTO 입력 검증(@Valid)과 전역 예외 처리</a><a class="" href="06_Swagger로-API-문서-만들기.html">Swagger(springdoc-openapi)로 API 문서 만들기</a><a class="" href="07_Spring-테스트-맛보기.html">Spring 테스트 맛보기 — @SpringBootTest로 API 하나 확인</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="cur" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수</a></div><div class="md"><p class="chapter-name">11장. Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</p><h1>실습문제와 힌트 — 기본 · 필수</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 30분</span><span><b>개념 지도</b>전체 그림</span></div><p>먼저 <strong>스스로 풀어 봅니다.</strong> 막히면 힌트를 하나씩 펼쳐 봅니다. 해답은 수업 시간에 함께 확인합니다. 문제 1은 기본, 문제 2 · 3은 <strong>필수</strong>입니다. 입문자도 문제 3까지는 꼭 마칩니다. 세 문제 모두 07절까지 마친 <code>C:\workspace\board-api</code>에서 풉니다. 코드를 고칠 때마다 <strong>Rerun</strong>을 누르고, 다 풀면 07절의 <code>PostApiTest</code>를 한 번 돌려 <strong>기존 기능이 망가지지 않았는지</strong> 확인합니다. 13장에서 React 화면을 이 API에 연결하므로, 풀고 난 코드는 지우지 않고 그대로 둡니다. 특히 문제 2 · 3의 코드는 13장이 그대로 씁니다. 다 풀지 못했으면 13장을 시작하기 전에 수업에서 함께 확인한 해답 코드로 맞춰 둡니다.</p>
+<div class="levels">
+<div class="level basic">
+<p>없는 칸으로 정렬하면 500이 아니라 400이 나오게 한다. 예외 처리 메서드 하나 더하기.</p>
+</div>
+<div class="level must">
+<p>댓글 목록도 페이지로 나눈다. 04절을 댓글에 그대로 옮기기.</p>
+</div>
+<div class="level must">
+<p>같은 제목의 글을 막고 409 Conflict로 답한다. 업무 예외 만들기 + 메서드 이름 규칙 + 고치기의 예외 경우. <strong>13장 화면이 이 응답을 쓰므로 모두 풉니다.</strong></p>
+</div>
+</div>
+<p><code>practice.http</code>를 만들어 문제마다 요청을 더해 가며 확인합니다.</p>
+<pre><code class="language-text">@base = http://localhost:8080/api/posts
+</code></pre>
+<hr />
+<h2>문제 1 (기본) — 정렬 오류를 400으로</h2>
+<p>05절 5의 7번 요청 <code>GET /api/posts?sort=abc</code>는 아직 <code>500</code>, <code>"서버에 문제가 생겼습니다"</code>입니다. 사용자가 주소를 잘못 쓴 것이니 <strong>400</strong>이어야 합니다.</p>
+<ul>
+<li>Run 창의 <code>log.error</code> 기록에서 <strong>어떤 예외</strong>가 났는지 찾습니다.</li>
+<li>그 예외를 받는 <code>@ExceptionHandler</code> 메서드를 <code>GlobalExceptionHandler</code>에 더합니다.</li>
+<li>메시지에 <strong>잘못 보낸 칸 이름</strong>을 넣습니다. 그 예외 객체에 <code>getPropertyName()</code> 메서드가 있습니다.</li>
+</ul>
+<p>목표 결과</p>
+<pre><code class="language-text">GET http://localhost:8080/api/posts?sort=abc
+
+HTTP/1.1 400
+Content-Type: application/json
+
+{&quot;status&quot;:400,&quot;message&quot;:&quot;정렬할 수 없는 항목입니다: abc&quot;,&quot;errors&quot;:{}}
+</code></pre>
+<p><code>?sort=title,asc</code>처럼 바른 정렬은 지금처럼 200이어야 합니다.</p>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li><strong>단서는 Run 창에 있습니다.</strong> 05절 5의 7번 요청을 다시 보내고 <code>log.error</code> 기록의 첫 줄을 읽습니다. <code>No property 'abc' found for type 'Post'</code>라는 말과 함께 찍힌 <strong>예외 클래스 이름</strong>(패키지 이름까지)이 이 문제의 열쇠입니다.</li>
+<li><strong>쓸 것</strong>: 그 예외 클래스를 받는 <code>@ExceptionHandler</code> 메서드를 <code>GlobalExceptionHandler</code>에 하나 더합니다. 모양은 05절의 <code>handlePostNotFound</code>와 같고, 상태만 <code>HttpStatus.BAD_REQUEST</code>입니다. 메시지는 <code>"정렬할 수 없는 항목입니다: "</code>에 <code>e.getPropertyName()</code>을 붙여 만들고, 응답 본문은 05절의 <code>ErrorResponse.of(...)</code>로 만듭니다.</li>
+<li><strong>막히기 쉬운 곳</strong>: <code>import</code>의 패키지 이름은 Run 창 기록에 찍힌 <strong>그대로</strong> 씁니다. Spring Data 4부터 이 클래스가 <code>org.springframework.data.core</code>로 옮겨져서, 예전 자료의 <code>org.springframework.data.mapping</code>으로 적으면 컴파일 오류가 납니다. 이 예외도 <code>RuntimeException</code>이지만, Spring이 <strong>더 가까운(구체적인) 예외 종류</strong>의 메서드를 고르므로 <code>handleException(RuntimeException)</code>과 부딪히지 않습니다(05절 4-3). Service · Controller는 고칠 필요가 없습니다.</li>
+<li><strong>확인하는 법</strong>: 두 요청을 보내 아래와 같은지 봅니다. 400 요청 뒤에는 Run 창에 <code>처리하지 못한 예외</code> 기록이 더 이상 남지 않습니다.</li>
+</ol>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>요청</th>
+<th>상태</th>
+<th>응답 본문</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET {{base}}?sort=abc</code></td>
+<td>400</td>
+<td><code>{"status":400,"message":"정렬할 수 없는 항목입니다: abc","errors":{}}</code></td>
+</tr>
+<tr>
+<td><code>GET {{base}}?sort=title,asc&amp;size=1</code></td>
+<td>200</td>
+<td><code>{"content":[{"id":3,"title":"React 복습 (고침)",...}],"page":0,"size":1,"totalElements":32,"totalPages":32,"last":false}</code></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
+<h2>문제 2 (필수) — 댓글 목록 페이징</h2>
+<p>글 하나에 댓글이 수백 개 달릴 수도 있습니다. <code>GET /api/posts/{postId}/comments</code>도 04절처럼 나눠 보냅니다.</p>
+<ul>
+<li>기본은 <strong>20개씩, 쓴 순서(id 오름차순)</strong>입니다. <code>?page=</code> · <code>?size=</code>로 바꿀 수 있습니다.</li>
+<li>응답은 <code>PostPageResponse</code>와 같은 모양의 <code>CommentPageResponse</code>입니다.</li>
+<li>글이 없으면 지금처럼 404입니다.</li>
+<li>Swagger UI에서도 <code>page</code> · <code>size</code> · <code>sort</code>가 세 칸으로 보여야 합니다.</li>
+</ul>
+<p>먼저 3번 글에 댓글 두 개를 더 씁니다(05절 7에서 하나를 써 두었으니 모두 세 개).</p>
+<pre><code class="language-text">### 문제 2. 댓글 하나 더
+POST {{base}}/3/comments
+Content-Type: application/json
+
+{
+  &quot;content&quot;: &quot;둘째 댓글&quot;
+}
+
+### 문제 2. 댓글 하나 더
+POST {{base}}/3/comments
+Content-Type: application/json
+
+{
+  &quot;content&quot;: &quot;셋째 댓글&quot;
+}
+
+### 문제 2. 댓글 목록 (기본)
+GET {{base}}/3/comments
+
+### 문제 2. 댓글 목록 2개씩, 둘째 쪽
+GET {{base}}/3/comments?page=1&amp;size=2
+</code></pre>
+<p>목표 결과 — <code>GET {{base}}/3/comments?page=1&amp;size=2</code></p>
+<pre><code class="language-text">HTTP/1.1 200
+Content-Type: application/json
+
+{
+  &quot;content&quot;: [
+    { &quot;id&quot;: 5, &quot;postId&quot;: 3, &quot;content&quot;: &quot;셋째 댓글&quot;, &quot;createdAt&quot;: &quot;2026-10-18T11:02:59&quot; }
+  ],
+  &quot;page&quot;: 1,
+  &quot;size&quot;: 2,
+  &quot;totalElements&quot;: 3,
+  &quot;totalPages&quot;: 2,
+  &quot;last&quot;: true
+}
+</code></pre>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li><strong>04절의 글 목록 페이징을 댓글에 그대로 옮깁니다.</strong> 04절에서 고친 파일을 순서대로 열어 두고 따라갑니다. 응답 DTO → Repository → Service → Controller 네 곳입니다.</li>
+<li><strong>쓸 것</strong>: <code>comment</code> 패키지에 <code>PostPageResponse</code>의 <code>Post</code>를 <code>Comment</code>로 바꾼 <code>CommentPageResponse</code>를 만듭니다. <code>CommentRepository</code>의 목록 메서드는 <code>Pageable</code>을 받고 <code>Page&lt;Comment&gt;</code>를 돌려주게 바꿉니다(<code>Page&lt;Comment&gt; findByPostId(Long postId, Pageable pageable)</code>). Service는 <code>existsById</code> 검사(없으면 05절의 <code>PostNotFoundException</code>)는 그대로 두고 <code>Page</code>의 <code>map(CommentResponse::from)</code>으로 바꿔 돌려줍니다. Controller는 04절처럼 <code>@ParameterObject @PageableDefault(...) Pageable pageable</code>을 받습니다.</li>
+<li><strong>막히기 쉬운 곳</strong>: 정렬은 이제 <code>Pageable</code>이 정하므로 메서드 이름에서 <code>OrderByIdAsc</code>를 뺍니다. 그 대신 <code>@PageableDefault</code>에 <code>size = 20, sort = "id", direction = Sort.Direction.ASC</code>를 줍니다(글 목록과 달리 <strong>오름차순</strong>). 10장 문제 3의 <code>deleteByPostId</code>는 지우지 않고 그대로 둡니다. 쓰지 않게 된 <code>java.util.List</code> import는 지웁니다. 목록 응답이 <strong>배열에서 객체로</strong> 바뀌므로, 이 API를 쓰는 쪽(13장 화면)은 <code>response.content</code>를 읽게 됩니다.</li>
+<li><strong>확인하는 법</strong>: 기본 요청 <code>GET {{base}}/3/comments</code>는 <code>"page": 0</code>, <code>"size": 20</code>, <code>"totalElements": 3</code>, <code>"totalPages": 1</code>, <code>"last": true</code>이고, <code>content</code>에 댓글 3 · 4 · 5번("검증을 통과한 댓글", "둘째 댓글", "셋째 댓글")이 쓴 순서로 들어 있습니다. <code>?page=1&amp;size=2</code>는 위 목표 결과와 같아야 합니다. Run 창의 댓글 SQL이 <code>order by c1_0.id</code>(오름차순)로 끝나고, Swagger UI에서 <code>page</code> · <code>size</code> · <code>sort</code>가 세 칸으로 보이면 끝입니다.</li>
+</ol>
+</details>
+<hr />
+<h2>문제 3 (필수) — 같은 제목의 글 막기 (409)</h2>
+<div class="box core">
+<p><strong>이 문제가 필수인 이유</strong></p>
+<ul>
+<li><strong>13장이 이 코드를 그대로 씁니다.</strong> 13장 06절 글쓰기 화면과 08절 체크포인트는 "같은 제목이면 409와 안내 문구"를 화면에 보여 줍니다. 이 문제를 건너뛰면 13장에서 같은 제목도 저장되어, 교안과 결과가 달라집니다. 막히면 힌트를 하나씩 펼쳐 보고, 끝내 못 풀었으면 13장을 시작하기 전에 수업에서 함께 확인한 해답 코드로 맞춰 둡니다.</li>
+<li><strong>400과 409를 구별하는 연습입니다.</strong> 400은 "요청 모양이 틀렸다"(빈 제목, 너무 긴 제목)이고, 409는 "모양은 맞지만 지금 데이터와 부딪힌다"(이미 있는 제목)입니다. 05절의 입력 검증과 짝을 이루는, 실제 서비스에서 자주 만나는 상태 코드입니다.</li>
+<li><strong>업무 규칙은 Service에 둔다는 것을 직접 해 봅니다.</strong> 입력 모양은 DTO의 <code>@Valid</code>가, "같은 제목 금지" 같은 규칙은 DB를 봐야 알 수 있으므로 Service가 맡습니다. 10장부터 나눈 계층의 역할을 한 번 더 확인합니다.</li>
+</ul>
+</div>
+<p>게시판 규칙이 하나 생겼습니다. <strong>같은 제목의 글은 두 개 있을 수 없습니다.</strong></p>
+<ul>
+<li>글 쓰기에서 이미 있는 제목이면 <strong>409 Conflict</strong>와 <code>"같은 제목의 글이 이미 있습니다: 연습 글 1"</code>을 돌려줍니다.</li>
+<li>글 고치기도 같습니다. 단, <strong>내 글의 제목을 그대로 두고 내용만</strong> 고치는 것은 되어야 합니다.</li>
+<li>고치기 전에 생각해 봅니다. ① 이 규칙은 어느 계층에 두나? ② 고치기에서 "내 글은 빼고" 찾으려면 Repository 메서드 이름을 어떻게 짓나? ③ 409를 돌려주는 코드는 어디에 쓰나?</li>
+</ul>
+<pre><code class="language-text">### 문제 3. 같은 제목으로 쓰기
+POST {{base}}
+Content-Type: application/json
+
+{
+  &quot;title&quot;: &quot;연습 글 1&quot;,
+  &quot;content&quot;: &quot;제목이 겹친다&quot;
+}
+
+### 문제 3. 다른 글을 같은 제목으로 고치기
+PUT {{base}}/4
+Content-Type: application/json
+
+{
+  &quot;title&quot;: &quot;연습 글 1&quot;,
+  &quot;content&quot;: &quot;제목이 겹친다&quot;
+}
+
+### 문제 3. 내 글은 제목 그대로 내용만 고치기
+PUT {{base}}/4
+Content-Type: application/json
+
+{
+  &quot;title&quot;: &quot;Spring과 react 연결 준비&quot;,
+  &quot;content&quot;: &quot;13장에서 화면을 붙인다&quot;
+}
+
+### 문제 3. 새 제목은 된다
+POST {{base}}
+Content-Type: application/json
+
+{
+  &quot;title&quot;: &quot;검증과 예외 처리 정리&quot;,
+  &quot;content&quot;: &quot;11장 05절&quot;
+}
+</code></pre>
+<p>목표 결과</p>
+<pre><code class="language-text">POST 같은 제목으로 쓰기           → 409, {&quot;status&quot;:409,&quot;message&quot;:&quot;같은 제목의 글이 이미 있습니다: 연습 글 1&quot;,&quot;errors&quot;:{}}
+PUT 다른 글을 같은 제목으로       → 409, 위와 같다
+PUT 내 글은 제목 그대로           → 200
+POST 새 제목                      → 201
+</code></pre>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li><strong>먼저 생각하기 (질문 ①③)</strong>: "같은 제목은 안 된다"는 DB를 찾아봐야 아는 <strong>업무 규칙</strong>이므로 Service에 둡니다(10장 06절 1). <code>@Valid</code>는 한 요청만 보고 판단할 수 있는 규칙(빈 칸, 길이)용입니다. Service는 예외를 <strong>던지기만</strong> 하고, 409라는 숫자는 <code>GlobalExceptionHandler</code>에만 둡니다(05절의 원칙).</li>
+<li><strong>쓸 것</strong>: 05절의 <code>PostNotFoundException</code>과 같은 모양으로 <code>post</code> 패키지에 <code>DuplicateTitleException</code>을 만들고, 생성자에서 <code>"같은 제목의 글이 이미 있습니다: " + title</code>을 메시지로 넘깁니다. <code>PostRepository</code>에는 "있는지만" 묻는 메서드를 이름 규칙으로 두 개 더합니다. 쓰기용은 <code>existsByTitle</code>이고, 고치기용(질문 ②)은 "제목이 같고 번호가 <strong>이 번호가 아닌</strong>"이라는 뜻으로 <code>Title</code> + <code>And</code> + <code>IdNot</code>을 이어 짓습니다. <code>GlobalExceptionHandler</code>에는 <code>HttpStatus.CONFLICT</code>로 답하는 메서드를 문제 1과 같은 모양으로 더합니다.</li>
+<li><strong>막히기 쉬운 곳</strong>: 고치기에서 그냥 <code>existsByTitle</code>을 쓰면 <strong>내 글 자신</strong>이 걸려서 "제목 그대로 내용만 고치기"까지 409가 납니다. 그래서 고치기는 <code>IdNot</code> 쪽을 씁니다. 검사 위치는 <code>create</code>는 맨 앞, <code>update</code>는 <code>getPost(id)</code>로 글을 찾은 <strong>다음</strong>, <code>post.update(...)</code>를 부르기 <strong>전</strong>입니다. 그러면 409가 날 때 글은 바뀌지 않고, 예외로 트랜잭션도 롤백됩니다(03절).</li>
+<li><strong>확인하는 법</strong>: 문제의 네 요청을 보내 아래와 같은지 봅니다. Run 창에서 고치기 검사가 <code>where p1_0.title=? and p1_0.id&lt;&gt;? fetch first ? rows only</code>로 찍히면 "내 글은 빼고, 하나만 찾으면 멈추는" 검사가 된 것입니다.</li>
+</ol>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>요청</th>
+<th>상태</th>
+<th>응답 본문</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>같은 제목으로 쓰기</td>
+<td>409</td>
+<td><code>{"status":409,"message":"같은 제목의 글이 이미 있습니다: 연습 글 1","errors":{}}</code></td>
+</tr>
+<tr>
+<td>다른 글을 같은 제목으로 고치기</td>
+<td>409</td>
+<td>위와 같다</td>
+</tr>
+<tr>
+<td>내 글은 제목 그대로 내용만 고치기</td>
+<td>200</td>
+<td><code>{"id":4,"title":"Spring과 react 연결 준비","content":"13장에서 화면을 붙인다","createdAt":"2026-10-18T10:52:49"}</code></td>
+</tr>
+<tr>
+<td>새 제목은 된다</td>
+<td>201</td>
+<td><code>{"id":36,"title":"검증과 예외 처리 정리","content":"11장 05절","createdAt":"2026-10-18T11:03:02"}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>두 사람이 <strong>동시에</strong> 같은 제목으로 쓰면 둘 다 검사를 통과할 수 있습니다. 이것까지 막으려면 DB에 <code>UNIQUE</code> 제약을 겁니다. 이 장면은 17장 04절에서 테스트로 직접 재현하고 <code>UNIQUE</code> 제약으로 막습니다. 동시성 문제의 원리는 20장에서 다룹니다.</p>
+</details></div></div><div class="pager"><a class="prv" href="08_정리와-체크리스트.html"><span class="lbl">← 이전 절</span>정리와 체크리스트</a><a class="nxt" href="../12_Node.js-실시간-서버-WebSocket/01_이-장에서-배우는-것.html"><span class="lbl">다음 절 →</span>묻지 않아도 바로 알려 주는 서버를 만든다</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

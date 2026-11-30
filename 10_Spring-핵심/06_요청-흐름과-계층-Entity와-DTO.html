@@ -1,0 +1,261 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>요청 흐름과 계층 — Controller · Service · Repository, Entity와 DTO — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="05_IoC-컨테이너와-의존성-주입.html" data-next="07_따라하기-게시판-CRUD-API.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">10장 · Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</span><span class="meta">6 / 10</span><span class="nav-btns"><a class="btn" href="05_IoC-컨테이너와-의존성-주입.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="07_따라하기-게시판-CRUD-API.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>10장 · Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</b><a class="" href="01_이-장에서-배우는-것.html">같은 게시판 API를 Java와 Spring으로 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_Java-핵심-요약.html">Java 핵심 요약 — JavaScript와 비교하며</a><a class="" href="04_Spring-Boot-프로젝트-만들기와-DB-연결.html">Spring Boot 프로젝트 만들기와 PostgreSQL 연결</a><a class="" href="05_IoC-컨테이너와-의존성-주입.html">IoC 컨테이너와 의존성 주입 — new는 Spring이 한다</a><a class="cur" href="06_요청-흐름과-계층-Entity와-DTO.html">요청 흐름과 계층 — Controller · Service · Repository, Entity와 DTO</a><a class="" href="07_따라하기-게시판-CRUD-API.html">따라하기 — 게시판 CRUD API</a><a class="" href="08_응용-구현-댓글-기능.html">응용 구현 — 댓글 기능을 같은 구조로 붙이기</a><a class="" href="09_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="10_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수</a></div><div class="md"><p class="chapter-name">10장. Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</p><h1>요청 흐름과 계층 — Controller · Service · Repository, Entity와 DTO</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간</span><span><b>개념 지도</b>06 계층 · DTO</span></div><h2>한 줄 요약</h2>
+<p>요청 하나를 <strong>세 칸</strong>이 나눠 처리합니다. <strong>Controller</strong>는 받고 답하고, <strong>Service</strong>는 업무 규칙과 트랜잭션을 맡고, <strong>Repository</strong>는 DB와 이야기합니다. 칸 사이로 오가는 값도 나눕니다. 밖과는 <strong>DTO</strong>(record)로, 안에서는 <strong>Entity</strong>로 주고받습니다. 이렇게 나누는 이유는 하나입니다. <strong>고칠 곳을 한 군데로 모으기 위해서</strong>입니다.</p>
+<blockquote>
+<p>이 절은 07절에서 만들 코드의 <strong>설계도</strong>입니다. 코드 조각은 읽기만 하고, 직접 치는 것은 07절에서 합니다.</p>
+</blockquote>
+<hr />
+<h2>1. 식당으로 보는 세 칸</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>계층</th>
+<th>식당에서</th>
+<th>하는 일</th>
+<th>하지 않는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Controller</strong></td>
+<td>홀 직원</td>
+<td>주문(요청)을 받아 주방에 넘기고, 음식(응답)을 낸다. 주문서 모양(주소 · 메서드 · 상태 코드)을 안다</td>
+<td>요리하지 않는다. DB를 모른다</td>
+</tr>
+<tr>
+<td><strong>Service</strong></td>
+<td>주방장</td>
+<td>레시피(업무 규칙)대로 요리한다. "글이 없으면 404", "수정은 찾은 뒤 바꾼다"</td>
+<td>손님(HTTP)을 직접 상대하지 않는다</td>
+</tr>
+<tr>
+<td><strong>Repository</strong></td>
+<td>창고 담당</td>
+<td>재료(데이터)를 넣고 꺼낸다</td>
+<td>맛(규칙)을 정하지 않는다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>한 계층은 한 가지 일만 합니다.</strong> Controller에 DB 코드가 들어가거나, Repository에 업무 규칙이 들어가면 "이 규칙은 어디서 고치지?"를 매번 찾아 헤매야 합니다. 거꾸로, 칸이 나뉘어 있으면 "상태 코드가 이상하다 → Controller", "규칙이 틀렸다 → Service", "SQL이 이상하다 → Repository"처럼 <strong>찾아갈 곳이 정해집니다.</strong></p>
+</div>
+<hr />
+<h2>2. 9장 Express 코드와 비교하기</h2>
+<p>9장 10절의 핸들러 하나에는 세 칸의 일이 <strong>한데 섞여</strong> 있었습니다.</p>
+<pre><code class="language-ts">router.get(&quot;/:id&quot;, async (req, res) =&gt; {
+  const id = parseId(req.params.id);                                         // ① 요청 받기
+  const result = await pool.query&lt;MemoRow&gt;(&quot;SELECT * FROM memos WHERE id = $1&quot;, [id]); // ③ DB
+  const row = result.rows[0];
+  if (!row) {                                                                // ② 업무 규칙
+    res.status(404).json({ message: &quot;메모를 찾을 수 없습니다&quot; });
+    return;
+  }
+  res.json(toMemo(row));                                                     // ① 응답 + DTO로 바꾸기
+});
+</code></pre>
+<p>07절에서 같은 일(글 하나 보기)을 Spring으로 나누면 이렇게 됩니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>칸</th>
+<th>Spring 코드 (07절)</th>
+<th>9장의 같은 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Controller</td>
+<td><code>@GetMapping("/{id}")</code> <code>public PostResponse findById(@PathVariable Long id)</code></td>
+<td><code>router.get("/:id", ...)</code>, <code>req.params.id</code>, <code>res.json(...)</code></td>
+</tr>
+<tr>
+<td>Service</td>
+<td><code>postRepository.findById(id).orElseThrow(() -&gt; 404 예외)</code> → <code>PostResponse.from(post)</code></td>
+<td><code>if (!row) { res.status(404)... }</code>, <code>toMemo(row)</code></td>
+</tr>
+<tr>
+<td>Repository</td>
+<td><code>interface PostRepository extends JpaRepository&lt;Post, Long&gt;</code> (메서드는 Spring이 만든다)</td>
+<td><code>pool.query("SELECT ... WHERE id = $1")</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>메모 API 정도 크기에서는 9장처럼 한 함수에 써도 괜찮습니다. 하지만 게시판에 댓글 · 좋아요 · 로그인 · 알림이 붙으면, 한 함수가 수백 줄이 됩니다. Spring 프로젝트가 처음부터 칸을 나누는 이유입니다.</p>
+<hr />
+<h2>3. 요청 하나가 지나가는 순서</h2>
+<p><code>GET /api/posts/1</code> 요청이 들어오면 아래 순서로 지나갑니다. 01절 그림의 파란 화살표와 주황 점선 화살표입니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>순서</th>
+<th>어디서</th>
+<th>무슨 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Tomcat</td>
+<td>8080번으로 온 요청을 받아 Spring에 넘긴다</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Spring</td>
+<td>주소 · 메서드를 보고 <code>@GetMapping("/{id}")</code>이 붙은 <code>PostController.findById</code>를 고른다. <code>{id}</code>의 <code>"1"</code>을 <code>Long</code> 1로 바꿔 넣는다</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>PostController</code></td>
+<td><code>postService.findById(1)</code>을 부른다</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>PostService</code></td>
+<td>트랜잭션을 시작하고 <code>postRepository.findById(1)</code>을 부른다</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>PostRepository</code></td>
+<td>JPA가 <code>select ... from posts where id=?</code> SQL을 만들어 PostgreSQL에 보낸다</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>PostService</code></td>
+<td>받은 <code>Post</code>(Entity)를 <code>PostResponse</code>(DTO)로 바꿔 돌려준다. 없으면 404 예외를 던진다</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Spring</td>
+<td><code>PostResponse</code>를 JSON으로 바꿔 200과 함께 응답한다. 예외가 왔으면 404 JSON으로 응답한다</td>
+</tr>
+</tbody>
+</table></div>
+<p>7번에서 객체를 JSON으로 바꾸는 일은 Spring Boot에 들어 있는 <strong>Jackson</strong> 라이브러리가 합니다. record의 <code>title()</code> → JSON의 <code>"title"</code>처럼 <strong>이름을 그대로</strong> 씁니다. 그래서 Java 필드 이름을 <code>createdAt</code>으로 지으면 JSON도 9장 08절 규칙대로 <code>"createdAt"</code>(camelCase)이 됩니다.</p>
+<hr />
+<h2>4. Entity와 DTO</h2>
+<figure class="figure">
+<p><img alt="위쪽 들어올 때: 요청 본문 JSON(title, content)이 PostRequest(record, 받을 칸만)로 바뀌고, Service에서 new Post(title, content)로 Entity를 만들어 Repository를 거쳐 INSERT된다. 아래쪽 나갈 때: posts 테이블 한 줄(id, title, content, created_at)이 Post Entity(id, title, content, createdAt)가 되고, PostResponse.from(post)로 PostResponse(record)가 되어 응답 JSON(id, title, content, createdAt)으로 나간다. 세로 점선은 Controller, Service, Repository 경계. 맨 아래에 Entity는 안에서만, 바깥과는 DTO로 주고받는다" src="img/entity_dto.svg" /></p>
+<figcaption>들어올 때는 PostRequest → Post, 나갈 때는 Post → PostResponse. Entity(`Post`)는 Service와 Repository 사이에서만 오갑니다.</figcaption>
+</figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Entity (<code>Post</code>)</th>
+<th>DTO (<code>PostRequest</code>, <code>PostResponse</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>무엇</td>
+<td>DB 테이블 한 줄과 <strong>짝</strong>인 클래스</td>
+<td>밖과 <strong>주고받는</strong> 값 상자</td>
+</tr>
+<tr>
+<td>만드는 법</td>
+<td><code>@Entity</code>를 붙인 일반 클래스</td>
+<td><code>record</code></td>
+</tr>
+<tr>
+<td>사는 곳</td>
+<td>Service ↔ Repository ↔ DB</td>
+<td>클라이언트 ↔ Controller ↔ Service</td>
+</tr>
+<tr>
+<td>바뀌나</td>
+<td>값을 바꾸는 메서드(<code>update</code>)가 있다</td>
+<td>한 번 만들면 그대로 (record는 <code>final</code>)</td>
+</tr>
+<tr>
+<td>9장에서는</td>
+<td><code>MemoRow</code> (DB 모양 그대로)</td>
+<td><code>Memo</code> (API 모양), <code>toMemo()</code>가 바꿔 줬다</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>왜 Entity를 그대로 내보내지 않을까요?</strong> 나중에 회원 Entity에 <code>password</code> 필드가 생겼다고 해 봅시다. Controller가 Entity를 그대로 돌려주면 비밀번호도 <strong>JSON에 실려 나갑니다.</strong> DTO를 쓰면 내보낼 칸을 <code>record</code>에 <strong>직접 고른</strong> 것만 나가므로 이런 사고가 나지 않습니다. 들어올 때도 같습니다. <code>PostRequest</code>에는 <code>title</code>과 <code>content</code>만 있으니, 누가 요청 본문에 <code>"id": 999</code>를 넣어 보내도 번호를 바꿀 수 없습니다.</p>
+<div class="box core">
+<p><strong>Entity는 안에서만, 바깥과는 DTO로 주고받는다.</strong> Controller의 매개변수와 반환 타입에는 DTO만 씁니다. Entity를 DTO로 바꾸는 일은 Service가 합니다(<code>PostResponse.from(post)</code>).</p>
+</div>
+<hr />
+<h2>5. 트랜잭션은 Service에</h2>
+<p><strong>트랜잭션은 여러 DB 작업을 한 묶음으로 처리하는 것</strong>입니다. 은행 이체를 떠올려 봅니다. "내 통장에서 빼기"와 "친구 통장에 넣기"는 <strong>둘 다 성공하거나 둘 다 취소</strong>되어야 합니다. 하나만 되면 돈이 사라집니다.</p>
+<p>글 수정도 ① 글을 찾고 ② 내용을 바꾸는 두 단계입니다. 08절 댓글 쓰기는 ① 글이 있는지 확인하고 ② 댓글을 저장합니다. "이 일은 몇 단계로 이루어진다"를 아는 곳은 <strong>Service</strong>입니다. 그래서 <code>@Transactional</code>은 Service 메서드에 붙입니다.</p>
+<pre><code class="language-java">@Transactional                       // 이 메서드 전체가 트랜잭션 하나
+public PostResponse update(Long id, PostRequest request) { ... }
+
+@Transactional(readOnly = true)      // 읽기만 하는 트랜잭션
+public PostResponse findById(Long id) { ... }
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>이름표</th>
+<th>언제</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@Transactional</code></td>
+<td>만들기 · 고치기 · 지우기</td>
+<td>메서드가 끝나면 <strong>확정</strong>(commit), 중간에 예외가 나면 <strong>모두 취소</strong>(rollback)</td>
+</tr>
+<tr>
+<td><code>@Transactional(readOnly = true)</code></td>
+<td>목록 · 하나 보기</td>
+<td>읽기만 한다고 알려 준다. 바꾼 값을 DB에 보내지 않는다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>6. 변경 감지 — 수정할 때 <code>save()</code>가 없는 이유</h2>
+<p>07절의 수정 코드에는 저장하는 줄이 없습니다.</p>
+<pre><code class="language-java">@Transactional
+public PostResponse update(Long id, PostRequest request) {
+    Post post = getPost(id);                              // ① 찾기
+    post.update(request.title(), request.content());      // ② 객체 값만 바꾸기
+    return PostResponse.from(post);                       // save()가 없다!
+}
+</code></pre>
+<p>그런데도 DB가 바뀝니다. JPA는 트랜잭션 안에서 찾은 Entity를 <strong>기억해 두었다가</strong>, 트랜잭션이 끝날 때 처음 모습과 비교해 <strong>바뀐 것이 있으면 <code>UPDATE</code>를 알아서 보냅니다.</strong> 이것을 <strong>변경 감지</strong>(dirty checking)라고 합니다. "dirty"는 "손때가 묻었다(바뀌었다)"는 뜻입니다.</p>
+<p>07절 실행 기록에서 직접 확인합니다. 수정 요청 하나에 SQL이 두 줄 나갑니다.</p>
+<pre><code class="language-text">Hibernate: select p1_0.id,p1_0.content,p1_0.created_at,p1_0.title from posts p1_0 where p1_0.id=?
+Hibernate: update posts set content=?,created_at=?,title=? where id=?
+</code></pre>
+<div class="box core">
+<p><strong>변경 감지는 쓰기 트랜잭션 안에서만 일어납니다.</strong> <code>update</code> 메서드의 <code>@Transactional</code>을 지우면 어떻게 될까요? 이 교안을 만들 때 실제로 지우고 수정 요청을 보내 보았습니다. 응답 JSON에는 바뀐 제목이 나왔지만, 실행 기록에는 <code>select</code> 한 줄만 있고 <strong><code>update</code>가 없었습니다.</strong> 다시 조회하니 DB에는 옛 제목이 그대로였습니다. 객체만 바뀌고 DB는 안 바뀐 것입니다. 변경 감지가 어떻게 동작하는지(영속성 컨텍스트)는 <strong>11장 03절</strong>에서 자세히 봅니다.</p>
+</div>
+<hr />
+<h2>7. 패키지는 기능별로</h2>
+<p>07 · 08절 코드는 아래처럼 <strong>기능(글 · 댓글)마다 패키지 하나</strong>에 모읍니다. 글 기능을 고칠 때 <code>post</code> 패키지만 열면 됩니다.</p>
+<pre><code class="language-text">com.example.board
+├─ BoardApiApplication.java
+├─ post/        (07절)
+│  ├─ Post.java              Entity
+│  ├─ PostRepository.java    Repository
+│  ├─ PostRequest.java       DTO (받기)
+│  ├─ PostResponse.java      DTO (내보내기)
+│  ├─ PostService.java       Service
+│  └─ PostController.java    Controller
+└─ comment/     (08절)
+   └─ Comment... 같은 여섯 파일
+</code></pre>
+<blockquote>
+<p>회사에 따라 <code>controller</code> · <code>service</code> · <code>repository</code>처럼 <strong>계층별</strong>로 패키지를 나누기도 합니다. 둘 다 흔합니다. 이 과정은 기능별로 나눕니다.</p>
+</blockquote>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>Controller는 받고 답하기, Service는 업무 규칙과 트랜잭션, Repository는 DB. 한 계층은 한 가지 일만 한다.</li>
+<li>요청은 Controller → Service → Repository → DB, 응답은 거꾸로. 객체 ↔ JSON 변환은 Spring(Jackson)이 이름 그대로 한다.</li>
+<li>Entity는 안에서만, 바깥과는 DTO(record)로. 내보낼 칸 · 받을 칸을 DTO에서 고른다.</li>
+<li><code>@Transactional</code>은 Service에. 쓰기는 <code>@Transactional</code>, 읽기는 <code>@Transactional(readOnly = true)</code>.</li>
+<li>트랜잭션 안에서 Entity 값을 바꾸면 끝날 때 JPA가 <code>UPDATE</code>를 보낸다(변경 감지). 그래서 수정에 <code>save()</code>가 없다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="05_IoC-컨테이너와-의존성-주입.html"><span class="lbl">← 이전 절</span>IoC 컨테이너와 의존성 주입 — new는 Spring이 한다</a><a class="nxt" href="07_따라하기-게시판-CRUD-API.html"><span class="lbl">다음 절 →</span>따라하기 — 게시판 CRUD API</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

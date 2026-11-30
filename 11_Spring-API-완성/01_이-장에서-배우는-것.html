@@ -1,0 +1,244 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10장의 게시판 API를 쓸 수 있는 API로 다듬는다 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="../10_Spring-핵심/10_실습문제와-힌트.html" data-next="02_용어-정리.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">11장 · Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</span><span class="meta">1 / 9</span><span class="nav-btns"><a class="btn" href="../10_Spring-핵심/10_실습문제와-힌트.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="02_용어-정리.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>11장 · Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</b><a class="cur" href="01_이-장에서-배우는-것.html">10장의 게시판 API를 쓸 수 있는 API로 다듬는다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_영속성-컨텍스트-트랜잭션-변경-감지.html">영속성 컨텍스트, 트랜잭션, 변경 감지</a><a class="" href="04_페이징과-정렬.html">페이징과 정렬 — 목록을 쪽으로 나눠 보내기</a><a class="" href="05_입력-검증과-전역-예외-처리.html">DTO 입력 검증(@Valid)과 전역 예외 처리</a><a class="" href="06_Swagger로-API-문서-만들기.html">Swagger(springdoc-openapi)로 API 문서 만들기</a><a class="" href="07_Spring-테스트-맛보기.html">Spring 테스트 맛보기 — @SpringBootTest로 API 하나 확인</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수</a></div><div class="md"><p class="chapter-name">11장. Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</p><h1>10장의 게시판 API를 쓸 수 있는 API로 다듬는다</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>20분</span><span><b>개념 지도</b>전체 그림</span></div><h2>한 줄 요약</h2>
+<p>10장에서 만든 게시판 API는 <strong>돌아가기는</strong> 합니다. 하지만 글이 천 개가 되면 목록 한 번에 천 개를 보내고, 빈 제목도 그대로 저장하고, 실수한 요청에 500과 SQL 오류 문장을 돌려줍니다. 이 장에서는 같은 <code>board-api</code> 프로젝트를 이어서 <strong>영속성 컨텍스트와 변경 감지</strong>의 원리를 확인하고, <strong>페이징과 정렬</strong>, <strong>입력 검증(<code>@Valid</code>)</strong>, <strong>전역 예외 처리</strong>, <strong>Swagger 문서</strong>, <strong>테스트 맛보기</strong>를 차례로 붙입니다.</p>
+<blockquote>
+<p>새 프로젝트를 만들지 않습니다. 10장 <code>C:\workspace\board-api</code>를 그대로 열어 고쳐 나갑니다.</p>
+</blockquote>
+<hr />
+<h2>1. 전체 그림</h2>
+<figure class="figure">
+<p><img alt="가운데 board-api 상자 안에 PostController, PostService, PostRepository가 왼쪽에서 오른쪽으로 놓이고 파란 화살표로 이어져 오른쪽 PostgreSQL board_db에 닿는다. Controller에는 @Valid로 입력 검사(05), Pageable 받기(04), @Tag · @Operation(06), Service에는 @Transactional, 변경 감지로 수정(03), 없으면 예외 던지기(05), Repository에는 findAll(pageable), Page를 돌려준다, limit · count SQL(04)이 적혀 있다. Service와 Repository 아래에 보라 점선 상자로 영속성 컨텍스트(03)가 있다. Controller와 Service에서 주황 점선 화살표가 아래 GlobalExceptionHandler(05) 상자로 내려가고, 이 상자에서 왼쪽 요청을 보내는 쪽으로 오류 응답이 나간다. 그 아래 회색 springdoc-openapi(06) 상자가 /v3/api-docs와 /swagger-ui/index.html을 만든다. 왼쪽 요청을 보내는 쪽에는 .http 파일, Swagger UI, 테스트 코드(MockMvc, 07절)가 있고, 맨 아래에 03~07절 띠가 있다" src="img/api_overview.svg" /></p>
+<figcaption>10장의 Controller → Service → Repository 흐름은 그대로입니다. 각 칸에 기능이 하나씩 더해지고, 오류는 한곳(GlobalExceptionHandler)으로 모입니다.</figcaption>
+</figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>그림의 칸</th>
+<th>이 장에서 더하는 것</th>
+<th>해결하는 문제</th>
+<th>배우는 절</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>영속성 컨텍스트</td>
+<td>원리 확인 (코드는 거의 그대로)</td>
+<td>"수정에 <code>save()</code>가 없는데 왜 DB가 바뀌지?"</td>
+<td>03절</td>
+</tr>
+<tr>
+<td>Repository · Controller</td>
+<td><code>Pageable</code>, <code>Page&lt;Post&gt;</code>, <code>PostPageResponse</code></td>
+<td>글이 많아도 한 번에 10개씩만 보낸다</td>
+<td>04절</td>
+</tr>
+<tr>
+<td>Controller (DTO)</td>
+<td><code>@NotBlank</code> · <code>@Size</code> + <code>@Valid</code></td>
+<td>빈 제목 · 너무 긴 제목을 400으로 막는다</td>
+<td>05절</td>
+</tr>
+<tr>
+<td>GlobalExceptionHandler</td>
+<td><code>@RestControllerAdvice</code>, <code>ErrorResponse</code></td>
+<td>오류 응답을 늘 같은 모양으로 보낸다</td>
+<td>05절</td>
+</tr>
+<tr>
+<td>springdoc-openapi</td>
+<td>의존성 하나 + <code>@Tag</code> · <code>@Operation</code></td>
+<td>프런트엔드 개발자에게 API 설명서를 준다</td>
+<td>06절</td>
+</tr>
+<tr>
+<td>테스트 코드</td>
+<td><code>@SpringBootTest</code> + <code>MockMvc</code></td>
+<td>손으로 보내던 요청을 코드로 확인한다</td>
+<td>07절</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>2. 10장 코드에서 무엇이 바뀌나</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>파일</th>
+<th>10장 끝</th>
+<th>11장 끝</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>build.gradle</code></td>
+<td>Web · JPA · PostgreSQL</td>
+<td><strong>+ validation, + springdoc-openapi</strong></td>
+</tr>
+<tr>
+<td><code>application.properties</code></td>
+<td>DB 연결 · JPA 설정</td>
+<td><strong>+ 목록 크기 최대값</strong> (<code>max-page-size</code>)</td>
+</tr>
+<tr>
+<td><code>PostRepository</code></td>
+<td><code>findAllByOrderByIdDesc()</code> 등 <code>List</code>를 돌려주는 메서드</td>
+<td><code>Page&lt;Post&gt;</code>를 돌려주는 메서드 (정렬은 요청이 정한다)</td>
+</tr>
+<tr>
+<td><code>PostService</code></td>
+<td>목록은 <code>List&lt;PostResponse&gt;</code>, 404는 <code>ResponseStatusException</code></td>
+<td>목록은 <code>PostPageResponse</code>, 404는 <strong><code>PostNotFoundException</code></strong></td>
+</tr>
+<tr>
+<td><code>PostController</code></td>
+<td><code>@RequestBody</code>만</td>
+<td><strong><code>@Valid</code></strong>, <code>Pageable</code>, Swagger 설명</td>
+</tr>
+<tr>
+<td><code>PostRequest</code> · <code>CommentRequest</code></td>
+<td>값만 담는 record</td>
+<td><strong>검증 이름표</strong>(<code>@NotBlank</code>, <code>@Size</code>)</td>
+</tr>
+<tr>
+<td>새 파일</td>
+<td>—</td>
+<td><code>PostPageResponse</code>, <code>PostNotFoundException</code>, <code>common/ErrorResponse</code>, <code>common/GlobalExceptionHandler</code>, 테스트 <code>PostApiTest</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>3. 이 장이 이 과정에서 하는 역할</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>이 장에서 배우는 것</th>
+<th>나중에 다시 쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>영속성 컨텍스트 · 변경 감지</td>
+<td>19장 JPA 연관 관계와 N+1(같은 원리 위에서 SQL 수를 줄인다)</td>
+</tr>
+<tr>
+<td>페이징 응답 모양(<code>content</code>, <code>page</code>, <code>last</code> 등)</td>
+<td><strong>13장</strong>: React 목록 화면의 "다음 쪽" 버튼이 이 칸을 읽는다</td>
+</tr>
+<tr>
+<td>입력 검증 · <code>ErrorResponse</code></td>
+<td>13장 글쓰기 화면에서 <code>errors.title</code> 같은 칸을 읽어 오류를 보여 줄 수 있다. 18장 회원가입 검증</td>
+</tr>
+<tr>
+<td>전역 예외 처리</td>
+<td>18장 로그인 실패(401) · 권한 없음(403)도 같은 모양으로 더한다</td>
+</tr>
+<tr>
+<td>Swagger 문서</td>
+<td>해커톤 · 기본 프로젝트에서 프런트엔드와 API를 맞출 때</td>
+</tr>
+<tr>
+<td>테스트 맛보기</td>
+<td>17장 테스트 전략, 15장 CI에서 테스트 자동 실행</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>4. 이 장에서 손으로 익힐 것과 나중에 찾아볼 것</h2>
+<div class="box impl">
+<p><strong>손으로 익힐 것</strong>: <code>@Transactional</code>과 <code>readOnly</code>, 변경 감지를 실행 기록으로 확인하기, <code>Pageable</code> · <code>@PageableDefault</code>, <code>Page&lt;Post&gt;</code>와 <code>page.map(...)</code>, 페이지 응답 record, <code>?page=&amp;size=&amp;sort=</code>, <code>@NotBlank</code> · <code>@Size</code> · <code>@Valid</code>, <code>@RestControllerAdvice</code> · <code>@ExceptionHandler</code>, 사용자 정의 예외(<code>extends RuntimeException</code>), <code>ErrorResponse</code> record, springdoc 의존성과 <code>/swagger-ui/index.html</code>, <code>@SpringBootTest</code> + <code>MockMvc</code></p>
+</div>
+<div class="box more">
+<p><strong>필요할 때 찾아볼 것</strong>: 영속성 컨텍스트의 다른 상태(준영속 · 삭제)와 <code>flush()</code> 직접 부르기, 트랜잭션 전파(<code>propagation</code>) · 격리 수준, <code>Slice</code>와 무한 스크롤, 그룹 검증과 직접 만드는 검증 이름표, <code>ProblemDetail</code>(RFC 9457) 오류 모양, Swagger의 보안 설정(18장), 테스트 전략 전체(17장). 필요해지면 공식 문서와 주교재에서 찾아봅니다.</p>
+</div>
+<div class="box core">
+<p><strong>이 장에서 가장 자주 쓰는 모양은 아래 코드입니다.</strong> 받는 쪽(Controller)은 검사하고, 오류는 던지기만 하고, 응답 모양은 한곳에서 정합니다.</p>
+<pre><code class="language-java">@PostMapping
+public ResponseEntity&lt;PostResponse&gt; create(@Valid @RequestBody PostRequest request) { // 검사를 통과해야 들어온다
+    PostResponse response = postService.create(request);
+    return ResponseEntity.status(HttpStatus.CREATED).body(response);
+}
+
+private Post getPost(Long id) {                                // PostService
+    return postRepository.findById(id)
+            .orElseThrow(() -&gt; new PostNotFoundException(id)); // HTTP를 모른 채 던지기만 한다
+}
+
+@ExceptionHandler(PostNotFoundException.class)                 // GlobalExceptionHandler
+public ResponseEntity&lt;ErrorResponse&gt; handlePostNotFound(PostNotFoundException e) {
+    ErrorResponse body = ErrorResponse.of(HttpStatus.NOT_FOUND, e.getMessage());
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body); // 404 응답 모양은 여기서 정한다
+}
+</code></pre>
+</div>
+<hr />
+<h2>5. 실습 방법</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>절</th>
+<th>하는 일</th>
+<th>확인 방법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>03절</td>
+<td><code>PostService</code>에 잠깐 출력 줄을 넣어 SQL이 나가는 때를 본다</td>
+<td><code>context.http</code> + Run 창의 <code>Hibernate:</code> 줄</td>
+</tr>
+<tr>
+<td>04 · 05절</td>
+<td>코드를 고치고 Rerun</td>
+<td><code>paging.http</code>, <code>errors.http</code>, <code>comments.http</code></td>
+</tr>
+<tr>
+<td>06절</td>
+<td>의존성 더하고 Rerun</td>
+<td>브라우저에서 <code>http://localhost:8080/swagger-ui/index.html</code></td>
+</tr>
+<tr>
+<td>07절</td>
+<td>테스트 클래스 만들기</td>
+<td>테스트 클래스 옆 초록 ▶ 버튼</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>시작 상태를 확인합니다.</strong> 이 장은 10장 10절 실습 문제 세 개(글 개수 <code>/count</code>, 제목 검색 <code>?keyword=</code>, 댓글이 달린 글 지우기)의 코드까지 넣은 <code>board-api</code>에서 시작합니다. 아직 다 넣지 않았으면 이 장을 시작하기 전에 수업에서 함께 확인한 해답 코드로 맞춰 둡니다. 교안의 실행 결과는 글 3번("React 복습")과 4번("Spring과 react 연결 준비")이 남아 있는 상태에서 만들었습니다. <strong>글 번호가 달라도 괜찮습니다.</strong> 요청의 번호를 내 DB에 있는 번호로 바꿔 보내면 됩니다.</p>
+</div>
+<p>준비물은 10장과 같습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>준비물</th>
+<th>확인하는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IntelliJ IDEA + JDK 21</td>
+<td><code>board-api</code>를 열고 <code>BoardApiApplication</code>을 ▶로 켜면 <code>Tomcat started on port 8080</code></td>
+</tr>
+<tr>
+<td>PostgreSQL + pgAdmin 4</td>
+<td><code>board_db</code>에 <code>posts</code> · <code>comments</code> 테이블이 있다</td>
+</tr>
+<tr>
+<td><code>.env</code>의 <code>DB_PASSWORD</code></td>
+<td>10장 04절에서 만든 그대로</td>
+</tr>
+<tr>
+<td>브라우저</td>
+<td>06절 Swagger 화면을 연다. 주소창만 쓴다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>6. 교재와 함께 보기</h2>
+<p>주교재 <strong>『이것이 스프링 부트다 with 자바』</strong> 3~4장과 <strong>『RESTful API 서버 구현』</strong> 2~4장에서 같은 주제(JPA와 트랜잭션, 페이징, 검증, 예외 처리, API 문서)를 찾아 복습합니다. 『RESTful API 서버 구현』은 DB로 MariaDB를 씁니다. 이 과정은 PostgreSQL이므로 접속 설정(<code>spring.datasource.url</code>)은 이 교안을 따릅니다. 교재와 이 교안의 코드가 조금 다르면(버전 · 패키지 이름 · 설정 파일 등) <strong>이 교안을 기준</strong>으로 합니다. 교재는 Spring Boot 3.x, 이 교안은 4.1.x라서 생기는 차이(의존성 이름, 테스트 이름표의 <code>import</code> 등)는 10장 01절 5의 표에 모아 두었습니다.</p></div></div><div class="pager"><a class="prv" href="../10_Spring-핵심/10_실습문제와-힌트.html"><span class="lbl">← 이전 절</span>실습문제와 힌트 — 기본 · 필수</a><a class="nxt" href="02_용어-정리.html"><span class="lbl">다음 절 →</span>용어 정리</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

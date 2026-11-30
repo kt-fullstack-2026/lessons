@@ -1,0 +1,1335 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>따라하기 — 메모 REST CRUD (PostgreSQL 연결) — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="09_SQL-핵심.html" data-next="11_React-메모장과-연결하기.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">9장 · TypeScript와 Node.js 핵심</span><span class="meta">10 / 13</span><span class="nav-btns"><a class="btn" href="09_SQL-핵심.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="11_React-메모장과-연결하기.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>9장 · TypeScript와 Node.js 핵심</b><a class="" href="01_이-장에서-배우는-것.html">서버를 직접 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_TypeScript가-필요한-이유-기본-타입과-타입-추론.html">TypeScript가 필요한 이유, 기본 타입과 타입 추론</a><a class="" href="04_interface-type-유니온-제네릭.html">interface · type, 유니온, 제네릭</a><a class="" href="05_TypeScript-프로젝트-설정과-실행.html">TypeScript 프로젝트 설정과 실행</a><a class="" href="06_이벤트-루프와-논블로킹-IO.html">이벤트 루프와 논블로킹 I/O 동작 원리</a><a class="" href="07_Express-라우터-핸들러-미들웨어.html">Express(TypeScript) — 라우터 · 핸들러 · 미들웨어</a><a class="" href="08_REST-규칙.html">REST 규칙 — URL, 메서드, 상태 코드, JSON</a><a class="" href="09_SQL-핵심.html">SQL 핵심</a><a class="cur" href="10_따라하기-메모-REST-CRUD.html">따라하기 — 메모 REST CRUD (PostgreSQL 연결)</a><a class="" href="11_React-메모장과-연결하기.html">React 메모장과 연결하기 (CORS 첫 만남)</a><a class="" href="12_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="13_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">9장. TypeScript와 Node.js 핵심</p><h1>따라하기 — 메모 REST CRUD (PostgreSQL 연결)</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>4시간 50분</span><span><b>개념 지도</b>③ 핸들러 → PostgreSQL</span></div><h2>목표</h2>
+<p>처음에는 메모를 <strong>배열</strong>에 저장해 CRUD 다섯 개를 먼저 동작시키고, 그다음 저장소만 <strong>PostgreSQL</strong>로 바꿉니다. 저장소를 바꾸면서 <code>async</code> · <code>await</code>, <code>Promise.all</code>, async 핸들러의 오류 처리를 서버 코드로 익힙니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>하는 일</th>
+<th>메모가 사는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Memo</code> 타입과 메모 라우터 — 배열로 CRUD</td>
+<td>서버의 배열 (끄면 사라짐)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>REST Client로 다섯 요청 확인</td>
+<td>〃</td>
+</tr>
+<tr>
+<td>3</td>
+<td>pgAdmin으로 DB와 테이블 만들기</td>
+<td>PostgreSQL</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>.env</code>와 DB 연결 (<code>pg</code>의 <code>Pool</code>)</td>
+<td>〃</td>
+</tr>
+<tr>
+<td>5</td>
+<td>핸들러를 SQL로 바꾸기</td>
+<td>〃</td>
+</tr>
+<tr>
+<td>6</td>
+<td>async 핸들러의 오류 처리</td>
+<td>〃</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>Promise.all</code> — 통계 API</td>
+<td>〃</td>
+</tr>
+<tr>
+<td>8</td>
+<td>두 쿼리를 하나로 — 트랜잭션</td>
+<td>〃</td>
+</tr>
+<tr>
+<td>9</td>
+<td>마무리 점검</td>
+<td>〃</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box impl">
+<p><strong>손으로 익힐 것</strong>: <code>res.status(코드).json(...)</code> 다음의 <code>return;</code>, <code>pool.query&lt;타입&gt;("... $1", [값])</code>, <code>result.rows[0]</code>이 없을 때 404, <code>RETURNING *</code>, <code>rowCount</code>, <code>await Promise.all([...])</code>, 매개변수 4개짜리 에러 처리 미들웨어, <code>pool.connect()</code> → <code>BEGIN</code> · <code>COMMIT</code> · <code>ROLLBACK</code> → <code>release()</code></p>
+</div>
+<hr />
+<h2>1. Memo 타입과 메모 라우터 — 배열로 먼저</h2>
+<p>07절의 <code>memo-api</code>에서 이어서 합니다. 서버는 켜 둔 채(<code>npm run dev</code>) 파일을 저장할 때마다 다시 켜지게 둡니다.</p>
+<h3>1-1. <code>src/types.ts</code> — 메모의 모양</h3>
+<pre><code class="language-ts">// 메모 한 개의 모양 (8장 React 메모장과 같은 모양)
+export interface Memo {
+  id: number;
+  title: string;
+  content: string;
+  createdAt: string;
+}
+</code></pre>
+<p>04절 1에서 만든 <code>Memo</code>와 같습니다. 여러 파일에서 쓰므로 <code>export</code>합니다.</p>
+<h3>1-2. <code>src/routes/memos.ts</code> — 배열로 CRUD</h3>
+<p><code>routes</code> 폴더에 <strong>새 파일</strong> <code>memos.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">import express from &quot;express&quot;;
+import type { Memo } from &quot;../types.ts&quot;;
+
+const router = express.Router();
+
+// 서버를 껐다 켜면 처음으로 돌아가는 임시 저장소
+const memos: Memo[] = [
+  { id: 1, title: &quot;React 복습&quot;, content: &quot;props와 state 차이 정리하기&quot;, createdAt: &quot;2026-10-16T09:00:00.000Z&quot; },
+  { id: 2, title: &quot;장보기&quot;, content: &quot;우유, 달걀&quot;, createdAt: &quot;2026-10-16T10:30:00.000Z&quot; },
+];
+let nextId = 3;
+
+// &quot;12&quot; → 12, &quot;abc&quot; → null
+function parseId(text: string): number | null {
+  const id = Number(text);
+  return Number.isInteger(id) &amp;&amp; id &gt; 0 ? id : null;
+}
+
+// GET /api/memos — 목록 (최신 글 먼저)
+router.get(&quot;/&quot;, (req, res) =&gt; {
+  const sorted = [...memos].sort((a, b) =&gt; b.id - a.id);
+  res.json(sorted);
+});
+
+// GET /api/memos/:id — 하나
+router.get(&quot;/:id&quot;, (req, res) =&gt; {
+  const id = parseId(req.params.id);
+  const memo = memos.find((m) =&gt; m.id === id);
+  if (!memo) {
+    res.status(404).json({ message: &quot;메모를 찾을 수 없습니다&quot; });
+    return;
+  }
+  res.json(memo);
+});
+
+// POST /api/memos — 만들기
+router.post(&quot;/&quot;, (req, res) =&gt; {
+  const { title, content } = req.body ?? {};
+  if (typeof title !== &quot;string&quot; || title.trim() === &quot;&quot;) {
+    res.status(400).json({ message: &quot;제목을 입력하세요&quot; });
+    return;
+  }
+  const memo: Memo = {
+    id: nextId,
+    title: title.trim(),
+    content: typeof content === &quot;string&quot; ? content : &quot;&quot;,
+    createdAt: new Date().toISOString(),
+  };
+  nextId = nextId + 1;
+  memos.push(memo);
+  res.status(201).json(memo);
+});
+
+// PUT /api/memos/:id — 고치기
+router.put(&quot;/:id&quot;, (req, res) =&gt; {
+  const id = parseId(req.params.id);
+  const memo = memos.find((m) =&gt; m.id === id);
+  if (!memo) {
+    res.status(404).json({ message: &quot;메모를 찾을 수 없습니다&quot; });
+    return;
+  }
+  const { title, content } = req.body ?? {};
+  if (typeof title !== &quot;string&quot; || title.trim() === &quot;&quot;) {
+    res.status(400).json({ message: &quot;제목을 입력하세요&quot; });
+    return;
+  }
+  memo.title = title.trim();
+  memo.content = typeof content === &quot;string&quot; ? content : &quot;&quot;;
+  res.json(memo);
+});
+
+// DELETE /api/memos/:id — 지우기
+router.delete(&quot;/:id&quot;, (req, res) =&gt; {
+  const id = parseId(req.params.id);
+  const index = memos.findIndex((m) =&gt; m.id === id);
+  if (index === -1) {
+    res.status(404).json({ message: &quot;메모를 찾을 수 없습니다&quot; });
+    return;
+  }
+  memos.splice(index, 1);
+  res.status(204).end();
+});
+
+export default router;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>const memos: Memo[]</code></td>
+<td><code>Memo</code>만 담는 배열. 8장의 예시 메모 두 개로 시작한다</td>
+</tr>
+<tr>
+<td><code>parseId(text): number | null</code></td>
+<td>주소의 <code>:id</code>는 늘 <strong>글자</strong>다. 숫자로 바꾸고, 양의 정수가 아니면 <code>null</code>(04절 유니온). <code>null</code>이면 아래 <code>find</code>가 못 찾아 404가 된다</td>
+</tr>
+<tr>
+<td><code>[...memos].sort((a, b) =&gt; b.id - a.id)</code></td>
+<td>복사본을 번호가 큰 것(최신)부터 정렬한다. 원본 순서는 그대로 둔다(5장)</td>
+</tr>
+<tr>
+<td><code>memos.find(...)</code> 다음 <code>if (!memo)</code></td>
+<td><code>find</code>는 <code>Memo | undefined</code>를 돌려준다. 없으면 404(04절 3)</td>
+</tr>
+<tr>
+<td><code>res.status(404).json(...); return;</code></td>
+<td>응답을 보냈으면 <code>return</code>으로 <strong>함수를 끝낸다.</strong> 없으면 아래 줄이 또 응답하려다 오류가 난다(07절 3)</td>
+</tr>
+<tr>
+<td><code>req.body ?? {}</code></td>
+<td>본문이 없으면(<code>Content-Type</code>을 빠뜨린 요청) 빈 객체로 바꿔서 꺼낼 때 오류가 안 나게 한다</td>
+</tr>
+<tr>
+<td><code>typeof title !== "string" || title.trim() === ""</code></td>
+<td>제목이 글자가 아니거나 비었으면 400. <code>req.body</code>는 밖에서 온 값이라 타입이 <code>any</code>다. <strong>믿지 말고 확인한다</strong></td>
+</tr>
+<tr>
+<td><code>res.status(201).json(memo)</code></td>
+<td>만들었으면 201과 만든 메모(08절 4)</td>
+</tr>
+<tr>
+<td><code>res.status(204).end()</code></td>
+<td>지웠으면 본문 없이 204</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong><code>req.body</code>는 TypeScript도 모르는 값입니다.</strong> 요청을 보내는 사람이 무엇을 넣을지 모르기 때문에 타입이 <code>any</code>입니다. 그래서 서버는 <code>typeof</code>로 <strong>직접 확인</strong>하고, 틀리면 400으로 답합니다. 타입은 내가 쓴 코드의 실수를 막아 주고, 밖에서 들어온 값은 검사 코드가 막습니다.</p>
+</div>
+<h3>1-3. <code>src/server.ts</code> — 라우터 연결</h3>
+<p>07절의 연습용 경로(<code>hello</code> · <code>echo</code> · <code>boom</code>)는 빼고, 메모 라우터를 연결합니다. <code>server.ts</code>를 아래로 바꿉니다. (<code>routes/hello.ts</code> 파일은 지워도 됩니다)</p>
+<pre><code class="language-ts">import express from &quot;express&quot;;
+import type { Request, Response, NextFunction } from &quot;express&quot;;
+import memosRouter from &quot;./routes/memos.ts&quot;;
+
+const app = express();
+const PORT = 3000;
+
+// ① 요청 기록
+function logger(req: Request, res: Response, next: NextFunction) {
+  res.on(&quot;finish&quot;, () =&gt; {
+    console.log(`${req.method} ${req.originalUrl} ${res.statusCode}`);
+  });
+  next();
+}
+
+app.use(logger);
+app.use(express.json());           // ② 본문 JSON → req.body
+
+app.use(&quot;/api/memos&quot;, memosRouter); // ③ 메모 라우터
+
+// ④ 404
+app.use((req, res) =&gt; {
+  res.status(404).json({ message: &quot;요청한 주소를 찾을 수 없습니다&quot; });
+});
+
+// ⑤ 에러 처리
+function errorHandler(err: Error, req: Request, res: Response, next: NextFunction) {
+  console.error(&quot;에러:&quot;, err.message);
+  res.status(500).json({ message: &quot;서버 오류가 발생했습니다&quot; });
+}
+app.use(errorHandler);
+
+app.listen(PORT, (error) =&gt; {
+  if (error) {
+    throw error;
+  }
+  console.log(`서버 실행 중: http://localhost:${PORT}`);
+});
+</code></pre>
+<p>브라우저로 <code>http://localhost:3000/api/memos</code>를 열어 메모 두 개가 보이면 성공입니다.</p>
+<p>화면 결과</p>
+<pre><code class="language-text">[{&quot;id&quot;:2,&quot;title&quot;:&quot;장보기&quot;,&quot;content&quot;:&quot;우유, 달걀&quot;,&quot;createdAt&quot;:&quot;2026-10-16T10:30:00.000Z&quot;},{&quot;id&quot;:1,&quot;title&quot;:&quot;React 복습&quot;,&quot;content&quot;:&quot;props와 state 차이 정리하기&quot;,&quot;createdAt&quot;:&quot;2026-10-16T09:00:00.000Z&quot;}]
+</code></pre>
+<hr />
+<h2>2. REST Client로 다섯 요청 확인</h2>
+<p>프로젝트 폴더 맨 위에 <strong>새 파일</strong> <code>memos.http</code>를 만듭니다. 이 파일은 API를 고칠 때마다 다시 눌러 보는 <strong>확인 목록</strong>입니다.</p>
+<pre><code class="language-text">@base = http://localhost:3000/api/memos
+
+### 1. 목록
+GET {{base}}
+
+### 2. 하나
+GET {{base}}/1
+
+### 3. 없는 번호
+GET {{base}}/99
+
+### 4. 만들기
+POST {{base}}
+Content-Type: application/json
+
+{
+  &quot;title&quot;: &quot;새 메모&quot;,
+  &quot;content&quot;: &quot;REST Client로 보냈다&quot;
+}
+
+### 5. 제목 없이 만들기
+POST {{base}}
+Content-Type: application/json
+
+{
+  &quot;title&quot;: &quot;  &quot;,
+  &quot;content&quot;: &quot;제목이 비었다&quot;
+}
+
+### 6. 고치기
+PUT {{base}}/3
+Content-Type: application/json
+
+{
+  &quot;title&quot;: &quot;고친 메모&quot;,
+  &quot;content&quot;: &quot;내용도 고쳤다&quot;
+}
+
+### 7. 지우기
+DELETE {{base}}/3
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>문법</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@base = 주소</code></td>
+<td>변수. 아래에서 <code>{{base}}</code>로 쓴다. 주소가 바뀌면 이 줄만 고친다</td>
+</tr>
+</tbody>
+</table></div>
+<p>1번부터 7번까지 <strong>Send Request</strong>를 차례로 누릅니다. 응답 창에서 헤더는 첫 줄만 남기고 줄였습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>요청</th>
+<th>실행 결과 (첫 줄)</th>
+<th>본문</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 목록</td>
+<td><code>HTTP/1.1 200 OK</code></td>
+<td>메모 2개 (2번, 1번 순서)</td>
+</tr>
+<tr>
+<td>2. 하나</td>
+<td><code>HTTP/1.1 200 OK</code></td>
+<td>1번 메모</td>
+</tr>
+<tr>
+<td>3. 없는 번호</td>
+<td><code>HTTP/1.1 404 Not Found</code></td>
+<td><code>{ "message": "메모를 찾을 수 없습니다" }</code></td>
+</tr>
+<tr>
+<td>4. 만들기</td>
+<td><code>HTTP/1.1 201 Created</code></td>
+<td>아래</td>
+</tr>
+<tr>
+<td>5. 제목 없이</td>
+<td><code>HTTP/1.1 400 Bad Request</code></td>
+<td><code>{ "message": "제목을 입력하세요" }</code></td>
+</tr>
+<tr>
+<td>6. 고치기</td>
+<td><code>HTTP/1.1 200 OK</code></td>
+<td><code>id</code> 3, <code>title</code> "고친 메모", <code>content</code> "내용도 고쳤다"</td>
+</tr>
+<tr>
+<td>7. 지우기</td>
+<td><code>HTTP/1.1 204 No Content</code></td>
+<td>없음</td>
+</tr>
+</tbody>
+</table></div>
+<p>4번 만들기의 응답입니다. <code>createdAt</code>은 보낸 시각이라 다릅니다.</p>
+<pre><code class="language-text">HTTP/1.1 201 Created
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+
+{
+  &quot;id&quot;: 3,
+  &quot;title&quot;: &quot;새 메모&quot;,
+  &quot;content&quot;: &quot;REST Client로 보냈다&quot;,
+  &quot;createdAt&quot;: &quot;2026-10-16T04:24:33.455Z&quot;
+}
+</code></pre>
+<p>7번을 <strong>한 번 더</strong> 누르면 <code>HTTP/1.1 404 Not Found</code>입니다. 이미 지웠기 때문입니다(08절 3). 터미널에는 요청마다 기록이 남습니다.</p>
+<p>실행 결과 (터미널)</p>
+<pre><code class="language-text">GET /api/memos 200
+GET /api/memos/1 200
+GET /api/memos/99 404
+POST /api/memos 201
+POST /api/memos 400
+PUT /api/memos/3 200
+DELETE /api/memos/3 204
+DELETE /api/memos/3 404
+</code></pre>
+<p>이제 4번으로 메모를 하나 만든 뒤, 터미널에서 <code>Ctrl + C</code>로 서버를 끄고 <code>npm run dev</code>로 다시 켭니다. 1번 목록을 다시 보내면 만든 메모가 <strong>사라지고</strong> 처음 두 개만 남습니다. 배열은 서버 프로그램의 <strong>메모리</strong>에 있어서, 프로그램이 끝나면 함께 사라지기 때문입니다. 그래서 데이터베이스가 필요합니다.</p>
+<hr />
+<h2>3. pgAdmin으로 DB와 테이블 만들기</h2>
+<p>SQL 문법(자료형 · 제약 조건 · <code>WHERE</code> · <code>ORDER BY</code> · <code>RETURNING</code>)은 09절에서 배웠습니다. 여기서는 메모 API가 쓸 DB를 09절의 <code>sql_practice</code>와 <strong>따로</strong> 하나 더 만듭니다.</p>
+<h3>3-1. 데이터베이스 <code>memo_db</code> 만들기</h3>
+<ol>
+<li>시작 메뉴에서 <strong>pgAdmin 4</strong>를 엽니다.</li>
+<li>왼쪽 <strong>Object Explorer</strong>에서 <strong>Servers → PostgreSQL 17</strong>을 누릅니다. PostgreSQL을 설치할 때 정한 비밀번호를 넣습니다. (<strong>Save Password</strong>를 체크하면 다음부터 묻지 않습니다)</li>
+<li><strong>Databases</strong>를 오른쪽 클릭 → <strong>Create → Database...</strong>를 고릅니다.</li>
+<li><strong>Database</strong> 칸에 <code>memo_db</code>를 쓰고 <strong>Save</strong>를 누릅니다. 왼쪽 목록에 <code>memo_db</code>가 생깁니다.</li>
+</ol>
+<h3>3-2. 테이블 만들기 — Query Tool</h3>
+<ol>
+<li>왼쪽에서 <code>memo_db</code>를 한 번 눌러 고른 뒤, 위 메뉴 <strong>Tools → Query Tool</strong>을 엽니다. 가운데에 SQL을 쓰는 창이 열립니다.</li>
+<li>아래 SQL을 쓰고 <strong>Execute script</strong> 버튼(▶) 또는 <code>F5</code>로 실행합니다.</li>
+</ol>
+<pre><code class="language-text">CREATE TABLE memos (
+  id         SERIAL PRIMARY KEY,
+  title      VARCHAR(100) NOT NULL,
+  content    TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+INSERT INTO memos (title, content)
+VALUES ('React 복습', 'props와 state 차이 정리하기'),
+       ('장보기', '우유, 달걀');
+
+SELECT * FROM memos;
+</code></pre>
+<p>화면 결과 (아래쪽 <strong>Data Output</strong> 탭, 시각은 실행한 때에 따라 다르다)</p>
+<pre><code class="language-text"> id | title      | content                     | created_at
+----+------------+-----------------------------+----------------------------
+  1 | React 복습 | props와 state 차이 정리하기 | 2026-10-16 13:24:44.853+09
+  2 | 장보기     | 우유, 달걀                  | 2026-10-16 13:24:44.853+09
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>SQL</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CREATE TABLE memos ( ... );</code></td>
+<td><code>memos</code>라는 테이블(엑셀의 시트)을 만든다. 괄호 안은 열(세로줄)</td>
+</tr>
+<tr>
+<td><code>id SERIAL PRIMARY KEY</code></td>
+<td>1, 2, 3...을 <strong>DB가 자동으로</strong> 매기는 번호. 행마다 겹치지 않는 기본 키</td>
+</tr>
+<tr>
+<td><code>title VARCHAR(100) NOT NULL</code></td>
+<td>100글자까지의 글자. 비워 둘 수 없다</td>
+</tr>
+<tr>
+<td><code>content TEXT NOT NULL DEFAULT ''</code></td>
+<td>길이 제한 없는 글자. 안 주면 빈 글자</td>
+</tr>
+<tr>
+<td><code>created_at TIMESTAMPTZ ... DEFAULT now()</code></td>
+<td>시각(시간대 포함). 안 주면 <strong>지금 시각</strong></td>
+</tr>
+<tr>
+<td><code>INSERT INTO memos (열, 열) VALUES (값, 값), (값, 값);</code></td>
+<td>행 두 개를 넣는다. <code>id</code>와 <code>created_at</code>은 DB가 채운다</td>
+</tr>
+<tr>
+<td><code>SELECT * FROM memos;</code></td>
+<td><code>memos</code>의 모든 열(<code>*</code>), 모든 행을 가져온다</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>SQL의 글자는 <strong>작은따옴표</strong>(<code>'장보기'</code>)로 감쌉니다. 큰따옴표가 아닙니다.</li>
+<li>열 이름은 SQL 관례대로 <code>created_at</code>(snake_case)입니다. JSON의 <code>createdAt</code>(camelCase)과는 5에서 맞춥니다.</li>
+<li>끝의 <code>+09</code>는 한국 시간대라는 뜻입니다. JSON으로 보낼 때는 08절 5처럼 <code>Z</code>(UTC)로 바뀝니다.</li>
+</ul>
+<h3>3-3. 이 장에서 쓰는 SQL 다섯 가지</h3>
+<p>5에서 Node.js가 DB에 보낼 SQL입니다. 지금은 <strong>읽기만</strong> 합니다. 실행은 5에서 Node.js가 대신 합니다. (Query Tool에서 직접 실행해 봐도 되지만, 그러면 이 절의 실행 결과와 번호 · 개수가 달라집니다)</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>하는 일</th>
+<th>SQL</th>
+<th>REST</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>목록 (최신 순)</td>
+<td><code>SELECT * FROM memos ORDER BY id DESC;</code></td>
+<td>GET 목록</td>
+</tr>
+<tr>
+<td>하나</td>
+<td><code>SELECT * FROM memos WHERE id = 1;</code></td>
+<td>GET 하나</td>
+</tr>
+<tr>
+<td>만들기</td>
+<td><code>INSERT INTO memos (title, content) VALUES ('제목', '내용') RETURNING *;</code></td>
+<td>POST</td>
+</tr>
+<tr>
+<td>고치기</td>
+<td><code>UPDATE memos SET title = '새 제목', content = '새 내용' WHERE id = 1 RETURNING *;</code></td>
+<td>PUT</td>
+</tr>
+<tr>
+<td>지우기</td>
+<td><code>DELETE FROM memos WHERE id = 1;</code></td>
+<td>DELETE</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>낱말</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WHERE id = 1</code></td>
+<td>조건에 맞는 행만. <strong><code>UPDATE</code> · <code>DELETE</code>에서 빠뜨리면 모든 행이 바뀌거나 지워진다</strong></td>
+</tr>
+<tr>
+<td><code>ORDER BY id DESC</code></td>
+<td><code>id</code> 큰 것부터(DESC = 내림차순)</td>
+</tr>
+<tr>
+<td><code>RETURNING *</code></td>
+<td>넣거나 고친 행을 <strong>결과로 돌려 달라</strong>. PostgreSQL의 편리한 기능이다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box more">
+<p><strong>SERIAL 대신</strong>: 요즘 PostgreSQL 자료에서는 <code>id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY</code>라는 표준 문법도 자주 보입니다. 하는 일(자동 번호)은 같습니다. 10장에서는 JPA가 이런 SQL을 대신 만들어 줍니다.</p>
+</div>
+<hr />
+<h2>4. <code>.env</code>와 DB 연결</h2>
+<h3>4-1. <code>pg</code> 설치</h3>
+<p>서버를 <code>Ctrl + C</code>로 끄고 설치합니다.</p>
+<pre><code class="language-text">npm install pg
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">added 14 packages, and audited 93 packages in 1s
+
+found 0 vulnerabilities
+</code></pre>
+<pre><code class="language-text">npm install -D @types/pg
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">added 1 package, and audited 94 packages in 1s
+
+found 0 vulnerabilities
+</code></pre>
+<p>(<code>... looking for funding</code> 안내는 줄였습니다.)</p>
+<h3>4-2. <code>.env</code> — 비밀번호는 코드 밖에</h3>
+<p>DB 접속 정보에는 <strong>비밀번호</strong>가 들어갑니다. 코드에 쓰면 GitHub에 올릴 때 비밀번호도 함께 올라갑니다. 그래서 코드 밖의 <code>.env</code> 파일에 둡니다. 프로젝트 맨 위에 <strong>새 파일</strong> <code>.env</code>를 만듭니다.</p>
+<pre><code class="language-text">DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=설치할-때-정한-비밀번호
+DB_NAME=memo_db
+</code></pre>
+<p><code>DB_PASSWORD</code>에는 PostgreSQL을 설치할 때 정한 비밀번호를 그대로 씁니다. 따옴표 없이, <code>=</code> 앞뒤에 빈칸 없이 씁니다.</p>
+<p><code>.gitignore</code>에 한 줄을 더합니다.</p>
+<pre><code class="language-text">node_modules/
+.env
+</code></pre>
+<p>그리고 <code>package.json</code>의 <code>dev</code> 스크립트에 <code>--env-file=.env</code>를 넣습니다.</p>
+<pre><code class="language-json">&quot;scripts&quot;: {
+  &quot;dev&quot;: &quot;node --watch --env-file=.env src/server.ts&quot;,
+  &quot;check&quot;: &quot;tsc&quot;
+},
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.env</code></td>
+<td>이름=값 줄을 모아 둔 파일. 실행할 때 <strong>환경 변수</strong>가 된다</td>
+</tr>
+<tr>
+<td><code>--env-file=.env</code></td>
+<td>Node.js에 들어 있는 기능. <code>.env</code>를 읽어 <code>process.env.DB_PASSWORD</code>처럼 쓸 수 있게 한다. 예전에는 <code>dotenv</code> 패키지를 따로 설치했다</td>
+</tr>
+<tr>
+<td><code>.gitignore</code>의 <code>.env</code></td>
+<td>Git에 올리지 않는다. 팀원에게는 비밀번호를 다른 안전한 방법으로 알려 준다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong><code>.env</code>는 절대 Git에 올리지 않습니다.</strong> 한 번 GitHub에 올라간 비밀번호는 커밋을 지워도 기록에 남아 있다고 보고 <strong>비밀번호를 바꿔야</strong> 합니다. 커밋하기 전에 VS Code의 Source Control 목록(1장)에 <code>.env</code>가 보이지 않는지 확인합니다. 팀 프로젝트에서는 값만 비운 <code>.env.example</code> 파일을 올려 "이런 이름이 필요하다"고 알려 주는 것이 관례입니다.</p>
+</div>
+<h3>4-3. <code>src/db.ts</code> — 연결 풀</h3>
+<p><code>src</code>에 <strong>새 파일</strong> <code>db.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">import { Pool } from &quot;pg&quot;;
+import type { Memo } from &quot;./types.ts&quot;;
+
+// DB 연결 묶음. 접속 정보는 .env 파일에서 읽는다
+export const pool = new Pool({
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT),
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+});
+
+// memos 테이블의 한 줄 모양 (DB 이름 그대로)
+export interface MemoRow {
+  id: number;
+  title: string;
+  content: string;
+  created_at: Date;
+}
+
+// DB의 한 줄 → API로 내보낼 Memo
+export function toMemo(row: MemoRow): Memo {
+  return {
+    id: row.id,
+    title: row.title,
+    content: row.content,
+    createdAt: row.created_at.toISOString(),
+  };
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new Pool({ ... })</code></td>
+<td>DB 연결 <strong>풀</strong>(02절 4의 택시 승강장)을 만든다. 쿼리할 때마다 남는 연결을 빌려 쓰고 돌려준다</td>
+</tr>
+<tr>
+<td><code>process.env.DB_HOST</code></td>
+<td><code>.env</code>의 값. 늘 <strong>글자</strong>라서 포트는 <code>Number(...)</code>로 바꾼다</td>
+</tr>
+<tr>
+<td><code>interface MemoRow</code></td>
+<td>DB가 돌려주는 행의 모양. 열 이름 그대로 <code>created_at</code>이고, 시각은 <code>pg</code>가 JavaScript <code>Date</code> 객체로 바꿔 준다</td>
+</tr>
+<tr>
+<td><code>toMemo(row)</code></td>
+<td>DB 모양(<code>created_at</code>, <code>Date</code>)을 API 모양(<code>createdAt</code>, ISO 글자)으로 바꾼다. 08절 5의 약속을 지키는 곳</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>5. 핸들러를 SQL로 바꾸기</h2>
+<p><code>src/routes/memos.ts</code>를 <strong>통째로</strong> 아래로 바꿉니다. 배열과 <code>nextId</code>가 사라지고, 각 핸들러가 <code>async</code>가 되어 DB에 <code>await</code>로 묻습니다. <code>types.ts</code>의 <code>Memo</code>는 이제 <code>db.ts</code>가 씁니다.</p>
+<pre><code class="language-ts">import express from &quot;express&quot;;
+import { pool, toMemo } from &quot;../db.ts&quot;;
+import type { MemoRow } from &quot;../db.ts&quot;;
+
+const router = express.Router();
+
+function parseId(text: string): number | null {
+  const id = Number(text);
+  return Number.isInteger(id) &amp;&amp; id &gt; 0 ? id : null;
+}
+
+// GET /api/memos — 목록 (최신 글 먼저)
+router.get(&quot;/&quot;, async (req, res) =&gt; {
+  const result = await pool.query&lt;MemoRow&gt;(&quot;SELECT * FROM memos ORDER BY id DESC&quot;);
+  res.json(result.rows.map(toMemo));
+});
+
+// GET /api/memos/:id — 하나
+router.get(&quot;/:id&quot;, async (req, res) =&gt; {
+  const id = parseId(req.params.id);
+  const result = await pool.query&lt;MemoRow&gt;(&quot;SELECT * FROM memos WHERE id = $1&quot;, [id]);
+  const row = result.rows[0];
+  if (!row) {
+    res.status(404).json({ message: &quot;메모를 찾을 수 없습니다&quot; });
+    return;
+  }
+  res.json(toMemo(row));
+});
+
+// POST /api/memos — 만들기
+router.post(&quot;/&quot;, async (req, res) =&gt; {
+  const { title, content } = req.body ?? {};
+  if (typeof title !== &quot;string&quot; || title.trim() === &quot;&quot;) {
+    res.status(400).json({ message: &quot;제목을 입력하세요&quot; });
+    return;
+  }
+  const result = await pool.query&lt;MemoRow&gt;(
+    &quot;INSERT INTO memos (title, content) VALUES ($1, $2) RETURNING *&quot;,
+    [title.trim(), typeof content === &quot;string&quot; ? content : &quot;&quot;],
+  );
+  res.status(201).json(toMemo(result.rows[0]));
+});
+
+// PUT /api/memos/:id — 고치기
+router.put(&quot;/:id&quot;, async (req, res) =&gt; {
+  const id = parseId(req.params.id);
+  const { title, content } = req.body ?? {};
+  if (typeof title !== &quot;string&quot; || title.trim() === &quot;&quot;) {
+    res.status(400).json({ message: &quot;제목을 입력하세요&quot; });
+    return;
+  }
+  const result = await pool.query&lt;MemoRow&gt;(
+    &quot;UPDATE memos SET title = $1, content = $2 WHERE id = $3 RETURNING *&quot;,
+    [title.trim(), typeof content === &quot;string&quot; ? content : &quot;&quot;, id],
+  );
+  const row = result.rows[0];
+  if (!row) {
+    res.status(404).json({ message: &quot;메모를 찾을 수 없습니다&quot; });
+    return;
+  }
+  res.json(toMemo(row));
+});
+
+// DELETE /api/memos/:id — 지우기
+router.delete(&quot;/:id&quot;, async (req, res) =&gt; {
+  const id = parseId(req.params.id);
+  const result = await pool.query(&quot;DELETE FROM memos WHERE id = $1&quot;, [id]);
+  if (result.rowCount === 0) {
+    res.status(404).json({ message: &quot;메모를 찾을 수 없습니다&quot; });
+    return;
+  }
+  res.status(204).end();
+});
+
+export default router;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>async (req, res) =&gt; { ... }</code></td>
+<td>핸들러 안에서 <code>await</code>를 쓰려고 <code>async</code>로 만들었다(7장 04절)</td>
+</tr>
+<tr>
+<td><code>await pool.query&lt;MemoRow&gt;(SQL, [값])</code></td>
+<td>DB에 SQL을 보내고 <strong>기다린다</strong>. 기다리는 동안 서버는 다른 요청을 받는다(06절). <code>&lt;MemoRow&gt;</code>는 "돌아올 행은 이 모양"이라는 제네릭(04절 6)</td>
+</tr>
+<tr>
+<td><code>$1</code>, <code>$2</code>, <code>$3</code></td>
+<td>값이 들어갈 <strong>자리 표시</strong>. 뒤 배열의 첫째 · 둘째 · 셋째 값이 들어간다</td>
+</tr>
+<tr>
+<td><code>result.rows</code></td>
+<td>결과 행의 배열. <code>.map(toMemo)</code>로 API 모양으로 바꾼다</td>
+</tr>
+<tr>
+<td><code>result.rows[0]</code>이 없으면 404</td>
+<td>그 번호의 행이 없다. 배열 버전의 <code>find</code>와 같은 자리</td>
+</tr>
+<tr>
+<td><code>RETURNING *</code></td>
+<td><code>INSERT</code> · <code>UPDATE</code>한 행을 바로 돌려받는다. 새 번호(<code>id</code>)와 <code>created_at</code>을 DB가 채워 준다</td>
+</tr>
+<tr>
+<td><code>result.rowCount</code></td>
+<td>영향을 받은 행 수. <code>DELETE</code>에서 0이면 지울 것이 없었다 → 404</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>SQL에 값을 넣을 때는 반드시 <code>$1</code> 자리 표시를 씁니다.</strong> <code>`... WHERE id = ${req.params.id}`</code>처럼 글자를 이어 붙이면, 누군가 주소에 SQL 조각을 넣어 보내 <strong>DB를 마음대로 조작</strong>할 수 있습니다(SQL 인젝션). 예를 들어 제목에 <code>'); DROP TABLE memos; --</code>를 넣으면 테이블이 지워지는 SQL이 만들어질 수 있습니다. <code>$1</code>로 넘긴 값은 <code>pg</code>가 <strong>값으로만</strong> 다루므로 SQL로 실행되지 않습니다.</p>
+</div>
+<div class="box more">
+<p><strong><code>$1</code>로 넣을 수 없는 것 — 정렬 기준</strong>: <code>$1</code>에는 <strong>값</strong>만 들어갑니다. 열 이름이나 <code>ASC</code> · <code>DESC</code> 같은 SQL 낱말은 넣을 수 없습니다. 예를 들어 주소의 <code>?sort=id</code>를 받아 <code>pool.query("SELECT * FROM memos ORDER BY $1 DESC", ["id"])</code>로 보내면, <strong>오류도 나지 않고 정렬도 되지 않습니다.</strong> DB가 <code>$1</code>을 열 <code>id</code>가 아니라 글자 값 <code>'id'</code>로 보고, 모든 행을 똑같은 글자 <code>'id'</code>로 줄 세우기 때문입니다(교안을 만들 때 해 보니 <code>DESC</code>인데도 1번 메모가 먼저 나왔습니다). 그렇다고 <code>`ORDER BY ${req.query.sort}`</code>처럼 이어 붙이면 SQL 인젝션 구멍이 됩니다. 이럴 때는 <strong>허용 목록</strong>을 씁니다. 서버 코드에 <code>{ newest: "id DESC", title: "title ASC" }</code>처럼 쓸 수 있는 정렬을 미리 적어 두고, 주소로 받은 값은 그 목록에서 <strong>고르는 열쇠</strong>로만 씁니다. 목록에 없는 값이 오면 400으로 거절합니다. SQL에 들어가는 글자는 언제나 서버가 적어 둔 것뿐이므로 안전합니다. 13절 문제 4에서 직접 만들어 봅니다.</p>
+</div>
+<div class="box core">
+<p><strong>없는 번호를 고치거나 지워도 DB는 오류를 내지 않습니다.</strong> <code>UPDATE ... WHERE id = 999</code>는 바꾼 행이 0개일 뿐 성공이고, <code>DELETE</code>도 같습니다. 그래서 "정말 있었는지"는 서버가 직접 봅니다. <code>UPDATE</code>는 <code>RETURNING *</code>의 <code>rows[0]</code>이 비었는지로, <code>DELETE</code>는 <code>rowCount === 0</code>으로 확인해 404를 보냅니다. 이 확인을 빠뜨리면 없는 메모를 지워도 204가 나가, 클라이언트는 "지워졌다"고 믿게 됩니다.</p>
+</div>
+<p>서버를 켭니다.</p>
+<pre><code class="language-text">npm run dev
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">&gt; memo-api@1.0.0 dev
+&gt; node --watch --env-file=.env src/server.ts
+
+서버 실행 중: http://localhost:3000
+</code></pre>
+<p><code>memos.http</code>의 1번부터 5번까지 다시 보냅니다. <strong>응답의 상태 코드와 모양은 배열 버전과 똑같습니다.</strong> 저장소만 바뀌었고 API 약속(08절 6)은 그대로이기 때문입니다. 1번 목록의 응답입니다.</p>
+<p>실행 결과 (REST Client, 헤더 생략)</p>
+<pre><code class="language-text">HTTP/1.1 200 OK
+
+[
+  {
+    &quot;id&quot;: 2,
+    &quot;title&quot;: &quot;장보기&quot;,
+    &quot;content&quot;: &quot;우유, 달걀&quot;,
+    &quot;createdAt&quot;: &quot;2026-10-16T04:24:44.853Z&quot;
+  },
+  {
+    &quot;id&quot;: 1,
+    &quot;title&quot;: &quot;React 복습&quot;,
+    &quot;content&quot;: &quot;props와 state 차이 정리하기&quot;,
+    &quot;createdAt&quot;: &quot;2026-10-16T04:24:44.853Z&quot;
+  }
+]
+</code></pre>
+<p><code>createdAt</code>이 3-2에서 <code>INSERT</code>한 시각(<code>13:24</code>, 한국 시각)을 UTC로 바꾼 <code>04:24</code>입니다. 시각은 여러분이 실행한 때에 따라 다릅니다.</p>
+<p>이제 <strong>서버를 껐다 켭니다</strong>(<code>Ctrl + C</code> → <code>npm run dev</code>). 1번 목록을 보내면 4번에서 만든 <code>새 메모</code>(3번)가 <strong>그대로 남아 있습니다.</strong> pgAdmin의 Query Tool에서 <code>SELECT * FROM memos;</code>를 다시 실행해도 보입니다. 메모가 이제 서버 밖, DB에 저장되기 때문입니다.</p>
+<p>확인했으면 6번(고치기)과 7번(지우기)도 보냅니다. 응답은 2와 같습니다. 이제 DB에는 처음 두 메모만 남습니다. (4번 응답의 <code>id</code>가 3이 아니면, 6 · 7번 주소의 <code>3</code>을 그 번호로 바꿔 보냅니다)</p>
+<hr />
+<h2>6. async 핸들러의 오류 처리</h2>
+<h3>6-1. DB 연결이 실패하면</h3>
+<p><code>.env</code>의 <code>DB_PASSWORD</code>를 일부러 틀리게 바꾸고 저장합니다. <code>.env</code>를 고친 뒤에는 서버를 <strong><code>Ctrl + C</code>로 끄고 <code>npm run dev</code>로 다시 켭니다.</strong> 그리고 1번 목록을 보냅니다.</p>
+<p>실행 결과 (REST Client)</p>
+<pre><code class="language-text">HTTP/1.1 500 Internal Server Error
+
+{
+  &quot;message&quot;: &quot;서버 오류가 발생했습니다&quot;
+}
+</code></pre>
+<p>실행 결과 (터미널)</p>
+<pre><code class="language-text">에러: password authentication failed for user &quot;postgres&quot;
+GET /api/memos 500
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>순서</th>
+<th>일어난 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>핸들러의 <code>await pool.query(...)</code>가 비밀번호 오류로 <strong>실패</strong>했다(Promise가 reject)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>async</code> 함수 안에서 <code>await</code>가 실패하면 그 줄에서 오류가 던져진다(7장 04절 5)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Express 5는 async 핸들러가 던진 오류를 받아 에러 처리 미들웨어로 넘긴다</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>errorHandler</code>가 터미널에 이유를 찍고, 사용자에게는 500과 짧은 안내를 보낸다</td>
+</tr>
+</tbody>
+</table></div>
+<p>핸들러에 <code>try</code> · <code>catch</code>를 하나도 쓰지 않았는데 오류가 깔끔하게 처리되었습니다. 오류 처리를 <strong>한 곳</strong>(에러 처리 미들웨어)에 모은 덕분입니다. 확인했으면 비밀번호를 원래대로 고치고 서버를 다시 켭니다.</p>
+<div class="box core">
+<p><strong>핸들러마다 <code>try</code> · <code>catch</code>를 쓰지 않습니다.</strong> "DB가 죽었다" 같은 예상 못 한 오류는 Express 5가 에러 처리 미들웨어로 보내 줍니다. 핸들러에서는 <strong>예상한 실패</strong>(빈 제목 400, 없는 번호 404)만 직접 처리합니다. 다만 Express 4를 쓰는 프로젝트라면 07절 7의 "더 알아보기"처럼 <code>try { ... } catch (err) { next(err); }</code>가 필요합니다.</p>
+</div>
+<h3>6-2. 깨진 JSON을 보내면</h3>
+<p><code>memos.http</code> 맨 아래에 괄호를 닫지 않은 요청을 더해 보냅니다.</p>
+<pre><code class="language-text">### 8. 깨진 JSON
+POST {{base}}
+Content-Type: application/json
+
+{ &quot;title&quot;: &quot;괄호를 안 닫음&quot;
+</code></pre>
+<p>실행 결과 (REST Client)</p>
+<pre><code class="language-text">HTTP/1.1 500 Internal Server Error
+
+{
+  &quot;message&quot;: &quot;서버 오류가 발생했습니다&quot;
+}
+</code></pre>
+<p><code>express.json()</code>이 JSON을 해석하다 실패해서 에러 처리 미들웨어로 왔습니다. 그런데 이것은 <strong>요청한 쪽의 잘못</strong>이니 500이 아니라 400이 맞습니다(08절 4). <code>server.ts</code>의 <code>errorHandler</code>를 고칩니다.</p>
+<pre><code class="language-ts">function errorHandler(err: Error, req: Request, res: Response, next: NextFunction) {
+  if (err instanceof SyntaxError) {
+    res.status(400).json({ message: &quot;JSON 형식이 올바르지 않습니다&quot; });
+    return;
+  }
+  console.error(&quot;에러:&quot;, err.message);
+  res.status(500).json({ message: &quot;서버 오류가 발생했습니다&quot; });
+}
+</code></pre>
+<p>8번을 다시 보냅니다.</p>
+<p>실행 결과 (REST Client)</p>
+<pre><code class="language-text">HTTP/1.1 400 Bad Request
+
+{
+  &quot;message&quot;: &quot;JSON 형식이 올바르지 않습니다&quot;
+}
+</code></pre>
+<p><code>express.json()</code>은 JSON 해석에 실패하면 <code>SyntaxError</code>를 넘깁니다. <code>instanceof</code>로 좁혀(04절 4) 그때만 400으로 답했습니다.</p>
+<hr />
+<h2>7. <code>Promise.all</code> — 통계 API</h2>
+<p>메모장 위쪽에 "메모 N개, 가장 최근: ○○"를 보여 주고 싶다고 합시다. DB에 <strong>두 가지</strong>를 물어야 합니다. 개수와 가장 최근 메모입니다. 두 질문은 서로 상관이 없으므로 <strong>동시에</strong> 물으면 됩니다. 7장 04절에서 "9장 10절에서 서버 코드로 실습한다"고 했던 <code>Promise.all</code>입니다.</p>
+<h3>7-1. <code>src/routes/stats.ts</code></h3>
+<pre><code class="language-ts">import express from &quot;express&quot;;
+import { pool, toMemo } from &quot;../db.ts&quot;;
+import type { MemoRow } from &quot;../db.ts&quot;;
+
+const router = express.Router();
+
+// GET /api/stats — 메모 개수와 가장 최근 메모를 한 번에
+router.get(&quot;/&quot;, async (req, res) =&gt; {
+  const [countResult, latestResult] = await Promise.all([
+    pool.query&lt;{ count: string }&gt;(&quot;SELECT COUNT(*) AS count FROM memos&quot;),
+    pool.query&lt;MemoRow&gt;(&quot;SELECT * FROM memos ORDER BY id DESC LIMIT 1&quot;),
+  ]);
+
+  const latestRow = latestResult.rows[0];
+  res.json({
+    count: Number(countResult.rows[0].count),
+    latest: latestRow ? toMemo(latestRow) : null,
+  });
+});
+
+export default router;
+</code></pre>
+<p><code>server.ts</code>에 두 줄을 더합니다.</p>
+<pre><code class="language-ts">import statsRouter from &quot;./routes/stats.ts&quot;;   // import 줄들 아래에
+
+app.use(&quot;/api/stats&quot;, statsRouter);            // app.use(&quot;/api/memos&quot;, ...) 아래에
+</code></pre>
+<p>브라우저로 <code>http://localhost:3000/api/stats</code>를 엽니다.</p>
+<p>화면 결과</p>
+<pre><code class="language-text">{&quot;count&quot;:2,&quot;latest&quot;:{&quot;id&quot;:2,&quot;title&quot;:&quot;장보기&quot;,&quot;content&quot;:&quot;우유, 달걀&quot;,&quot;createdAt&quot;:&quot;2026-10-16T04:24:44.853Z&quot;}}
+</code></pre>
+<p>(메모를 만들거나 지웠다면 숫자와 메모가 다릅니다.)</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Promise.all([A, B])</code></td>
+<td>쿼리 A와 B를 <strong>동시에 시작</strong>하고, <strong>둘 다 끝나면</strong> 결과를 배열로 준다</td>
+</tr>
+<tr>
+<td><code>const [countResult, latestResult] = await ...</code></td>
+<td>결과 배열을 구조 분해(5장 06절)로 나눠 받는다. 순서는 넣은 순서 그대로</td>
+</tr>
+<tr>
+<td><code>SELECT COUNT(*) AS count FROM memos</code></td>
+<td>행 개수를 <code>count</code>라는 이름으로</td>
+</tr>
+<tr>
+<td><code>pool.query&lt;{ count: string }&gt;</code></td>
+<td><code>COUNT</code>는 아주 큰 수까지 셀 수 있어서 <code>pg</code>가 <strong>글자</strong>로 돌려준다. 그래서 타입이 <code>string</code>이고, <code>Number(...)</code>로 바꾼다</td>
+</tr>
+<tr>
+<td><code>ORDER BY id DESC LIMIT 1</code></td>
+<td>최신 순으로 정렬해 <strong>하나만</strong></td>
+</tr>
+<tr>
+<td><code>latestRow ? toMemo(latestRow) : null</code></td>
+<td>메모가 하나도 없으면 <code>null</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>7-2. 정말 빨라지는지 재 보기</h3>
+<p>DB에는 "1초 동안 쉬어라"라는 SQL <code>SELECT pg_sleep(1)</code>이 있습니다. 이것을 두 번, 차례로 기다릴 때와 동시에 기다릴 때를 비교합니다. <code>src</code>에 <strong>새 파일</strong> <code>try-parallel.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">import { pool } from &quot;./db.ts&quot;;
+
+// 1초 걸리는 쿼리 두 개를 차례로
+console.time(&quot;차례로&quot;);
+await pool.query(&quot;SELECT pg_sleep(1)&quot;);
+await pool.query(&quot;SELECT pg_sleep(1)&quot;);
+console.timeEnd(&quot;차례로&quot;);
+
+// 같은 쿼리 두 개를 동시에
+console.time(&quot;동시에&quot;);
+await Promise.all([
+  pool.query(&quot;SELECT pg_sleep(1)&quot;),
+  pool.query(&quot;SELECT pg_sleep(1)&quot;),
+]);
+console.timeEnd(&quot;동시에&quot;);
+
+await pool.end();
+</code></pre>
+<p>서버와 상관없는 파일이므로, <strong>새 터미널</strong>(터미널 창 오른쪽 위의 <strong>+</strong>)을 열어 실행합니다. <code>.env</code>가 필요하므로 <code>--env-file</code>을 붙입니다.</p>
+<pre><code class="language-text">node --env-file=.env src/try-parallel.ts
+</code></pre>
+<p>실행 결과 (밀리초 단위 숫자는 조금씩 다르다)</p>
+<pre><code class="language-text">차례로: 2.032s
+동시에: 1.008s
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>방법</th>
+<th>걸린 시간</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>await</code> 두 번</td>
+<td>약 2초</td>
+<td>첫 쿼리가 <strong>끝나야</strong> 둘째 쿼리를 보낸다</td>
+</tr>
+<tr>
+<td><code>await Promise.all([...])</code></td>
+<td>약 1초</td>
+<td>두 쿼리를 <strong>함께 보내고</strong> 둘 다 끝나기를 기다린다. 풀에 연결이 여러 개 있어서 DB도 동시에 처리한다</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>console.time("이름")</code> · <code>console.timeEnd("이름")</code>은 그 사이에 걸린 시간을 찍습니다.</li>
+<li>모듈 파일의 맨 바깥에서는 <code>async</code> 함수 없이 <code>await</code>를 쓸 수 있습니다(7장 04절의 상자에서 말한 예외).</li>
+<li><code>pool.end()</code>는 연결을 모두 닫습니다. 서버가 아닌 일회성 프로그램은 이것을 불러야 끝납니다.</li>
+</ul>
+<div class="box core">
+<p><strong>서로 상관없는 기다림은 <code>Promise.all</code>로 함께 기다립니다.</strong> 앞의 결과가 있어야 다음을 할 수 있을 때(예: 메모를 만든 <strong>다음에</strong> 그 번호로 무엇을 할 때)만 <code>await</code>를 차례로 씁니다. <code>Promise.all</code>은 하나라도 실패하면 <strong>전체가 실패</strong>하고, 그 오류는 6처럼 에러 처리 미들웨어로 갑니다.</p>
+</div>
+<hr />
+<h2>8. 두 쿼리를 하나로 — 트랜잭션</h2>
+<p>09절 10-2에서 <code>BEGIN</code> · <code>COMMIT</code> · <code>ROLLBACK</code>을 Query Tool에서 한 문장씩 실행했습니다. 서버 코드에서는 이 세 문장과 그 사이의 쿼리를 <strong>같은 연결</strong>에서 보내야 합니다. 그런데 <code>pool.query()</code>는 부를 때마다 풀에서 <strong>아무 연결이나</strong> 빌립니다. <code>BEGIN</code>은 1번 연결로, 다음 <code>INSERT</code>는 2번 연결로 갈 수 있고, 그러면 묶음이 되지 않습니다. 그래서 트랜잭션은 <code>pool.connect()</code>로 연결 하나를 <strong>빌려서 끝까지 쓰고</strong>, 끝나면 <code>release()</code>로 돌려줍니다.</p>
+<h3>8-1. <code>src/try-transaction.ts</code></h3>
+<p>메모 두 개를 "둘 다 저장되거나, 둘 다 저장되지 않거나"로 넣는 실험입니다. 7-2처럼 서버와 상관없는 파일로 만듭니다. <code>src</code>에 <strong>새 파일</strong> <code>try-transaction.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">import { pool } from &quot;./db.ts&quot;;
+import type { PoolClient } from &quot;pg&quot;;
+
+// 연결 하나를 빌려 BEGIN → 작업 → COMMIT. 작업이 던지면 ROLLBACK. 어느 쪽이든 release
+async function withTransaction&lt;T&gt;(work: (client: PoolClient) =&gt; Promise&lt;T&gt;): Promise&lt;T&gt; {
+  const client = await pool.connect();
+  try {
+    await client.query(&quot;BEGIN&quot;);
+    const result = await work(client);
+    await client.query(&quot;COMMIT&quot;);
+    return result;
+  } catch (err) {
+    await client.query(&quot;ROLLBACK&quot;);
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+// 풀의 &quot;다른&quot; 연결로 센 메모 수
+async function countMemos(): Promise&lt;number&gt; {
+  const result = await pool.query&lt;{ count: string }&gt;(&quot;SELECT COUNT(*) AS count FROM memos&quot;);
+  return Number(result.rows[0].count);
+}
+
+console.log(&quot;시작 전 메모 수:&quot;, await countMemos());
+
+// ① 둘 다 성공 → COMMIT
+await withTransaction(async (client) =&gt; {
+  await client.query(&quot;INSERT INTO memos (title, content) VALUES ($1, $2)&quot;, [&quot;트랜잭션 1&quot;, &quot;함께 저장&quot;]);
+  await client.query(&quot;INSERT INTO memos (title, content) VALUES ($1, $2)&quot;, [&quot;트랜잭션 2&quot;, &quot;함께 저장&quot;]);
+});
+console.log(&quot;COMMIT 뒤 메모 수:&quot;, await countMemos());
+
+// ② 둘째가 실패 → 첫째도 취소
+try {
+  await withTransaction(async (client) =&gt; {
+    await client.query(&quot;INSERT INTO memos (title, content) VALUES ($1, $2)&quot;, [&quot;되돌려질 메모&quot;, &quot;&quot;]);
+    const inside = await client.query&lt;{ count: string }&gt;(&quot;SELECT COUNT(*) AS count FROM memos&quot;);
+    console.log(&quot;  같은 연결에서 센 메모 수:&quot;, Number(inside.rows[0].count));
+    console.log(&quot;  다른 연결에서 센 메모 수:&quot;, await countMemos(), &quot;← 아직 확정 전&quot;);
+    // title은 NOT NULL이라 DB가 거절한다 (09절 4-5 ①)
+    await client.query(&quot;INSERT INTO memos (title, content) VALUES ($1, $2)&quot;, [null, &quot;제목이 없다&quot;]);
+  });
+} catch (err) {
+  const e = err as { code?: string; message: string };
+  console.log(&quot;ROLLBACK:&quot;, e.message);
+  console.log(&quot;  오류 코드:&quot;, e.code);
+}
+console.log(&quot;ROLLBACK 뒤 메모 수:&quot;, await countMemos());
+
+// 실험 메모 정리
+await pool.query(&quot;DELETE FROM memos WHERE title LIKE '트랜잭션 %'&quot;);
+await pool.end();
+</code></pre>
+<p>7-2에서 연 터미널에서 실행합니다.</p>
+<pre><code class="language-text">node --env-file=.env src/try-transaction.ts
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">시작 전 메모 수: 2
+COMMIT 뒤 메모 수: 4
+  같은 연결에서 센 메모 수: 5
+  다른 연결에서 센 메모 수: 4 ← 아직 확정 전
+ROLLBACK: null value in column &quot;title&quot; of relation &quot;memos&quot; violates not-null constraint
+  오류 코드: 23502
+ROLLBACK 뒤 메모 수: 4
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>찍히는 줄</th>
+<th>값</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>시작 전 메모 수</code></td>
+<td>2 (5에서 남긴 메모 수)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>COMMIT 뒤 메모 수</code></td>
+<td>4</td>
+<td>①의 <code>INSERT</code> 두 개가 함께 확정됐다</td>
+</tr>
+<tr>
+<td><code>같은 연결에서 센 메모 수</code></td>
+<td>5</td>
+<td>방금 넣은 "되돌려질 메모"가 <strong>자기 연결</strong>에서는 보인다</td>
+</tr>
+<tr>
+<td><code>다른 연결에서 센 메모 수</code></td>
+<td>4</td>
+<td>아직 <code>COMMIT</code> 전이라 <strong>다른 연결</strong>에서는 보이지 않는다. 트랜잭션 <strong>격리</strong>(isolation)</td>
+</tr>
+<tr>
+<td><code>ROLLBACK:</code></td>
+<td><code>null value in column "title" of relation "memos" violates not-null constraint</code></td>
+<td>09절 4-5 ①과 같은 오류</td>
+</tr>
+<tr>
+<td><code>오류 코드:</code></td>
+<td><code>23502</code></td>
+<td>PostgreSQL이 오류마다 붙이는 다섯 글자 코드. 8-2에서 쓴다</td>
+</tr>
+<tr>
+<td><code>ROLLBACK 뒤 메모 수</code></td>
+<td>4</td>
+<td>실패한 둘째뿐 아니라 <strong>성공했던 첫째도</strong> 취소됐다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pool.connect()</code></td>
+<td>풀에서 연결(<code>PoolClient</code>) 하나를 <strong>빌린다.</strong> 풀의 연결이 모두 쓰이는 중이면 빌 때까지 기다린다</td>
+</tr>
+<tr>
+<td><code>client.query("BEGIN")</code></td>
+<td>이 연결에서 묶음을 시작한다. 이제부터 이 연결로 보낸 변경은 확정 전이다</td>
+</tr>
+<tr>
+<td><code>work(client)</code></td>
+<td>넘겨받은 함수에 <strong>같은 연결</strong>을 건네 쿼리를 보내게 한다. 안에서 <code>pool.query</code>를 쓰면 묶음 <strong>밖</strong>으로 나간다</td>
+</tr>
+<tr>
+<td><code>COMMIT</code> / <code>ROLLBACK</code></td>
+<td>정상으로 끝나면 확정, <code>work</code>가 던지면 모두 되돌리고 오류를 다시 던진다</td>
+</tr>
+<tr>
+<td><code>finally</code>의 <code>client.release()</code></td>
+<td>성공이든 실패든 연결을 풀에 <strong>돌려준다.</strong> 빠뜨리면 빌린 연결이 돌아오지 않아 풀이 다 차고, 그다음부터 모든 요청이 멈춘다</td>
+</tr>
+<tr>
+<td><code>withTransaction&lt;T&gt;</code></td>
+<td>제네릭(04절 6). <code>work</code>가 돌려주는 값을 그대로 돌려준다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>트랜잭션은 빌린 연결 하나로 <code>BEGIN</code>부터 <code>COMMIT</code>까지.</strong> <code>pool.query</code>는 쿼리마다 다른 연결을 쓸 수 있으므로 묶음이 되지 않습니다. 빌린 연결은 <code>finally</code>에서 반드시 돌려줍니다. 11장 03절의 Spring <code>@Transactional</code>은 이 <code>withTransaction</code>을 메서드에 자동으로 감싸 주는 것입니다. 10장 10절 문제 3("댓글을 지웠는데 글 지우기가 실패하면 댓글 지우기도 취소")이 Spring에서 같은 일을 합니다.</p>
+</div>
+<h3>8-2. DB 오류 코드를 HTTP 상태 코드로</h3>
+<p>②에서 본 <code>23502</code>처럼, PostgreSQL은 오류마다 <strong>다섯 글자 코드</strong>를 붙여 줍니다. <code>pg</code>는 이것을 오류 객체의 <code>code</code>에 담습니다. 6-1에서는 DB 오류를 모두 500으로 보냈지만, 코드를 보면 "요청이 잘못됐다"(400 · 409)와 "서버 사정"(500)을 나눌 수 있습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>이름</th>
+<th>언제</th>
+<th>응답</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>23502</code></td>
+<td><code>not_null_violation</code></td>
+<td><code>NOT NULL</code> 열에 값이 없다</td>
+<td>400</td>
+</tr>
+<tr>
+<td><code>23505</code></td>
+<td><code>unique_violation</code></td>
+<td><code>UNIQUE</code> · <code>PRIMARY KEY</code> 열에 같은 값이 또 들어왔다</td>
+<td>409 Conflict</td>
+</tr>
+<tr>
+<td><code>23503</code></td>
+<td><code>foreign_key_violation</code></td>
+<td>없는 번호를 가리켰다(400), 또는 가리키는 행이 남아 있어 지울 수 없다(409). 09절 4-5 ③ · ④</td>
+<td>400 또는 409</td>
+</tr>
+<tr>
+<td><code>23514</code></td>
+<td><code>check_violation</code></td>
+<td><code>CHECK (views &gt;= 0)</code> 같은 조건을 어겼다</td>
+<td>400</td>
+</tr>
+<tr>
+<td><code>22P02</code></td>
+<td><code>invalid_text_representation</code></td>
+<td>숫자 열에 <code>'abc'</code>처럼 형식이 안 맞는 글자가 왔다</td>
+<td>400</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>server.ts</code>의 <code>errorHandler</code>에 <code>SyntaxError</code> 처리 아래로 한 덩어리를 더합니다.</p>
+<pre><code class="language-ts">import { DatabaseError } from &quot;pg&quot;;   // import 줄들 아래에
+
+// PostgreSQL 오류 코드 → 사용자에게 보낼 상태 코드와 문장
+const PG_ERROR_STATUS: Record&lt;string, { status: number; message: string }&gt; = {
+  &quot;23502&quot;: { status: 400, message: &quot;필수 값이 비어 있습니다&quot; },
+  &quot;23505&quot;: { status: 409, message: &quot;이미 있는 값입니다&quot; },
+  &quot;23503&quot;: { status: 409, message: &quot;다른 데이터가 가리키고 있어 처리할 수 없습니다&quot; },
+  &quot;23514&quot;: { status: 400, message: &quot;허용되지 않는 값입니다&quot; },
+  &quot;22P02&quot;: { status: 400, message: &quot;값의 형식이 올바르지 않습니다&quot; },
+};
+
+function errorHandler(err: Error, req: Request, res: Response, next: NextFunction) {
+  if (err instanceof SyntaxError) {
+    res.status(400).json({ message: &quot;JSON 형식이 올바르지 않습니다&quot; });
+    return;
+  }
+  if (err instanceof DatabaseError &amp;&amp; err.code &amp;&amp; PG_ERROR_STATUS[err.code]) {
+    const { status, message } = PG_ERROR_STATUS[err.code];
+    res.status(status).json({ message });
+    return;
+  }
+  console.error(&quot;에러:&quot;, err.message);
+  res.status(500).json({ message: &quot;서버 오류가 발생했습니다&quot; });
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DatabaseError</code></td>
+<td><code>pg</code>가 DB 오류를 담아 던지는 클래스. <code>code</code>에 다섯 글자 코드가 있다</td>
+</tr>
+<tr>
+<td><code>PG_ERROR_STATUS[err.code]</code></td>
+<td>표에 있는 코드면 그 상태 코드와 문장으로, 없으면 지금처럼 500으로</td>
+</tr>
+<tr>
+<td>문장을 직접 적는 이유</td>
+<td>DB의 오류 원문(<code>null value in column "title" of relation "memos" ...</code>)에는 표 이름 · 열 이름이 들어 있다. 사용자에게 그대로 보내지 않는다(09절 11-2의 "오류 가리기")</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>memos</code> 표에서 이 코드가 실제로 나는 길은 5의 핸들러가 400으로 먼저 막고 있어서(빈 제목, 숫자 아닌 번호) 지금은 확인할 요청이 없습니다. 10장 08절의 댓글처럼 표가 둘 이상이 되면 <code>23503</code>을 만나게 됩니다. 11장에서는 Spring이 같은 일을 <code>@ExceptionHandler</code>로 합니다.</p>
+<p>출처: <a href="https://node-postgres.com/features/transactions">node-postgres 문서 — Transactions</a>, <a href="https://node-postgres.com/apis/pool">node-postgres 문서 — pg.Pool, pool.connect</a>, <a href="https://www.postgresql.org/docs/current/errcodes-appendix.html">PostgreSQL 문서 — Appendix A. PostgreSQL Error Codes</a></p>
+<hr />
+<h2>9. 마무리 점검</h2>
+<p>타입 검사를 합니다. 서버를 켜 둔 터미널 말고, 7-2에서 연 터미널에서 입력합니다.</p>
+<pre><code class="language-text">npm run check
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">&gt; memo-api@1.0.0 check
+&gt; tsc
+
+</code></pre>
+<p>오류가 없으면 <code>tsc</code> 아래에 아무것도 나오지 않습니다. 완성된 폴더는 아래와 같습니다.</p>
+<pre><code class="language-text">memo-api/
+├─ node_modules/          (Git에 올리지 않는다)
+├─ src/
+│  ├─ routes/
+│  │  ├─ memos.ts         메모 CRUD 다섯 개 (5)
+│  │  └─ stats.ts         Promise.all 통계 (7)
+│  ├─ db.ts               Pool, MemoRow, toMemo (4)
+│  ├─ server.ts           미들웨어 · 라우터 연결 · 404 · 에러 처리 (8-2)
+│  ├─ try-parallel.ts     시간 재기 실험 (7-2)
+│  ├─ try-transaction.ts  트랜잭션 실험 (8-1)
+│  └─ types.ts            Memo 타입 (1)
+├─ .env                   DB 접속 정보 (Git에 올리지 않는다)
+├─ .gitignore
+├─ memos.http             REST Client 확인 목록
+├─ package-lock.json
+├─ package.json
+├─ requests.http          07절 연습
+└─ tsconfig.json
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>확인</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>memos.http</code> 1~8번을 다시 보낸다</td>
+<td>200 · 200 · 404 · 201 · 400 · 200 · 204 · 400</td>
+</tr>
+<tr>
+<td>서버를 껐다 켠다</td>
+<td>만든 메모가 남아 있다</td>
+</tr>
+<tr>
+<td><code>node --env-file=.env src/try-transaction.ts</code></td>
+<td><code>COMMIT 뒤</code> 2 늘고, <code>ROLLBACK 뒤</code> 다시 원래 수</td>
+</tr>
+<tr>
+<td><code>npm run check</code></td>
+<td>오류 없음</td>
+</tr>
+<tr>
+<td>Source Control 목록</td>
+<td><code>.env</code> · <code>node_modules</code>가 보이지 않는다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>처음에는 배열로 CRUD를 동작시키고, API 약속은 그대로 둔 채 저장소만 DB로 바꿨다.</li>
+<li>DB 테이블은 pgAdmin의 Query Tool에서 SQL로 만든다. <code>SELECT</code> · <code>INSERT</code> · <code>UPDATE</code> · <code>DELETE</code>, <code>WHERE</code>, <code>RETURNING *</code>.</li>
+<li>접속 정보는 <code>.env</code>에 두고 <code>node --env-file=.env</code>로 읽는다. <code>.env</code>는 <code>.gitignore</code>에 넣는다.</li>
+<li><code>pool.query&lt;MemoRow&gt;("... $1", [값])</code>. 값은 항상 <code>$1</code> 자리 표시로 넘긴다(SQL 인젝션 방지).</li>
+<li>없는 번호의 <code>UPDATE</code> · <code>DELETE</code>는 오류가 아니라 <code>rows[0]</code> 없음 · <code>rowCount</code> 0이다. 서버가 보고 404를 보낸다.</li>
+<li>async 핸들러의 예상 못 한 오류는 Express 5가 에러 처리 미들웨어로 넘긴다. 핸들러는 400 · 404만 직접 처리한다.</li>
+<li>서로 상관없는 기다림은 <code>await Promise.all([...])</code>로 동시에.</li>
+<li>트랜잭션은 <code>pool.connect()</code>로 빌린 <strong>한 연결</strong>에서 <code>BEGIN</code> → 작업 → <code>COMMIT</code>, 던지면 <code>ROLLBACK</code>, 어느 쪽이든 <code>finally</code>에서 <code>release()</code>. DB 오류 코드(<code>23502</code> · <code>23505</code> · <code>23503</code>)는 에러 처리 미들웨어에서 400 · 409로 바꾼다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="09_SQL-핵심.html"><span class="lbl">← 이전 절</span>SQL 핵심</a><a class="nxt" href="11_React-메모장과-연결하기.html"><span class="lbl">다음 절 →</span>React 메모장과 연결하기 (CORS 첫 만남)</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

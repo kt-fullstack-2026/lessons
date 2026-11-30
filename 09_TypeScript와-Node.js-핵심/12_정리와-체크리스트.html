@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정리와 체크리스트 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="11_React-메모장과-연결하기.html" data-next="13_실습문제와-힌트.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">9장 · TypeScript와 Node.js 핵심</span><span class="meta">12 / 13</span><span class="nav-btns"><a class="btn" href="11_React-메모장과-연결하기.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="13_실습문제와-힌트.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>9장 · TypeScript와 Node.js 핵심</b><a class="" href="01_이-장에서-배우는-것.html">서버를 직접 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_TypeScript가-필요한-이유-기본-타입과-타입-추론.html">TypeScript가 필요한 이유, 기본 타입과 타입 추론</a><a class="" href="04_interface-type-유니온-제네릭.html">interface · type, 유니온, 제네릭</a><a class="" href="05_TypeScript-프로젝트-설정과-실행.html">TypeScript 프로젝트 설정과 실행</a><a class="" href="06_이벤트-루프와-논블로킹-IO.html">이벤트 루프와 논블로킹 I/O 동작 원리</a><a class="" href="07_Express-라우터-핸들러-미들웨어.html">Express(TypeScript) — 라우터 · 핸들러 · 미들웨어</a><a class="" href="08_REST-규칙.html">REST 규칙 — URL, 메서드, 상태 코드, JSON</a><a class="" href="09_SQL-핵심.html">SQL 핵심</a><a class="" href="10_따라하기-메모-REST-CRUD.html">따라하기 — 메모 REST CRUD (PostgreSQL 연결)</a><a class="" href="11_React-메모장과-연결하기.html">React 메모장과 연결하기 (CORS 첫 만남)</a><a class="cur" href="12_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="13_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">9장. TypeScript와 Node.js 핵심</p><h1>정리와 체크리스트</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>20분</span><span><b>개념 지도</b>전체 그림</span></div><h2>9장에서 배운 것</h2>
+<ul>
+<li><strong>TypeScript</strong> — JavaScript + 타입 검사. <code>: 타입</code>은 매개변수에 꼭, 나머지는 추론에 맡긴다. 실수는 빨간 밑줄과 <code>npx tsc</code>로 실행 전에 잡는다.</li>
+<li><strong>interface · type · 유니온 · 제네릭</strong> — 객체 모양은 <code>interface</code>, "또는"은 <code>|</code>(확인하고 쓴다), 타입의 빈칸은 <code>&lt;T&gt;</code>.</li>
+<li><strong>실행과 검사</strong> — Node.js 24는 타입을 지우고 실행한다(검사 안 함). 검사는 <code>tsc</code>. <code>enum</code> 대신 리터럴 유니온, 타입은 <code>import type</code>, 경로는 <code>"./파일.ts"</code>.</li>
+<li><strong>이벤트 루프</strong> — 콜 스택은 하나. I/O는 libuv에 맡기고, 끝난 콜백은 큐에서 기다렸다가 스택이 비면 실행된다. 서버에서는 <code>...Sync</code> 대신 <code>await</code>.</li>
+<li><strong>Express</strong> — 미들웨어(<code>app.use</code>, <code>next()</code>) → 라우터(<code>express.Router()</code>) → 핸들러(<code>req</code> · <code>res</code>). 맨 아래에 404와 에러 처리 미들웨어.</li>
+<li><strong>REST</strong> — 주소는 명사, 메서드는 동사. 200 · 201 · 204 · 400 · 404 · 500. 본문은 JSON, 오류는 <code>{ "message" }</code>.</li>
+<li><strong>SQL</strong> — 모양은 DDL(<code>CREATE TABLE</code>), 행은 DML(<code>INSERT</code> · <code>UPDATE</code> · <code>DELETE</code>), 묻기는 <code>SELECT</code>(<code>WHERE</code> · <code>ORDER BY</code> · <code>LIMIT</code> · <code>GROUP BY</code> · <code>JOIN</code>), 묶기는 트랜잭션(<code>BEGIN</code> · <code>COMMIT</code> · <code>ROLLBACK</code>). 제약 조건과 외래 키는 DB가 지키는 규칙, NULL은 <code>IS NULL</code>로.</li>
+<li><strong>PostgreSQL</strong> — pgAdmin으로 DB · 테이블을 만들고, <code>pg</code>의 <code>Pool</code>로 <code>pool.query("... $1", [값])</code>. 접속 정보는 <code>.env</code>.</li>
+<li><strong>비동기 패턴</strong> — async 핸들러의 오류는 Express 5가 에러 처리 미들웨어로 넘긴다. 상관없는 기다림은 <code>Promise.all</code>.</li>
+<li><strong>CORS</strong> — 다른 출처의 응답은 서버가 허락해야 브라우저가 읽게 한다. <code>cors({ origin })</code>를 라우터 위에.</li>
+</ul>
+<hr />
+<h2>한눈에 보는 핵심</h2>
+<blockquote>
+<p><strong>타입은 실행 전에 실수를 잡고, 실행할 때는 사라진다</strong></p>
+<p><strong>기다리는 일은 await로 맡기고, 콜 스택은 빨리 비운다</strong></p>
+<p><strong>요청은 미들웨어 → 라우터 → 핸들러, 오류는 한 곳에서</strong></p>
+</blockquote>
+<hr />
+<h2>자주 쓰는 것 한 장 요약</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>하고 싶은 일</th>
+<th>코드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>매개변수 · 반환값 타입</td>
+<td><code>function f(price: number, name?: string): string { }</code></td>
+</tr>
+<tr>
+<td>객체 모양에 이름</td>
+<td><code>interface Memo { id: number; title: string; }</code></td>
+</tr>
+<tr>
+<td>정해진 글자 중 하나</td>
+<td><code>type Status = "loading" | "success" | "error";</code></td>
+</tr>
+<tr>
+<td>없을 수도 있는 값 확인</td>
+<td><code>const memo = memos.find(...); if (!memo) { ... }</code></td>
+</tr>
+<tr>
+<td>타입만 가져오기</td>
+<td><code>import type { Memo } from "./types.ts";</code></td>
+</tr>
+<tr>
+<td>타입 검사</td>
+<td><code>npx tsc</code> 또는 <code>npm run check</code></td>
+</tr>
+<tr>
+<td>파일 읽기 (논블로킹)</td>
+<td><code>const text = await readFile("a.txt", "utf8");</code> (<code>node:fs/promises</code>)</td>
+</tr>
+<tr>
+<td>서버 만들기 · 켜기</td>
+<td><code>const app = express(); app.listen(3000, (error) =&gt; { ... });</code></td>
+</tr>
+<tr>
+<td>미들웨어</td>
+<td><code>app.use((req, res, next) =&gt; { ...; next(); });</code></td>
+</tr>
+<tr>
+<td>본문 JSON 받기</td>
+<td><code>app.use(express.json());</code> → <code>req.body</code></td>
+</tr>
+<tr>
+<td>라우터</td>
+<td><code>const router = express.Router(); app.use("/api/memos", router);</code></td>
+</tr>
+<tr>
+<td>주소의 <code>:id</code> · 쿼리</td>
+<td><code>req.params.id</code> · <code>req.query.keyword</code></td>
+</tr>
+<tr>
+<td>응답</td>
+<td><code>res.json(x)</code> · <code>res.status(201).json(x)</code> · <code>res.status(204).end()</code></td>
+</tr>
+<tr>
+<td>404로 답하고 끝내기</td>
+<td><code>res.status(404).json({ message: "..." }); return;</code></td>
+</tr>
+<tr>
+<td>에러 처리 미들웨어</td>
+<td><code>app.use((err, req, res, next) =&gt; { ... });</code> (매개변수 4개)</td>
+</tr>
+<tr>
+<td>조건 · 정렬 · 개수 제한</td>
+<td><code>SELECT id, title FROM posts WHERE views &gt;= 100 ORDER BY id DESC LIMIT 10;</code></td>
+</tr>
+<tr>
+<td>묶어서 세기</td>
+<td><code>SELECT category, COUNT(*) FROM posts GROUP BY category HAVING COUNT(*) &gt;= 2;</code></td>
+</tr>
+<tr>
+<td>두 표 잇기</td>
+<td><code>SELECT p.title, c.content FROM posts p LEFT JOIN comments c ON c.post_id = p.id;</code></td>
+</tr>
+<tr>
+<td>값이 없는 행</td>
+<td><code>WHERE category IS NULL</code></td>
+</tr>
+<tr>
+<td>묶어서 실행 · 되돌리기</td>
+<td><code>BEGIN;</code> ... <code>COMMIT;</code> 또는 <code>ROLLBACK;</code></td>
+</tr>
+<tr>
+<td>DB 쿼리</td>
+<td><code>const result = await pool.query&lt;MemoRow&gt;("SELECT * FROM memos WHERE id = $1", [id]);</code></td>
+</tr>
+<tr>
+<td>동시에 기다리기</td>
+<td><code>const [a, b] = await Promise.all([pool.query(...), pool.query(...)]);</code></td>
+</tr>
+<tr>
+<td><code>.env</code> 읽어 실행</td>
+<td><code>node --watch --env-file=.env src/server.ts</code></td>
+</tr>
+<tr>
+<td>CORS 허락</td>
+<td><code>app.use(cors({ origin: "http://localhost:5173" }));</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>체크리스트</h2>
+<p>말로 설명할 수 있으면 통과입니다. 오늘 퀴즈는 이 목록에서 나옵니다.</p>
+<ul>
+<li>[ ] JavaScript에서 <code>addTax("1000")</code>이 <code>1000100</code>이 되는 이유와, TypeScript가 이것을 언제 어떻게 알려 주는지 말할 수 있다.</li>
+<li>[ ] 타입을 꼭 적어야 하는 곳(매개변수)과 추론에 맡겨도 되는 곳을 말할 수 있다.</li>
+<li>[ ] <code>interface</code>와 <code>type</code>을 이 과정에서 어떻게 나눠 쓰는지 말할 수 있다.</li>
+<li>[ ] <code>string | undefined</code> 타입의 값을 바로 쓰면 왜 오류인지, 어떻게 좁히는지 말할 수 있다.</li>
+<li>[ ] <code>Promise&lt;Memo&gt;</code>와 <code>pool.query&lt;MemoRow&gt;</code>의 <code>&lt;&gt;</code>가 무엇인지 말할 수 있다.</li>
+<li>[ ] <code>node 파일.ts</code>가 타입 오류가 있어도 실행되는 이유와, 그래서 <code>tsc</code>가 필요한 이유를 말할 수 있다.</li>
+<li>[ ] <code>enum</code>을 쓰지 않는 이유, <code>import type</code>을 쓰는 이유를 말할 수 있다.</li>
+<li>[ ] 콜 스택 · libuv · 큐 · 이벤트 루프가 각각 무슨 일을 하는지 식당 비유로 말할 수 있다.</li>
+<li>[ ] <code>setTimeout(f, 0)</code>과 <code>Promise.resolve().then(g)</code> 중 무엇이 먼저 실행되는지와 이유를 말할 수 있다.</li>
+<li>[ ] 서버의 요청 처리 코드에서 <code>readFileSync</code>를 쓰면 생기는 문제를 말할 수 있다.</li>
+<li>[ ] 0ms 타이머가 무거운 계산 뒤에 수백 ms 늦게 실행되는 이유와, 타이머 콜백 안에서 만든 Promise가 다음 타이머보다 먼저 실행되는 이유를 말할 수 있다.</li>
+<li>[ ] 미들웨어의 <code>next()</code>를 빠뜨리면, 순서를 잘못 쓰면 어떻게 되는지 말할 수 있다. 미들웨어가 반드시 할 셋 중 하나(<code>next()</code>, 응답, <code>next(err)</code>)를 말할 수 있다.</li>
+<li>[ ] POST 요청에서 <code>Content-Type: application/json</code>을 빠뜨리면 <code>req.body</code>가 어떻게 되는지 말할 수 있다.</li>
+<li>[ ] 메모 API 다섯 개의 메서드 · 주소 · 성공 상태 코드를 말할 수 있다.</li>
+<li>[ ] SQL이 "선언형"이라는 말의 뜻과, DDL · DML · <code>SELECT</code> · 트랜잭션이 각각 무슨 일을 하는지 말할 수 있다.</li>
+<li>[ ] <code>WHERE category = NULL</code>이 한 행도 찾지 못하는 이유와, <code>&lt;&gt;</code> 조건에서 NULL 행이 빠지는 이유를 말할 수 있다.</li>
+<li>[ ] <code>WHERE</code>와 <code>HAVING</code>의 차이를 SELECT의 처리 순서로 설명할 수 있다.</li>
+<li>[ ] <code>INNER JOIN</code>과 <code>LEFT JOIN</code>의 결과 행 수가 왜 다른지 글 · 댓글 예로 말할 수 있다.</li>
+<li>[ ] 댓글이 달린 글을 지울 때 외래 키 오류가 나는 이유와, 트랜잭션으로 묶어야 하는 이유를 말할 수 있다.</li>
+<li>[ ] SQL에 값을 넣을 때 <code>$1</code>을 쓰는 이유(SQL 인젝션)를 말할 수 있다.</li>
+<li>[ ] 정렬 열 이름은 <code>$1</code>로 넘길 수 없는 이유와, 허용 목록으로 고르는 방법을 말할 수 있다.</li>
+<li>[ ] <code>.env</code>를 쓰는 이유와 Git에 올리면 안 되는 이유를 말할 수 있다.</li>
+<li>[ ] async 핸들러에서 DB 오류가 났을 때 Express 5에서 무슨 일이 일어나는지 말할 수 있다.</li>
+<li>[ ] <code>await</code> 두 번과 <code>Promise.all</code>의 차이를 시간으로 설명할 수 있다.</li>
+<li>[ ] 서버 터미널에는 200이 찍혔는데 React 화면은 <code>Failed to fetch</code>인 이유와 고치는 법을 말할 수 있다.</li>
+<li>[ ] 두 주소가 같은 출처인지 프로토콜 · 호스트 · 포트로 판단할 수 있다(<code>localhost</code>와 <code>127.0.0.1</code>도 다른 출처).</li>
+<li>[ ] 터미널의 <code>OPTIONS ... 204</code> 줄이 무엇인지 말할 수 있다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="11_React-메모장과-연결하기.html"><span class="lbl">← 이전 절</span>React 메모장과 연결하기 (CORS 첫 만남)</a><a class="nxt" href="13_실습문제와-힌트.html"><span class="lbl">다음 절 →</span>실습문제와 힌트 — 기본 · 필수 · 도전</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

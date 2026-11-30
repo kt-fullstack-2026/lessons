@@ -1,0 +1,422 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TypeScript 프로젝트 설정과 실행 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="04_interface-type-유니온-제네릭.html" data-next="06_이벤트-루프와-논블로킹-IO.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">9장 · TypeScript와 Node.js 핵심</span><span class="meta">5 / 13</span><span class="nav-btns"><a class="btn" href="04_interface-type-유니온-제네릭.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="06_이벤트-루프와-논블로킹-IO.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>9장 · TypeScript와 Node.js 핵심</b><a class="" href="01_이-장에서-배우는-것.html">서버를 직접 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_TypeScript가-필요한-이유-기본-타입과-타입-추론.html">TypeScript가 필요한 이유, 기본 타입과 타입 추론</a><a class="" href="04_interface-type-유니온-제네릭.html">interface · type, 유니온, 제네릭</a><a class="cur" href="05_TypeScript-프로젝트-설정과-실행.html">TypeScript 프로젝트 설정과 실행</a><a class="" href="06_이벤트-루프와-논블로킹-IO.html">이벤트 루프와 논블로킹 I/O 동작 원리</a><a class="" href="07_Express-라우터-핸들러-미들웨어.html">Express(TypeScript) — 라우터 · 핸들러 · 미들웨어</a><a class="" href="08_REST-규칙.html">REST 규칙 — URL, 메서드, 상태 코드, JSON</a><a class="" href="09_SQL-핵심.html">SQL 핵심</a><a class="" href="10_따라하기-메모-REST-CRUD.html">따라하기 — 메모 REST CRUD (PostgreSQL 연결)</a><a class="" href="11_React-메모장과-연결하기.html">React 메모장과 연결하기 (CORS 첫 만남)</a><a class="" href="12_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="13_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">9장. TypeScript와 Node.js 핵심</p><h1>TypeScript 프로젝트 설정과 실행</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 20분</span><span><b>개념 지도</b>TypeScript (03~05절)</span></div><h2>한 줄 요약</h2>
+<p>Node.js 24는 <code>.ts</code> 파일에서 <strong>타입 부분만 지우고</strong> 실행합니다. 빠르고 편하지만 <strong>타입이 맞는지는 보지 않습니다.</strong> 그래서 검사는 TypeScript를 설치해 생기는 <strong><code>tsc</code></strong>에게 따로 맡깁니다. 실행은 <code>node</code>, 검사는 <code>npx tsc</code>. 이 둘이 함께 잘 돌아가도록 <code>tsconfig.json</code>을 완성합니다.</p>
+<blockquote>
+<p>이 절은 TypeScript <strong>7.0.2</strong>와 Node.js <strong>24.22.0</strong>에서 실행한 결과입니다. 03절의 <code>C:\workspace\ts-basic</code>에서 이어서 합니다.</p>
+</blockquote>
+<hr />
+<h2>1. Node.js가 <code>.ts</code>를 실행하는 방법 — 타입 지우기</h2>
+<p><code>05-strip.ts</code>를 만듭니다. 일부러 타입을 틀리게 썼습니다.</p>
+<pre><code class="language-ts">const price: number = &quot;15000&quot;;   // 타입이 틀렸다
+console.log(price + 1);
+</code></pre>
+<pre><code class="language-text">node 05-strip.ts
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">150001
+</code></pre>
+<p>VS Code에는 빨간 밑줄이 있는데, Node.js는 아무 말 없이 실행하고 <code>"15000" + 1</code>을 글자로 이어 붙였습니다. Node.js가 하는 일은 아래가 전부이기 때문입니다.</p>
+<pre><code class="language-text">const price: number = &quot;15000&quot;;
+            ↓ 타입 부분(: number)을 같은 길이의 빈칸으로 바꾼다
+const price         = &quot;15000&quot;;
+</code></pre>
+<p>이 방식을 <strong>타입 지우기</strong>(type stripping)라고 합니다. 지우기만 하니 빠르지만, 검사는 하지 않습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>누가</th>
+<th>하는 일</th>
+<th>언제</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VS Code</td>
+<td>열어 둔 파일의 타입 오류를 빨간 밑줄로 보여 준다</td>
+<td>코드를 쓰는 동안</td>
+</tr>
+<tr>
+<td><code>node 파일.ts</code></td>
+<td>타입을 지우고 실행한다. <strong>검사하지 않는다</strong></td>
+<td>실행할 때</td>
+</tr>
+<tr>
+<td><code>npx tsc</code></td>
+<td><strong>폴더 전체</strong>의 타입을 검사하고 오류를 모아 보여 준다</td>
+<td>실행 전 · 커밋 전</td>
+</tr>
+</tbody>
+</table></div>
+<p>VS Code는 열어 둔 파일만 봅니다. 파일이 수십 개가 되면 안 연 파일의 오류는 놓칩니다. 그래서 <code>tsc</code>로 전체를 한 번에 검사합니다.</p>
+<hr />
+<h2>2. TypeScript 설치</h2>
+<p>VS Code 터미널에서 입력합니다.</p>
+<pre><code class="language-text">npm install -D typescript @types/node@24
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">added 4 packages, and audited 5 packages in 1s
+
+found 0 vulnerabilities
+</code></pre>
+<p><code>package.json</code>이 이렇게 바뀝니다. (버전 숫자는 설치한 때에 따라 다릅니다)</p>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;module&quot;,
+  &quot;devDependencies&quot;: {
+    &quot;@types/node&quot;: &quot;^24.19.2&quot;,
+    &quot;typescript&quot;: &quot;^7.0.2&quot;
+  }
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-D</code></td>
+<td><strong>개발할 때만</strong> 필요한 패키지로 설치한다. <code>devDependencies</code>에 적힌다. 검사 도구는 서버가 실행될 때는 필요 없기 때문이다</td>
+</tr>
+<tr>
+<td><code>typescript</code></td>
+<td><code>tsc</code>가 들어 있는 패키지</td>
+</tr>
+<tr>
+<td><code>@types/node@24</code></td>
+<td>Node.js 24의 내장 기능(<code>fs</code>, <code>process</code> 등)의 <strong>타입 설명서</strong>. Node 버전과 맞추려고 <code>@24</code>를 붙였다</td>
+</tr>
+</tbody>
+</table></div>
+<p>설치된 버전을 확인합니다.</p>
+<pre><code class="language-text">npx tsc -v
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">Version 7.0.2
+</code></pre>
+<ul>
+<li><code>npx</code>는 npm과 함께 설치되는 명령으로, "이 폴더의 <code>node_modules</code>에 설치된 프로그램을 실행하라"는 뜻입니다.</li>
+<li>TypeScript 7부터 <code>tsc</code>는 Go 언어로 다시 만들어져 이전보다 훨씬 빠릅니다. 쓰는 방법은 같습니다. 설치할 때 Windows용 실행 파일(<code>@typescript/typescript-win32-x64</code>)이 함께 받아집니다.</li>
+</ul>
+<div class="box core">
+<p><strong><code>npx tsc</code>는 TypeScript를 설치한 폴더에서만 씁니다.</strong> 설치하지 않은 폴더에서 입력하면 npm이 이름만 같은 엉뚱한 패키지(<code>tsc</code>)를 받아 실행하고, 빨간 바탕에 <code>This is not the tsc command you are looking for</code>라는 안내가 나옵니다. 이 안내가 보이면 <code>npm install -D typescript</code>를 먼저 했는지, 터미널이 맞는 폴더에 있는지 확인합니다.</p>
+</div>
+<hr />
+<h2>3. <code>tsconfig.json</code> 완성하기</h2>
+<p>03절에서 만든 <code>tsconfig.json</code>을 아래로 바꿉니다. <strong>이 과정의 Node.js 프로젝트는 모두 이 설정을 그대로 씁니다.</strong></p>
+<pre><code class="language-json">{
+  &quot;compilerOptions&quot;: {
+    &quot;target&quot;: &quot;esnext&quot;,
+    &quot;module&quot;: &quot;nodenext&quot;,
+    &quot;types&quot;: [&quot;node&quot;],
+    &quot;strict&quot;: true,
+    &quot;noEmit&quot;: true,
+    &quot;allowImportingTsExtensions&quot;: true,
+    &quot;erasableSyntaxOnly&quot;: true,
+    &quot;verbatimModuleSyntax&quot;: true,
+    &quot;skipLibCheck&quot;: true
+  }
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>설정</th>
+<th>뜻</th>
+<th>왜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"target": "esnext"</code></td>
+<td>최신 JavaScript 문법 기준으로 검사한다</td>
+<td>Node.js 24가 최신 문법을 모두 안다</td>
+</tr>
+<tr>
+<td><code>"module": "nodenext"</code></td>
+<td>Node.js의 모듈 규칙(경로에 확장자를 쓰는 등)대로 검사한다</td>
+<td>실행하는 곳이 Node.js라서</td>
+</tr>
+<tr>
+<td><code>"types": ["node"]</code></td>
+<td><code>@types/node</code>를 쓴다</td>
+<td>빠뜨리면 <code>node:fs</code> 같은 내장 모듈을 모른다고 오류가 난다. TypeScript 6부터는 꼭 적어야 한다</td>
+</tr>
+<tr>
+<td><code>"strict": true</code></td>
+<td>엄격한 검사를 모두 켠다</td>
+<td>03절의 <code>any</code> 오류, 04절의 <code>undefined</code> 오류가 이것 덕분이다</td>
+</tr>
+<tr>
+<td><code>"noEmit": true</code></td>
+<td>검사만 하고 <code>.js</code> 파일을 <strong>만들지 않는다</strong></td>
+<td>실행은 <code>node</code>가 <code>.ts</code>로 바로 하므로</td>
+</tr>
+<tr>
+<td><code>"allowImportingTsExtensions": true</code></td>
+<td><code>import</code> 경로에 <code>.ts</code>를 쓸 수 있게 한다</td>
+<td>Node.js는 <code>"./memo.ts"</code>처럼 <strong>실제 파일 이름</strong>을 써야 찾는다(6)</td>
+</tr>
+<tr>
+<td><code>"erasableSyntaxOnly": true</code></td>
+<td><strong>지우기만으로 없앨 수 없는 문법</strong>을 오류로 알려 준다</td>
+<td>Node.js가 실행하지 못하는 문법을 미리 막는다(5)</td>
+</tr>
+<tr>
+<td><code>"verbatimModuleSyntax": true</code></td>
+<td>타입만 가져올 때는 <code>import type</code>을 쓰게 한다</td>
+<td>타입을 지운 뒤에도 <code>import</code>가 맞게 남도록(6)</td>
+</tr>
+<tr>
+<td><code>"skipLibCheck": true</code></td>
+<td><code>node_modules</code> 안의 타입 설명서는 검사하지 않는다</td>
+<td>남의 코드까지 검사하면 느리고, 고칠 수도 없다</td>
+</tr>
+</tbody>
+</table></div>
+<p>출처: <a href="https://nodejs.org/api/typescript.html">Node.js 문서 — Modules: TypeScript</a>, <a href="https://www.typescriptlang.org/tsconfig/">TypeScript 문서 — TSConfig Reference</a></p>
+<hr />
+<h2>4. <code>tsc</code>로 검사하기</h2>
+<pre><code class="language-text">npx tsc
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">03-why.ts:6:20 - error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+
+6 console.log(addTax(&quot;1000&quot;));
+                     ~~~~~~
+
+03-why.ts:9:18 - error TS2339: Property 'nmae' does not exist on type '{ name: string; age: number; }'.
+
+9 console.log(user.nmae);
+                   ~~~~
+
+05-strip.ts:1:7 - error TS2322: Type 'string' is not assignable to type 'number'.
+
+1 const price: number = &quot;15000&quot;;   // 타입이 틀렸다
+        ~~~~~
+
+
+Found 3 errors in 2 files.
+
+Errors  Files
+     2  03-why.ts:6
+     1  05-strip.ts:1
+</code></pre>
+<p>03절에서 남겨 둔 오류 두 개와 방금 만든 오류 하나를 <strong>폴더 전체에서</strong> 찾았습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>03-why.ts:6:20</code></td>
+<td>파일 이름 : 줄 : 칸. VS Code 터미널에서 <code>Ctrl</code>을 누른 채 클릭하면 그 자리로 간다</td>
+</tr>
+<tr>
+<td><code>error TS2345</code></td>
+<td>오류 번호. 검색할 때 쓴다</td>
+</tr>
+<tr>
+<td><code>~~~~~~</code></td>
+<td>문제가 된 부분</td>
+</tr>
+<tr>
+<td><code>Found 3 errors in 2 files.</code></td>
+<td>모두 몇 개인지</td>
+</tr>
+</tbody>
+</table></div>
+<p>이제 고칩니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>파일</th>
+<th>고칠 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>03-why.ts</code></td>
+<td><code>addTax("1000")</code> → <code>addTax(Number("1000"))</code>, <code>user.nmae</code> → <code>user.name</code></td>
+</tr>
+<tr>
+<td><code>05-strip.ts</code></td>
+<td><code>"15000"</code> → <code>15000</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>다시 <code>npx tsc</code>를 입력합니다.</p>
+<p>실행 결과: 아무것도 나오지 않고 다음 입력 줄로 넘어갑니다. <strong>아무것도 나오지 않으면 통과</strong>입니다. 오류가 없을 때 조용한 것이 명령줄 프로그램의 관례입니다.</p>
+<p>자주 쓰는 명령은 <code>package.json</code>의 <code>scripts</code>에 이름을 붙여 둡니다. <code>package.json</code>을 아래처럼 고칩니다.</p>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;module&quot;,
+  &quot;scripts&quot;: {
+    &quot;check&quot;: &quot;tsc&quot;
+  },
+  &quot;devDependencies&quot;: {
+    &quot;@types/node&quot;: &quot;^24.19.2&quot;,
+    &quot;typescript&quot;: &quot;^7.0.2&quot;
+  }
+}
+</code></pre>
+<pre><code class="language-text">npm run check
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">&gt; check
+&gt; tsc
+
+</code></pre>
+<p><code>npm run 이름</code>은 <code>scripts</code>에 적어 둔 명령을 실행합니다. 07절부터는 서버를 켜는 <code>dev</code> 스크립트도 여기에 둡니다.</p>
+<div class="box core">
+<p><strong><code>npx tsc</code> 뒤에 파일 이름을 붙이지 않습니다.</strong> <code>npx tsc 03-why.ts</code>처럼 쓰면 <code>tsconfig.json</code>의 설정을 무시하게 되어, TypeScript 7은 <code>error TS5112: tsconfig.json is present but will not be loaded if files are specified on commandline.</code> 오류를 냅니다. 항상 폴더 전체를 <code>npx tsc</code>(또는 <code>npm run check</code>)로 검사합니다.</p>
+</div>
+<hr />
+<h2>5. Node.js가 지우지 못하는 문법 — <code>erasableSyntaxOnly</code></h2>
+<p>TypeScript에는 타입을 지우는 것만으로는 JavaScript가 되지 않는 문법이 몇 가지 있습니다. 대표가 <code>enum</code>입니다. <code>05-enum.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">enum Status {
+  Loading,
+  Success,
+}
+console.log(Status.Success);
+</code></pre>
+<pre><code class="language-text">node 05-enum.ts
+</code></pre>
+<p>실행 결과 (중요한 부분만)</p>
+<pre><code class="language-text">file:///C:/workspace/ts-basic/05-enum.ts:1
+  &gt; enum Status {
+      Loading,
+      Success,
+  &gt; }
+    console.log(Status.Success);
+
+SyntaxError [ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX]: TypeScript enum is not supported in strip-only mode
+</code></pre>
+<p><code>npx tsc</code>도 미리 알려 줍니다.</p>
+<pre><code class="language-text">05-enum.ts:1:6 - error TS1294: This syntax is not allowed when 'erasableSyntaxOnly' is enabled.
+</code></pre>
+<p><code>enum</code>은 실행할 때 쓰는 객체를 <strong>새로 만들어 내는</strong> 문법이라 지우기만으로는 안 됩니다. "지우기만으로 없앨 수 있는 문법만 써라"는 설정이 <code>erasableSyntaxOnly</code>입니다. <code>enum</code> 대신 04절의 <strong>리터럴 유니온</strong>을 씁니다.</p>
+<pre><code class="language-ts">type Status = &quot;loading&quot; | &quot;success&quot;;
+</code></pre>
+<p>확인했으면 <code>05-enum.ts</code>를 지웁니다(탐색기에서 파일을 오른쪽 클릭 → <strong>Delete</strong>).</p>
+<div class="box more">
+<p><strong>같은 이유로 막히는 문법</strong>: <code>namespace</code>, 생성자 매개변수 앞에 <code>private</code> · <code>public</code>을 붙여 속성을 만드는 문법(parameter property)도 지우기만으로는 안 됩니다. 옛 TypeScript 자료에서 보이면, 이 과정에서는 리터럴 유니온과 평범한 클래스 속성으로 바꿔 씁니다.</p>
+</div>
+<hr />
+<h2>6. 파일 나누기 — <code>.ts</code> 확장자와 <code>import type</code></h2>
+<p>5장 07절처럼 파일을 나눠 봅니다. <code>05-memo.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">export interface Memo {
+  id: number;
+  title: string;
+}
+
+export function makeTitle(memo: Memo): string {
+  return `#${memo.id} ${memo.title}`;
+}
+</code></pre>
+<p><code>05-main.ts</code>를 만들고, 5장에서 하던 대로 가져옵니다.</p>
+<pre><code class="language-ts">import { Memo, makeTitle } from &quot;./05-memo.ts&quot;;
+
+const memo: Memo = { id: 1, title: &quot;장보기&quot; };
+console.log(makeTitle(memo));
+</code></pre>
+<pre><code class="language-text">node 05-main.ts
+</code></pre>
+<p>실행 결과 (앞부분)</p>
+<pre><code class="language-text">file:///C:/workspace/ts-basic/05-main.ts:1
+import { Memo, makeTitle } from &quot;./05-memo.ts&quot;;
+         ^^^^
+SyntaxError: The requested module './05-memo.ts' does not provide an export named 'Memo'
+</code></pre>
+<p><code>05-memo.ts</code>에서 타입을 지우면 <code>interface Memo</code>는 <strong>통째로 사라집니다.</strong> 그런데 <code>05-main.ts</code>는 사라진 <code>Memo</code>를 가져오려고 해서 실패했습니다. VS Code와 <code>tsc</code>도 미리 알려 줍니다.</p>
+<pre><code class="language-text">05-main.ts:1:10 - error TS1484: 'Memo' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.
+</code></pre>
+<p>"<code>Memo</code>는 타입이니 <code>import type</code>으로 가져오라"는 뜻입니다. 고칩니다.</p>
+<pre><code class="language-ts">import { makeTitle } from &quot;./05-memo.ts&quot;;
+import type { Memo } from &quot;./05-memo.ts&quot;;
+
+const memo: Memo = { id: 1, title: &quot;장보기&quot; };
+console.log(makeTitle(memo));
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">#1 장보기
+</code></pre>
+<p><code>import type</code> 줄은 타입을 지울 때 <strong>줄째로 지워지므로</strong> 실행에 문제가 없습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>실수</th>
+<th><code>node</code> 실행 결과</th>
+<th><code>tsc</code> 오류</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>타입을 <code>import { Memo }</code>로 가져옴</td>
+<td><code>does not provide an export named 'Memo'</code></td>
+<td><code>TS1484 ... must be imported using a type-only import</code></td>
+</tr>
+<tr>
+<td>경로에 <code>.ts</code>를 뺌 (<code>"./05-memo"</code>)</td>
+<td><code>ERR_MODULE_NOT_FOUND</code> (파일을 못 찾음)</td>
+<td><code>TS2835 Relative import paths need explicit file extensions ...</code></td>
+</tr>
+<tr>
+<td><code>.ts</code>를 썼는데 <code>allowImportingTsExtensions</code>가 없음</td>
+<td>실행은 된다</td>
+<td><code>TS5097 An import path can only end with a '.ts' extension when 'allowImportingTsExtensions' is enabled.</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>가져오기 규칙 두 가지</strong>: ① 경로는 실제 파일 이름 그대로 <code>"./파일.ts"</code>. ② 타입(<code>interface</code> · <code>type</code>)은 <code>import type { ... }</code>으로 따로 가져온다. 10절 서버 코드의 <code>import</code>는 모두 이 규칙을 따릅니다.</p>
+</div>
+<hr />
+<h2>7. 이 과정의 TypeScript 실행 방식</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>할 일</th>
+<th>명령</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>실행</td>
+<td><code>node 파일.ts</code></td>
+<td>타입을 지우고 실행. 검사하지 않는다</td>
+</tr>
+<tr>
+<td>서버 실행 (07절부터)</td>
+<td><code>npm run dev</code></td>
+<td><code>node --watch ...</code>. 파일을 저장하면 서버가 다시 켜진다</td>
+</tr>
+<tr>
+<td>타입 검사</td>
+<td><code>npx tsc</code> 또는 <code>npm run check</code></td>
+<td>폴더 전체 검사. 아무것도 안 나오면 통과</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box more">
+<p><strong>다른 실행 방법도 있습니다.</strong> ① <strong>tsx</strong>(<code>npx tsx 파일.ts</code>): <code>enum</code>까지 실행해 주는 도구로, Node.js가 <code>.ts</code>를 실행하지 못하던 시절부터 널리 쓰였습니다. ② <strong>tsc로 <code>.js</code>를 만들어 실행</strong>: <code>noEmit</code>을 빼고 <code>outDir</code>을 정하면 <code>tsc</code>가 <code>.js</code> 파일을 만들어 줍니다. 배포용으로 많이 씁니다. ③ <strong>ts-node</strong>: 예전 자료에 자주 나오는 도구입니다. 회사 프로젝트에서 이런 설정을 보면 "TypeScript를 JavaScript로 바꿔 실행하는 다른 방법"이라고 이해하면 됩니다.</p>
+</div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>Node.js 24는 <code>.ts</code>의 타입을 <strong>지우고</strong> 실행한다. 타입 검사는 하지 않는다.</li>
+<li>검사는 <code>npm install -D typescript @types/node@24</code>로 설치한 <code>tsc</code>가 한다. <code>npx tsc</code> → 아무것도 안 나오면 통과.</li>
+<li><code>tsconfig.json</code>은 이 절의 설정을 그대로 쓴다. <code>noEmit</code>(검사만), <code>erasableSyntaxOnly</code>(지울 수 있는 문법만), <code>verbatimModuleSyntax</code>(<code>import type</code>), <code>allowImportingTsExtensions</code>(경로에 <code>.ts</code>).</li>
+<li><code>enum</code> 대신 리터럴 유니온을 쓴다.</li>
+<li>다른 파일의 타입은 <code>import type</code>으로, 경로는 <code>"./파일.ts"</code>로 가져온다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="04_interface-type-유니온-제네릭.html"><span class="lbl">← 이전 절</span>interface · type, 유니온, 제네릭</a><a class="nxt" href="06_이벤트-루프와-논블로킹-IO.html"><span class="lbl">다음 절 →</span>이벤트 루프와 논블로킹 I/O 동작 원리</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

@@ -1,0 +1,1141 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL 핵심 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="08_REST-규칙.html" data-next="10_따라하기-메모-REST-CRUD.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">9장 · TypeScript와 Node.js 핵심</span><span class="meta">9 / 13</span><span class="nav-btns"><a class="btn" href="08_REST-규칙.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="10_따라하기-메모-REST-CRUD.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>9장 · TypeScript와 Node.js 핵심</b><a class="" href="01_이-장에서-배우는-것.html">서버를 직접 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_TypeScript가-필요한-이유-기본-타입과-타입-추론.html">TypeScript가 필요한 이유, 기본 타입과 타입 추론</a><a class="" href="04_interface-type-유니온-제네릭.html">interface · type, 유니온, 제네릭</a><a class="" href="05_TypeScript-프로젝트-설정과-실행.html">TypeScript 프로젝트 설정과 실행</a><a class="" href="06_이벤트-루프와-논블로킹-IO.html">이벤트 루프와 논블로킹 I/O 동작 원리</a><a class="" href="07_Express-라우터-핸들러-미들웨어.html">Express(TypeScript) — 라우터 · 핸들러 · 미들웨어</a><a class="" href="08_REST-규칙.html">REST 규칙 — URL, 메서드, 상태 코드, JSON</a><a class="cur" href="09_SQL-핵심.html">SQL 핵심</a><a class="" href="10_따라하기-메모-REST-CRUD.html">따라하기 — 메모 REST CRUD (PostgreSQL 연결)</a><a class="" href="11_React-메모장과-연결하기.html">React 메모장과 연결하기 (CORS 첫 만남)</a><a class="" href="12_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="13_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">9장. TypeScript와 Node.js 핵심</p><h1>SQL 핵심</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>2시간 20분</span><span><b>개념 지도</b>PostgreSQL — SQL</span></div><h2>한 줄 요약</h2>
+<p><strong>SQL</strong>은 데이터베이스에 일을 시키는 언어입니다. "어떻게 찾아라"가 아니라 <strong>"무엇을 달라"</strong>고만 말하면, 찾는 방법은 DB가 정합니다. SQL 문장은 하는 일에 따라 네 묶음입니다. 표의 모양을 정하는 <strong>DDL</strong>, 행을 넣고 고치고 지우는 <strong>DML</strong>, 행을 골라 묻는 <strong><code>SELECT</code></strong>, 여러 문장을 한 덩어리로 묶는 <strong>트랜잭션</strong>입니다. 이 절에서는 글(<code>posts</code>)과 댓글(<code>comments</code>) 두 테이블을 만들어 이 네 묶음을 pgAdmin에서 직접 실행합니다.</p>
+<blockquote>
+<p>10절에서 메모 API가 DB에 보낼 SQL, 10 · 11장 Spring이 대신 만들어 보내는 SQL이 모두 이 절의 문법입니다. 10장의 게시판도 글과 댓글을 이렇게 나눠 저장합니다.</p>
+</blockquote>
+<hr />
+<h2>1. 그림으로 먼저 보기</h2>
+<figure class="figure">
+<p><img alt="가운데에 posts 테이블이 있다. 머리글 줄은 id, title, author, views 열이고, 아래에 1 React 시작하기, 2 useState 정리, 3 Express 첫 서버 행이 있다. 왼쪽 위 초록 상자 ① 만들기 DDL은 CREATE TABLE, ALTER TABLE, DROP TABLE로 표의 모양(열 · 자료형 · 제약)을 정하고 화살표로 머리글 줄을 가리킨다. 오른쪽 위 주황 상자 ② 다루기 DML은 INSERT, UPDATE, DELETE로 행을 넣고 고치고 지우며 화살표로 2번 행을 가리킨다. UPDATE · DELETE에는 WHERE를 꼭 쓰라고 적혀 있다. 왼쪽 아래 파랑 상자 ③ 묻기 SELECT는 WHERE · ORDER BY, COUNT · GROUP BY, JOIN으로 행을 골라 보여 줄 뿐 표는 그대로이고, 표에서 결과 행을 받는다. 오른쪽 아래 보라 상자 ④ 묶기 TCL은 BEGIN, COMMIT, ROLLBACK으로 ②의 여러 문장을 전부 되거나 전부 취소되게 감싼다(11장 @Transactional). 가운데 아래 회색 띠는 DCL GRANT · REVOKE, 누가 쓸 수 있나(이름만). 맨 아래 띠는 SELECT 한 문장의 쓰는 순서 SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT와 처리 순서 ① FROM ② WHERE ③ GROUP BY ④ HAVING ⑤ SELECT ⑥ ORDER BY ⑦ LIMIT를 비교하고, SELECT는 맨 앞에 쓰지만 다섯째에 처리되므로 SELECT에서 붙인 별명은 WHERE에서는 못 쓰고 ORDER BY에서는 쓸 수 있다고 적혀 있다" src="img/sql_map.svg" /></p>
+<figcaption>모양은 DDL, 행은 DML, 묻기는 SELECT, 묶기는 트랜잭션. SELECT는 쓰는 순서와 처리 순서가 다릅니다.</figcaption>
+</figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>묶음</th>
+<th>하는 일</th>
+<th>대표 문장</th>
+<th>이 과정에서</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DDL</strong> (Data Definition Language, 정의)</td>
+<td>테이블의 <strong>모양</strong>(열 · 자료형 · 제약 조건)을 정한다</td>
+<td><code>CREATE TABLE</code>, <code>ALTER TABLE</code>, <code>DROP TABLE</code></td>
+<td>10절 <code>memos</code> 테이블. 10장부터는 JPA가 대신 만든다</td>
+</tr>
+<tr>
+<td><strong>DML</strong> (Data Manipulation Language, 조작)</td>
+<td>테이블의 <strong>행</strong>을 넣고 · 고치고 · 지운다</td>
+<td><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></td>
+<td>POST · PUT · DELETE 요청마다</td>
+</tr>
+<tr>
+<td><strong><code>SELECT</code></strong> (DQL, 질의)</td>
+<td>행을 <strong>골라서 보여 준다.</strong> 표는 바뀌지 않는다</td>
+<td><code>SELECT ... FROM ... WHERE ...</code></td>
+<td>GET 요청마다</td>
+</tr>
+<tr>
+<td><strong>TCL</strong> (Transaction Control Language)</td>
+<td>여러 문장을 <strong>전부 되거나 전부 취소되게</strong> 묶는다</td>
+<td><code>BEGIN</code>, <code>COMMIT</code>, <code>ROLLBACK</code></td>
+<td>11장 <code>@Transactional</code></td>
+</tr>
+<tr>
+<td><strong>DCL</strong> (Data Control Language)</td>
+<td>누가 무엇을 할 수 있는지 <strong>권한</strong>을 준다</td>
+<td><code>GRANT</code>, <code>REVOKE</code></td>
+<td>이름만 안다</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>SELECT</code>를 DML 안에 넣어 부르는 책도 있고, DQL(Query, 질의)로 따로 부르는 책도 있습니다. 이름보다 <strong>"표를 바꾸느냐, 묻기만 하느냐"</strong>를 구분하는 것이 중요합니다.</li>
+<li>PostgreSQL 공식 문서도 테이블 만들기(Data Definition)와 행 다루기(Data Manipulation), 묻기(Queries)를 서로 다른 장으로 나눠 설명합니다.</li>
+</ul>
+<hr />
+<h2>2. SQL은 "무엇을" 말하는 언어</h2>
+<h3>2-1. 선언형 — 사서에게 부탁하기</h3>
+<p>도서관 사서에게 "<strong>SQL 책 중에 2024년 이후에 나온 것을 모두 주세요</strong>"라고 부탁한다고 해 봅시다. 몇 번 서가부터 돌지, 색인 카드를 먼저 볼지는 말하지 않습니다. 그건 사서가 가장 빠른 방법으로 정합니다.</p>
+<p>SQL이 바로 이렇습니다. 원하는 <strong>결과</strong>만 말하고, 찾는 <strong>방법</strong>은 DB가 정합니다. 이런 언어를 <strong>선언형</strong>(declarative) 언어라고 합니다. JavaScript와 비교해 보면 차이가 보입니다.</p>
+<pre><code class="language-js">// JavaScript — &quot;어떻게&quot; 찾을지 한 줄씩 지시한다
+const result = [];
+for (const post of posts) {
+  if (post.views &gt;= 100) {
+    result.push(post.title);
+  }
+}
+</code></pre>
+<pre><code class="language-sql">-- SQL — &quot;무엇을&quot; 원하는지만 말한다
+SELECT title FROM posts WHERE views &gt;= 100;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>JavaScript (명령형)</th>
+<th>SQL (선언형)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>내가 쓰는 것</td>
+<td>반복 · 조건 · 담기, <strong>순서대로 할 일</strong></td>
+<td>원하는 <strong>결과의 조건</strong></td>
+</tr>
+<tr>
+<td>찾는 방법</td>
+<td>내가 정한다</td>
+<td>DB가 정한다. 인덱스(11)가 있으면 알아서 쓴다</td>
+</tr>
+<tr>
+<td>결과</td>
+<td>내가 만든 배열</td>
+<td>행들의 묶음 (표 모양)</td>
+</tr>
+</tbody>
+</table></div>
+<p>5장의 <code>posts.filter((p) =&gt; p.views &gt;= 100)</code>이 <code>WHERE</code>와 비슷한 생각입니다. 다만 <code>filter</code>는 배열을 처음부터 끝까지 도는 방법이 정해져 있고, SQL은 방법까지 DB에 맡깁니다.</p>
+<h3>2-2. SQL은 여러 DB의 공통어</h3>
+<p>SQL은 국제 표준(ISO)으로 정해진 언어라서 PostgreSQL · MySQL · Oracle · SQL Server가 모두 씁니다. 기본 문장(<code>SELECT</code> · <code>INSERT</code> · <code>UPDATE</code> · <code>DELETE</code> · <code>JOIN</code>)은 거의 그대로 통하고, DB마다 조금씩 더한 기능이 있습니다(11에서 MySQL과 비교).</p>
+<p>PostgreSQL 문서는 테이블을 수학 용어로 <strong>관계</strong>(relation)라고 부른다고 설명합니다. 그래서 테이블로 저장하는 DB를 <strong>관계형</strong> 데이터베이스라고 합니다(02절 4).</p>
+<h3>2-3. SQL을 쓰는 규칙</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>규칙</th>
+<th>예</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>낱말(키워드)은 대문자로 쓰는 것이 관례</td>
+<td><code>SELECT</code>, <code>FROM</code></td>
+<td>소문자로 써도 실행된다. 10장 JPA가 찍는 SQL은 소문자다</td>
+</tr>
+<tr>
+<td>테이블 · 열 이름은 소문자 + 밑줄</td>
+<td><code>created_at</code>, <code>post_id</code></td>
+<td>snake_case. 10절에서 JSON의 <code>createdAt</code>과 맞춘다</td>
+</tr>
+<tr>
+<td>글자 값은 <strong>작은따옴표</strong></td>
+<td><code>'민지'</code></td>
+<td>큰따옴표(<code>"</code>)는 글자가 아니라 이름을 뜻한다</td>
+</tr>
+<tr>
+<td>문장 끝에 세미콜론</td>
+<td><code>SELECT 1;</code></td>
+<td>문장 여러 개를 이어 쓸 때 경계가 된다</td>
+</tr>
+<tr>
+<td>주석은 <code>--</code></td>
+<td><code>-- 조회수 100 이상</code></td>
+<td>그 줄 끝까지 무시된다</td>
+</tr>
+</tbody>
+</table></div>
+<p>출처: <a href="https://www.postgresql.org/docs/current/tutorial-concepts.html">PostgreSQL 문서 — 2.2. Concepts</a>, <a href="https://www.postgresql.org/docs/current/tutorial-sql.html">PostgreSQL 문서 — The SQL Language</a>, <a href="https://www.postgresql.org/docs/current/ddl.html">PostgreSQL 문서 — 5. Data Definition</a>, <a href="https://www.postgresql.org/docs/current/dml.html">6. Data Manipulation</a>, <a href="https://www.postgresql.org/docs/current/queries.html">7. Queries</a></p>
+<hr />
+<h2>3. 연습용 DB <code>sql_practice</code> 만들기</h2>
+<p>10절의 메모 API는 <code>memo_db</code>를 씁니다. 연습하다 메모 번호가 바뀌지 않도록 <strong>연습용 DB를 따로</strong> 만듭니다. 이 절은 VS Code 터미널 없이 pgAdmin 화면에서만 합니다.</p>
+<ol>
+<li>시작 메뉴에서 <strong>pgAdmin 4</strong>를 엽니다.</li>
+<li>왼쪽 <strong>Object Explorer</strong>에서 <strong>Servers → PostgreSQL 17</strong>을 누르고, PostgreSQL을 설치할 때 정한 비밀번호를 넣습니다. (<strong>Save Password</strong>를 체크하면 다음부터 묻지 않습니다)</li>
+<li><strong>Databases</strong>를 오른쪽 클릭 → <strong>Create → Database...</strong>를 고릅니다.</li>
+<li><strong>Database</strong> 칸에 <code>sql_practice</code>를 쓰고 <strong>Save</strong>를 누릅니다.</li>
+<li>왼쪽에서 <code>sql_practice</code>를 한 번 눌러 고른 뒤, 위 메뉴 <strong>Tools → Query Tool</strong>을 엽니다.</li>
+</ol>
+<div class="box core">
+<p><strong>실행할 문장만 마우스로 골라서 실행합니다.</strong> Query Tool에 SQL을 계속 이어 쓰고, 이번에 실행할 문장만 마우스로 끌어 고른 뒤 <strong>Execute script</strong> 버튼(▶) 또는 <code>F5</code>를 누릅니다. 아무것도 고르지 않으면 창 안의 SQL이 <strong>모두</strong> 다시 실행되고, Data Output 탭에는 마지막 문장의 결과만 남습니다. 결과 표는 아래쪽 <strong>Data Output</strong> 탭에, 오류와 "몇 행이 바뀌었다"는 안내는 <strong>Messages</strong> 탭에 나옵니다.</p>
+</div>
+<hr />
+<h2>4. 테이블 만들기 — 자료형과 제약 조건 (DDL)</h2>
+<h3>4-1. <code>posts</code>와 <code>comments</code> 만들기</h3>
+<p>글 테이블과 댓글 테이블을 만듭니다. 댓글은 "몇 번 글의 댓글인지"를 <code>post_id</code> 열에 적습니다.</p>
+<pre><code class="language-sql">CREATE TABLE posts (
+  id       SERIAL PRIMARY KEY,
+  title    VARCHAR(100) NOT NULL,
+  author   VARCHAR(30)  NOT NULL,
+  category VARCHAR(20),
+  views    INTEGER      NOT NULL DEFAULT 0 CHECK (views &gt;= 0)
+);
+
+CREATE TABLE comments (
+  id      SERIAL PRIMARY KEY,
+  post_id INTEGER     NOT NULL REFERENCES posts (id),
+  content TEXT        NOT NULL,
+  author  VARCHAR(30) NOT NULL
+);
+</code></pre>
+<p>실행 결과 (Messages 탭)</p>
+<pre><code class="language-text">CREATE TABLE
+
+Query returned successfully in 45 msec.
+</code></pre>
+<p>(걸린 시간은 다릅니다.) 왼쪽 <code>sql_practice → Schemas → public → Tables</code>를 오른쪽 클릭 → <strong>Refresh</strong>하면 <code>comments</code>와 <code>posts</code>가 보입니다.</p>
+<p><code>posts</code>를 <strong>먼저</strong> 만들어야 합니다. <code>comments</code>가 <code>posts (id)</code>를 가리키므로, 가리킬 테이블이 없으면 만들 수 없습니다.</p>
+<h3>4-2. 자료형 — 열마다 담을 값의 종류</h3>
+<p>TypeScript에서 변수에 타입을 붙였듯이(03절), SQL은 <strong>열마다</strong> 자료형을 정합니다. 맞지 않는 값은 DB가 받지 않습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>자료형</th>
+<th>담는 값</th>
+<th>이 과정의 예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INTEGER</code></td>
+<td>정수 (약 -21억 ~ 21억)</td>
+<td><code>views</code></td>
+</tr>
+<tr>
+<td><code>BIGINT</code></td>
+<td>아주 큰 정수</td>
+<td>10장 JPA가 만드는 <code>id</code> (Java의 <code>Long</code>)</td>
+</tr>
+<tr>
+<td><code>SERIAL</code></td>
+<td><code>INTEGER</code> + <strong>자동 번호</strong>. PostgreSQL의 줄임말</td>
+<td><code>id</code></td>
+</tr>
+<tr>
+<td><code>NUMERIC(전체 자릿수, 소수 자릿수)</code></td>
+<td>오차 없는 소수. 돈 계산에 쓴다</td>
+<td>가격 <code>NUMERIC(10, 2)</code></td>
+</tr>
+<tr>
+<td><code>VARCHAR(n)</code></td>
+<td><strong>n글자까지</strong>의 글자</td>
+<td><code>title VARCHAR(100)</code></td>
+</tr>
+<tr>
+<td><code>TEXT</code></td>
+<td>길이 제한 없는 글자</td>
+<td><code>content</code></td>
+</tr>
+<tr>
+<td><code>BOOLEAN</code></td>
+<td>참 · 거짓 (<code>TRUE</code> · <code>FALSE</code>)</td>
+<td>할 일 완료 여부</td>
+</tr>
+<tr>
+<td><code>DATE</code></td>
+<td>날짜</td>
+<td><code>'2026-10-18'</code></td>
+</tr>
+<tr>
+<td><code>TIMESTAMPTZ</code></td>
+<td>날짜 + 시각 + 시간대</td>
+<td>10절의 <code>created_at</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>SERIAL</code>은 "1, 2, 3...을 DB가 매긴다"는 뜻입니다. 표준 SQL 모양은 <code>GENERATED ALWAYS AS IDENTITY</code>이고 하는 일은 같습니다(10절 3의 "더 알아보기").</li>
+<li>TypeScript의 <code>number</code>가 SQL에서는 <code>INTEGER</code> · <code>BIGINT</code> · <code>NUMERIC</code>으로 나뉘고, <code>string</code>은 <code>VARCHAR</code> · <code>TEXT</code>로 나뉩니다.</li>
+</ul>
+<h3>4-3. 제약 조건 — 열에 거는 규칙</h3>
+<p><strong>제약 조건</strong>(constraint)은 "이 열에는 이런 값만"이라는 규칙입니다. 규칙을 어기는 행은 DB가 <strong>거절</strong>합니다. 서버 코드가 실수해도 DB가 마지막으로 막아 주는 셈입니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>제약 조건</th>
+<th>뜻</th>
+<th>이 절의 표에서</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PRIMARY KEY</code> (기본 키)</td>
+<td>겹치지 않고, 비어 있을 수 없다. 행을 <strong>콕 집는 번호</strong></td>
+<td><code>posts.id</code>, <code>comments.id</code></td>
+</tr>
+<tr>
+<td><code>NOT NULL</code></td>
+<td>비워 둘 수 없다</td>
+<td><code>title</code>, <code>author</code>, <code>content</code></td>
+</tr>
+<tr>
+<td><code>UNIQUE</code></td>
+<td>같은 값이 두 번 들어올 수 없다</td>
+<td>이 표에는 없다. 회원의 이메일 · 아이디에 쓴다</td>
+</tr>
+<tr>
+<td><code>DEFAULT 값</code></td>
+<td>값을 안 주면 이 값을 넣는다</td>
+<td><code>views DEFAULT 0</code></td>
+</tr>
+<tr>
+<td><code>CHECK (조건)</code></td>
+<td>조건이 참이어야 한다</td>
+<td><code>CHECK (views &gt;= 0)</code></td>
+</tr>
+<tr>
+<td><code>REFERENCES 테이블 (열)</code> (<strong>외래 키</strong>)</td>
+<td>그 테이블에 <strong>있는 값만</strong> 넣을 수 있다</td>
+<td><code>comments.post_id</code> → <code>posts.id</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>category</code>에는 <code>NOT NULL</code>이 없습니다. 그래서 카테고리 없는 글을 넣을 수 있습니다(5에서 이 빈칸을 다룹니다).</li>
+<li><strong>외래 키</strong>(foreign key)는 "남의 테이블(foreign)의 기본 키를 가리키는 열"입니다. 엑셀이라면 댓글 시트에 "글 번호" 칸을 두고, 그 번호가 글 시트에 정말 있는지 검사하는 규칙입니다.</li>
+<li>PostgreSQL 문서는 <code>PRIMARY KEY</code>와 <code>UNIQUE</code>를 걸면 인덱스(11)가 <strong>자동으로</strong> 만들어지고, 외래 키 열에는 만들어지지 <strong>않는다</strong>고 적고 있습니다.</li>
+</ul>
+<h3>4-4. 행 넣기 (DML의 <code>INSERT</code>)</h3>
+<pre><code class="language-sql">INSERT INTO posts (title, author, category, views)
+VALUES ('React 시작하기', '민지', 'react', 120),
+       ('useState 정리', '민지', 'react', 80),
+       ('Express 첫 서버', '준호', 'node', 95),
+       ('SQL 기초', '서연', 'db', 150),
+       ('JOIN 이해하기', '서연', 'db', 60);
+
+INSERT INTO posts (title, author)
+VALUES ('첫 회고', '민지');
+
+INSERT INTO comments (post_id, content, author)
+VALUES (1, '잘 읽었어요', '준호'),
+       (1, '예제가 좋아요', '서연'),
+       (3, '포트가 3000번 맞나요?', '민지'),
+       (4, '정리 감사합니다', '민지'),
+       (4, 'JOIN도 써 주세요', '준호'),
+       (4, '다음 글 기대해요', '민지');
+</code></pre>
+<p>세 문장을 함께 골라 실행합니다.</p>
+<p>실행 결과 (Messages 탭, 마지막 문장)</p>
+<pre><code class="language-text">INSERT 0 6
+</code></pre>
+<p><code>INSERT 0 6</code>의 <code>6</code>이 넣은 행 수입니다. (앞의 <code>0</code>은 옛 기능의 흔적이라 늘 0입니다) 이제 두 테이블을 봅니다.</p>
+<pre><code class="language-sql">SELECT * FROM posts;
+</code></pre>
+<p>화면 결과 (Data Output 탭)</p>
+<pre><code class="language-text"> id |      title      | author | category | views
+----+-----------------+--------+----------+-------
+  1 | React 시작하기  | 민지   | react    |   120
+  2 | useState 정리   | 민지   | react    |    80
+  3 | Express 첫 서버 | 준호   | node     |    95
+  4 | SQL 기초        | 서연   | db       |   150
+  5 | JOIN 이해하기   | 서연   | db       |    60
+  6 | 첫 회고         | 민지   | [null]   |     0
+</code></pre>
+<pre><code class="language-sql">SELECT * FROM comments;
+</code></pre>
+<p>화면 결과 (Data Output 탭)</p>
+<pre><code class="language-text"> id | post_id |        content        | author
+----+---------+-----------------------+--------
+  1 |       1 | 잘 읽었어요           | 준호
+  2 |       1 | 예제가 좋아요         | 서연
+  3 |       3 | 포트가 3000번 맞나요? | 민지
+  4 |       4 | 정리 감사합니다       | 민지
+  5 |       4 | JOIN도 써 주세요      | 준호
+  6 |       4 | 다음 글 기대해요      | 민지
+</code></pre>
+<ul>
+<li>6번 글은 <code>category</code>를 주지 않아서 <code>[null]</code>(값 없음), <code>views</code>를 주지 않아서 <code>DEFAULT</code>의 <code>0</code>이 들어갔습니다.</li>
+<li><code>id</code>는 아무도 주지 않았는데 <code>SERIAL</code>이 1부터 매겼습니다.</li>
+</ul>
+<h3>4-5. 규칙을 어기면 — DB가 거절한다</h3>
+<p>아래 네 문장을 <strong>한 줄씩</strong> 골라 실행해 봅니다. 모두 실패하는 것이 정상입니다.</p>
+<pre><code class="language-sql">-- ① 제목 없이 넣기
+INSERT INTO posts (author, category) VALUES ('준호', 'node');
+
+-- ② 조회수를 음수로
+UPDATE posts SET views = -5 WHERE id = 2;
+
+-- ③ 없는 99번 글에 댓글 달기
+UPDATE comments SET post_id = 99 WHERE id = 1;
+
+-- ④ 댓글이 달린 4번 글 지우기
+DELETE FROM posts WHERE id = 4;
+</code></pre>
+<p>실행 결과 (Messages 탭, 앞 두 줄씩)</p>
+<pre><code class="language-text">① ERROR:  null value in column &quot;title&quot; of relation &quot;posts&quot; violates not-null constraint
+   DETAIL:  Failing row contains (7, null, 준호, node, 0).
+
+② ERROR:  new row for relation &quot;posts&quot; violates check constraint &quot;posts_views_check&quot;
+   DETAIL:  Failing row contains (2, useState 정리, 민지, react, -5).
+
+③ ERROR:  insert or update on table &quot;comments&quot; violates foreign key constraint &quot;comments_post_id_fkey&quot;
+   DETAIL:  Key (post_id)=(99) is not present in table &quot;posts&quot;.
+
+④ ERROR:  update or delete on table &quot;posts&quot; violates foreign key constraint &quot;comments_post_id_fkey&quot; on table &quot;comments&quot;
+   DETAIL:  Key (id)=(4) is still referenced from table &quot;comments&quot;.
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>번호</th>
+<th>막은 규칙</th>
+<th>읽는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td><code>NOT NULL</code></td>
+<td><code>title</code> 열에 null(값 없음)이 들어가려 해서 거절</td>
+</tr>
+<tr>
+<td>②</td>
+<td><code>CHECK (views &gt;= 0)</code></td>
+<td>제약 이름은 PostgreSQL이 <code>테이블_열_check</code>로 붙였다</td>
+</tr>
+<tr>
+<td>③</td>
+<td>외래 키</td>
+<td><code>posts</code>에 99번이 없어서 거절</td>
+</tr>
+<tr>
+<td>④</td>
+<td>외래 키</td>
+<td>4번 글을 가리키는 댓글이 남아 있어서 거절. 댓글을 먼저 지워야 한다(10)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>오류 문장은 PostgreSQL을 설치할 때 고른 지역 설정에 따라 같은 뜻의 한국어(<code>오류:</code>)로 나올 수 있습니다. 제약 이름(<code>posts_views_check</code> 등)은 같습니다.</li>
+<li>④와 같은 오류를 10장 08절에서 댓글 달린 글을 지울 때 다시 만납니다.</li>
+<li>①의 <code>Failing row contains (7, ...)</code>를 보면, 실패한 <code>INSERT</code>도 번호 7을 이미 써 버렸습니다. 다음에 글을 넣으면 8번이 됩니다. <strong>자동 번호는 빈 곳 없이 이어진다는 보장이 없습니다.</strong> 번호는 "겹치지 않는 이름표"로만 씁니다.</li>
+</ul>
+<p>출처: <a href="https://www.postgresql.org/docs/current/ddl-constraints.html">PostgreSQL 문서 — 5.5. Constraints</a>, <a href="https://www.postgresql.org/docs/current/datatype-numeric.html">PostgreSQL 문서 — 8.1. Numeric Types</a>, <a href="https://www.postgresql.org/docs/current/tutorial-table.html">PostgreSQL 문서 — 2.3. Creating a New Table</a></p>
+<hr />
+<h2>5. NULL — "모른다"는 값</h2>
+<p><code>NULL</code>은 0도 아니고 빈 글자(<code>''</code>)도 아닙니다. <strong>값이 없다, 모른다</strong>는 표시입니다. 엑셀의 빈칸과 비슷하지만, 비교할 때 독특하게 움직입니다.</p>
+<pre><code class="language-sql">SELECT NULL = NULL AS a, 7 = NULL AS b, NULL IS NULL AS c;
+</code></pre>
+<p>화면 결과 (Data Output 탭)</p>
+<pre><code class="language-text">   a    |   b    | c
+--------+--------+---
+ [null] | [null] | t
+</code></pre>
+<p>"모르는 값"과 무엇을 비교해도 답은 참도 거짓도 아닌 <strong>"모른다"</strong>(<code>NULL</code>)입니다. 모르는 값 두 개가 같은지도 모릅니다. 그래서 <code>NULL</code>을 찾을 때는 <code>=</code> 대신 <strong><code>IS NULL</code></strong>을 씁니다. (<code>t</code>는 true입니다)</p>
+<pre><code class="language-sql">SELECT id, title FROM posts WHERE category = NULL;    -- 잘못된 방법
+SELECT id, title FROM posts WHERE category IS NULL;   -- 바른 방법
+</code></pre>
+<p>화면 결과 (첫 문장 → 둘째 문장)</p>
+<pre><code class="language-text"> id | title
+----+-------
+
+ id |  title
+----+---------
+  6 | 첫 회고
+</code></pre>
+<p><code>WHERE</code>는 조건이 <strong>참</strong>인 행만 남깁니다. <code>category = NULL</code>은 어느 행에서나 "모른다"라서 한 행도 남지 않습니다. 이 성질 때문에 생기는 함정이 하나 더 있습니다.</p>
+<pre><code class="language-sql">SELECT id, title, category FROM posts WHERE category &lt;&gt; 'db';
+</code></pre>
+<p>화면 결과 (Data Output 탭)</p>
+<pre><code class="language-text"> id |      title      | category
+----+-----------------+----------
+  1 | React 시작하기  | react
+  2 | useState 정리   | react
+  3 | Express 첫 서버 | node
+</code></pre>
+<p>"<code>db</code>가 아닌 글"인데 6번 <code>첫 회고</code>가 <strong>빠졌습니다.</strong> <code>NULL &lt;&gt; 'db'</code>도 "모른다"이기 때문입니다. 카테고리 없는 글까지 넣으려면 <code>OR category IS NULL</code>을 더합니다.</p>
+<div class="box core">
+<p><strong>NULL은 <code>IS NULL</code> · <code>IS NOT NULL</code>로만 확인합니다.</strong> <code>=</code>, <code>&lt;&gt;</code>, <code>&gt;</code>로 NULL과 비교하면 결과는 늘 "모른다"이고, <code>WHERE</code>에서 그 행은 빠집니다. 열에 NULL이 들어갈 수 있으면(이 표의 <code>category</code>) 조건을 쓸 때마다 "NULL인 행은 어떻게 되지?"를 한 번 생각합니다.</p>
+</div>
+<p>출처: <a href="https://www.postgresql.org/docs/current/functions-comparison.html">PostgreSQL 문서 — 9.2. Comparison Functions and Operators</a></p>
+<hr />
+<h2>6. 행 고르기 — <code>WHERE</code></h2>
+<p><code>WHERE</code> 뒤에 조건을 쓰면 조건이 참인 행만 남습니다. <code>SELECT</code> 바로 뒤에는 보고 싶은 <strong>열</strong>을 쓰고(<code>*</code>는 모든 열), <code>WHERE</code>로 <strong>행</strong>을 고릅니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>연산자</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>=</code> · <code>&lt;&gt;</code></td>
+<td>같다 · 다르다 (<code>!=</code>도 된다)</td>
+<td><code>author = '민지'</code></td>
+</tr>
+<tr>
+<td><code>&gt;</code> · <code>&gt;=</code> · <code>&lt;</code> · <code>&lt;=</code></td>
+<td>크다 · 크거나 같다 · 작다 · 작거나 같다</td>
+<td><code>views &gt;= 100</code></td>
+</tr>
+<tr>
+<td><code>AND</code> · <code>OR</code> · <code>NOT</code></td>
+<td>그리고 · 또는 · 아니다</td>
+<td><code>author = '민지' AND views &gt;= 80</code></td>
+</tr>
+<tr>
+<td><code>IN (값, 값)</code></td>
+<td>목록 중 하나와 같다</td>
+<td><code>category IN ('react', 'node')</code></td>
+</tr>
+<tr>
+<td><code>BETWEEN a AND b</code></td>
+<td>a 이상 b 이하 (양 끝 포함)</td>
+<td><code>views BETWEEN 60 AND 100</code></td>
+</tr>
+<tr>
+<td><code>LIKE '패턴'</code></td>
+<td>글자 모양으로 찾기. <code>%</code>는 "아무 글자 0개 이상", <code>_</code>는 "아무 글자 1개"</td>
+<td><code>title LIKE '%정리%'</code></td>
+</tr>
+<tr>
+<td><code>ILIKE '패턴'</code></td>
+<td><code>LIKE</code>인데 <strong>대소문자를 무시</strong> (PostgreSQL 기능)</td>
+<td><code>title ILIKE '%react%'</code></td>
+</tr>
+<tr>
+<td><code>IS NULL</code> · <code>IS NOT NULL</code></td>
+<td>값이 없다 · 있다 (5)</td>
+<td><code>category IS NULL</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>JavaScript의 <code>===</code> · <code>!==</code> · <code>&amp;&amp;</code> · <code>||</code> · <code>!</code>에 해당하는 것이 <code>=</code> · <code>&lt;&gt;</code> · <code>AND</code> · <code>OR</code> · <code>NOT</code>입니다. SQL은 <code>=</code> 하나로 비교합니다.</p>
+<pre><code class="language-sql">SELECT id, title, author, views FROM posts WHERE author = '민지' AND views &gt;= 80;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text"> id |     title      | author | views
+----+----------------+--------+-------
+  1 | React 시작하기 | 민지   |   120
+  2 | useState 정리  | 민지   |    80
+</code></pre>
+<pre><code class="language-sql">SELECT id, title, category FROM posts WHERE category IN ('react', 'node');
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text"> id |      title      | category
+----+-----------------+----------
+  1 | React 시작하기  | react
+  2 | useState 정리   | react
+  3 | Express 첫 서버 | node
+</code></pre>
+<pre><code class="language-sql">SELECT id, title, views FROM posts WHERE views BETWEEN 60 AND 100;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text"> id |      title      | views
+----+-----------------+-------
+  2 | useState 정리   |    80
+  3 | Express 첫 서버 |    95
+  5 | JOIN 이해하기   |    60
+</code></pre>
+<p>60과 100은 <strong>포함</strong>됩니다. 그래서 5번(60)이 들어 있습니다.</p>
+<pre><code class="language-sql">SELECT id, title FROM posts WHERE title LIKE '%react%';
+SELECT id, title FROM posts WHERE title ILIKE '%react%';
+</code></pre>
+<p>화면 결과 (<code>LIKE</code> → <code>ILIKE</code>)</p>
+<pre><code class="language-text"> id | title
+----+-------
+
+ id |     title
+----+----------------
+  1 | React 시작하기
+</code></pre>
+<ul>
+<li><code>'%react%'</code>는 "앞뒤에 무엇이 있든 <code>react</code>가 들어 있는 글자"입니다. <code>%</code>를 빼고 <code>LIKE 'react'</code>라고 쓰면 글자 <strong>전체</strong>가 <code>react</code>인 것만 찾습니다.</li>
+<li>제목은 대문자 <code>React</code>라서 <code>LIKE</code>로는 못 찾고, <code>ILIKE</code>는 찾았습니다. 13절 문제 2의 검색 API가 이 <code>ILIKE</code>를 씁니다.</li>
+</ul>
+<p><code>AND</code>와 <code>OR</code>를 섞을 때는 괄호로 묶어 뜻을 분명히 합니다. <code>AND</code>가 <code>OR</code>보다 먼저 계산되기 때문입니다. <code>a OR b AND c</code>는 <code>a OR (b AND c)</code>입니다.</p>
+<p>출처: <a href="https://www.postgresql.org/docs/current/functions-matching.html">PostgreSQL 문서 — 9.7. Pattern Matching</a>, <a href="https://www.postgresql.org/docs/current/tutorial-select.html">PostgreSQL 문서 — 2.5. Querying a Table</a></p>
+<hr />
+<h2>7. 줄 세우기와 잘라 보기 — <code>ORDER BY</code> · <code>LIMIT</code> · <code>OFFSET</code></h2>
+<p>PostgreSQL 문서는 <strong>SQL이 테이블 안 행의 순서를 전혀 보장하지 않는다</strong>고 적고 있습니다. 지금은 넣은 순서대로 나오지만, 행을 고치거나 지우다 보면 순서가 바뀔 수 있습니다. 순서가 필요하면 <strong>언제나 <code>ORDER BY</code></strong>를 씁니다.</p>
+<pre><code class="language-sql">SELECT id, title, views FROM posts ORDER BY views DESC LIMIT 3;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text"> id |      title      | views
+----+-----------------+-------
+  4 | SQL 기초        |   150
+  1 | React 시작하기  |   120
+  3 | Express 첫 서버 |    95
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ORDER BY views DESC</code></td>
+<td><code>views</code> 큰 것부터 (DESC = 내림차순). 작은 것부터는 <code>ASC</code>이고, 안 쓰면 <code>ASC</code></td>
+</tr>
+<tr>
+<td><code>ORDER BY author, id DESC</code></td>
+<td><code>author</code>로 먼저 줄 세우고, 같으면 <code>id</code> 큰 것부터</td>
+</tr>
+<tr>
+<td><code>LIMIT 3</code></td>
+<td>앞에서 <strong>3개만</strong></td>
+</tr>
+<tr>
+<td><code>OFFSET 2</code></td>
+<td>앞에서 <strong>2개를 건너뛰고</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>LIMIT</code>과 <code>OFFSET</code>을 함께 쓰면 <strong>쪽 나누기</strong>(페이징)가 됩니다. 한 쪽에 2개씩, 최신 글(번호 큰 것)부터 보여 준다면 이렇습니다.</p>
+<pre><code class="language-sql">SELECT id, title FROM posts ORDER BY id DESC LIMIT 2 OFFSET 0;   -- 1쪽
+SELECT id, title FROM posts ORDER BY id DESC LIMIT 2 OFFSET 2;   -- 2쪽
+</code></pre>
+<p>화면 결과 (1쪽 → 2쪽)</p>
+<pre><code class="language-text"> id |     title
+----+---------------
+  6 | 첫 회고
+  5 | JOIN 이해하기
+
+ id |      title
+----+-----------------
+  4 | SQL 기초
+  3 | Express 첫 서버
+</code></pre>
+<p>건너뛸 개수는 <code>(쪽 번호 - 1) × 한 쪽 크기</code>입니다. 11장 04절에서 Spring이 <code>?page=1&amp;size=2</code> 같은 요청을 받아 이 SQL을 대신 만듭니다. 거기서 보는 <code>offset ? rows fetch first ? rows only</code>는 <code>OFFSET ... LIMIT ...</code>과 같은 뜻의 표준 SQL 모양입니다.</p>
+<div class="box core">
+<p><strong><code>LIMIT</code>에는 꼭 <code>ORDER BY</code>를 함께 씁니다.</strong> 순서를 정하지 않고 "앞에서 2개"를 달라고 하면, 어느 2개가 나올지 정해져 있지 않습니다. 쪽마다 같은 글이 또 나오거나 빠질 수 있습니다. 10절 통계 API의 <code>ORDER BY id DESC LIMIT 1</code>(가장 최근 메모 하나)도 같은 이유로 <code>ORDER BY</code>가 붙어 있습니다.</p>
+</div>
+<p>출처: <a href="https://www.postgresql.org/docs/current/queries-limit.html">PostgreSQL 문서 — 7.6. LIMIT and OFFSET</a>, <a href="https://www.postgresql.org/docs/current/sql-select.html">PostgreSQL 문서 — SELECT</a></p>
+<hr />
+<h2>8. 모아서 세기 — 집계 함수와 <code>GROUP BY</code></h2>
+<h3>8-1. 집계 함수</h3>
+<p><strong>집계 함수</strong>는 여러 행을 <strong>값 하나로</strong> 모읍니다. 엑셀의 <code>COUNT</code> · <code>SUM</code> · <code>AVERAGE</code> · <code>MAX</code> · <code>MIN</code> 함수와 같습니다.</p>
+<pre><code class="language-sql">SELECT COUNT(*) AS post_count,
+       SUM(views) AS total,
+       ROUND(AVG(views), 1) AS average,
+       MAX(views) AS max,
+       MIN(views) AS min
+FROM posts;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text"> post_count | total | average | max | min
+------------+-------+---------+-----+-----
+          6 |   505 |    84.2 | 150 |   0
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>함수</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>COUNT(*)</code></td>
+<td>행 개수</td>
+</tr>
+<tr>
+<td><code>COUNT(열)</code></td>
+<td>그 열이 <strong>NULL이 아닌</strong> 행 개수</td>
+</tr>
+<tr>
+<td><code>SUM(열)</code> · <code>AVG(열)</code></td>
+<td>합계 · 평균</td>
+</tr>
+<tr>
+<td><code>MAX(열)</code> · <code>MIN(열)</code></td>
+<td>가장 큰 값 · 가장 작은 값</td>
+</tr>
+<tr>
+<td><code>ROUND(값, 1)</code></td>
+<td>소수 첫째 자리까지 반올림. <code>AVG</code>만 쓰면 <code>84.1666666666666667</code>처럼 길게 나온다</td>
+</tr>
+<tr>
+<td><code>AS 이름</code></td>
+<td>결과 열에 <strong>별명</strong>을 붙인다</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>COUNT(*)</code>와 <code>COUNT(열)</code>은 다릅니다.</p>
+<pre><code class="language-sql">SELECT COUNT(*) AS all_rows, COUNT(category) AS with_category FROM posts;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text"> all_rows | with_category
+----------+---------------
+        6 |             5
+</code></pre>
+<p><code>category</code>가 NULL인 6번 글은 <code>COUNT(category)</code>에서 빠졌습니다. 이 차이는 12의 연습 3에서 다시 씁니다.</p>
+<h3>8-2. <code>GROUP BY</code> — 같은 값끼리 묶어서 세기</h3>
+<p>카테고리마다 글이 몇 개인지 알고 싶으면 <code>GROUP BY</code>로 <strong>같은 카테고리끼리 묶은 뒤</strong> 집계합니다. 엑셀의 피벗 테이블과 비슷합니다.</p>
+<pre><code class="language-sql">SELECT category, COUNT(*) AS post_count, SUM(views) AS total_views
+FROM posts
+GROUP BY category
+ORDER BY total_views DESC;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text"> category | post_count | total_views
+----------+------------+-------------
+ db       |          2 |         210
+ react    |          2 |         200
+ node     |          1 |          95
+ [null]   |          1 |           0
+</code></pre>
+<ul>
+<li>묶음마다 결과가 <strong>한 행</strong>입니다. NULL도 한 묶음이 됩니다.</li>
+<li><code>ORDER BY total_views DESC</code>에서 <code>SELECT</code>에서 붙인 별명 <code>total_views</code>를 썼습니다. 그림의 처리 순서에서 <code>ORDER BY</code>는 <code>SELECT</code>보다 <strong>뒤</strong>이기 때문입니다. 반대로 <code>WHERE</code>에서는 별명을 쓸 수 없습니다.</li>
+</ul>
+<p>묶은 뒤에 <strong>묶음을 거를 때</strong>는 <code>WHERE</code>가 아니라 <code>HAVING</code>을 씁니다.</p>
+<pre><code class="language-sql">SELECT author, COUNT(*) AS post_count
+FROM posts
+GROUP BY author
+HAVING COUNT(*) &gt;= 2
+ORDER BY author;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text"> author | post_count
+--------+------------
+ 민지   |          3
+ 서연   |          2
+</code></pre>
+<p>글이 1개뿐인 준호는 빠졌습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>WHERE</code></th>
+<th><code>HAVING</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>언제</td>
+<td>묶기 <strong>전</strong> (그림의 ②)</td>
+<td>묶은 <strong>후</strong> (그림의 ④)</td>
+</tr>
+<tr>
+<td>무엇을 거르나</td>
+<td><strong>행</strong> 하나하나</td>
+<td><strong>묶음</strong> 하나하나</td>
+</tr>
+<tr>
+<td>집계 함수</td>
+<td>쓸 수 없다 (<code>aggregate functions are not allowed in WHERE</code> 오류)</td>
+<td>쓸 수 있다 (<code>HAVING COUNT(*) &gt;= 2</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>GROUP BY</code>를 쓰면 <code>SELECT</code>에는 <strong>묶은 열</strong>과 <strong>집계 함수</strong>만 쓸 수 있습니다. 카테고리로 묶었는데 <code>title</code>을 보여 달라고 하면, 한 묶음에 제목이 여러 개라 무엇을 보여 줄지 모릅니다.</p>
+<pre><code class="language-sql">SELECT category, title, COUNT(*) FROM posts GROUP BY category;
+</code></pre>
+<p>실행 결과 (Messages 탭, 첫 줄)</p>
+<pre><code class="language-text">ERROR:  column &quot;posts.title&quot; must appear in the GROUP BY clause or be used in an aggregate function
+</code></pre>
+<p>출처: <a href="https://www.postgresql.org/docs/current/tutorial-agg.html">PostgreSQL 문서 — 2.7. Aggregate Functions</a></p>
+<hr />
+<h2>9. 두 테이블 잇기 — <code>JOIN</code></h2>
+<h3>9-1. 왜 테이블을 나누나</h3>
+<p>댓글을 글 테이블 안에 "댓글1 · 댓글2 · 댓글3" 열로 넣으면 어떨까요? 댓글이 4개인 글은 열이 모자라고, 댓글이 없는 글은 빈칸투성이가 됩니다. 그래서 관계형 DB는 <strong>댓글을 다른 테이블로 나누고</strong>, 댓글마다 "몇 번 글의 댓글인지"(<code>post_id</code>, 외래 키)를 적습니다. 글 하나에 댓글 여럿, 이런 관계를 <strong>일대다</strong>(1:N)라고 합니다.</p>
+<p>나눠 저장한 것을 다시 <strong>짝지어 보여 주는 것</strong>이 <code>JOIN</code>입니다.</p>
+<figure class="figure">
+<p><img alt="위쪽 왼편 posts 표(p)에는 1 React 시작하기, 2 useState 정리, 3 Express 첫 서버, 4 SQL 기초, 5 JOIN 이해하기, 6 첫 회고가 있고 2 · 5 · 6번에는 댓글 없음 표시가 있다. 오른편 comments 표(c)는 id, post_id, content 열로 6행이 있고, 각 행의 post_id에서 파란 화살표가 posts의 1, 1, 3, 4, 4, 4번 행으로 이어진다. 가운데 위에 ON c.post_id = p.id, 아래에 post_id는 외래 키라는 설명이 있다. 아래 왼쪽 파란 상자 INNER JOIN 결과는 짝이 있는 6행만 있고 댓글 없는 글 2 · 5 · 6번은 빠진다. 아래 오른쪽 주황 상자 LEFT JOIN 결과는 posts의 모든 글이 나오고, 짝이 없는 useState 정리, JOIN 이해하기, 첫 회고 행의 c.content는 [null]이라 모두 9행이다" src="img/sql_join.svg" /></p>
+<figcaption>INNER JOIN은 짝이 있는 행만, LEFT JOIN은 왼쪽 표의 행을 모두 남기고 짝이 없으면 NULL로 채웁니다.</figcaption>
+</figure>
+<h3>9-2. <code>INNER JOIN</code> — 짝이 있는 행만</h3>
+<pre><code class="language-sql">SELECT p.id, p.title, c.content, c.author
+FROM posts p
+JOIN comments c ON c.post_id = p.id
+ORDER BY c.id;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text"> id |      title      |        content        | author
+----+-----------------+-----------------------+--------
+  1 | React 시작하기  | 잘 읽었어요           | 준호
+  1 | React 시작하기  | 예제가 좋아요         | 서연
+  3 | Express 첫 서버 | 포트가 3000번 맞나요? | 민지
+  4 | SQL 기초        | 정리 감사합니다       | 민지
+  4 | SQL 기초        | JOIN도 써 주세요      | 준호
+  4 | SQL 기초        | 다음 글 기대해요      | 민지
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FROM posts p</code></td>
+<td><code>posts</code>에 짧은 별명 <code>p</code>를 붙인다</td>
+</tr>
+<tr>
+<td><code>JOIN comments c</code></td>
+<td><code>comments</code>(별명 <code>c</code>)를 잇는다. <code>INNER JOIN</code>과 같다</td>
+</tr>
+<tr>
+<td><code>ON c.post_id = p.id</code></td>
+<td><strong>짝을 짓는 조건</strong>. 댓글의 <code>post_id</code>와 글의 <code>id</code>가 같은 행끼리</td>
+</tr>
+<tr>
+<td><code>p.title</code>, <code>c.author</code></td>
+<td>어느 표의 열인지 별명으로 밝힌다</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>글 1번은 댓글이 2개라 <strong>두 번</strong> 나왔습니다. 결과는 "댓글 수"만큼의 행입니다.</li>
+<li>댓글이 없는 2 · 5 · 6번 글은 짝이 없어서 <strong>빠졌습니다.</strong></li>
+<li><code>posts</code>와 <code>comments</code> 둘 다 <code>id</code> · <code>author</code> 열이 있습니다. 별명 없이 <code>SELECT id</code>라고 쓰면 <code>column reference "id" is ambiguous</code>(어느 쪽 <code>id</code>인지 모호하다) 오류가 납니다.</li>
+</ul>
+<h3>9-3. <code>LEFT JOIN</code> — 왼쪽 표는 모두</h3>
+<pre><code class="language-sql">SELECT p.id, p.title, c.content
+FROM posts p
+LEFT JOIN comments c ON c.post_id = p.id
+ORDER BY p.id, c.id;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text"> id |      title      |        content
+----+-----------------+-----------------------
+  1 | React 시작하기  | 잘 읽었어요
+  1 | React 시작하기  | 예제가 좋아요
+  2 | useState 정리   | [null]
+  3 | Express 첫 서버 | 포트가 3000번 맞나요?
+  4 | SQL 기초        | 정리 감사합니다
+  4 | SQL 기초        | JOIN도 써 주세요
+  4 | SQL 기초        | 다음 글 기대해요
+  5 | JOIN 이해하기   | [null]
+  6 | 첫 회고         | [null]
+</code></pre>
+<p><code>LEFT JOIN</code>은 <strong>왼쪽</strong>(<code>FROM</code> 쪽, <code>posts</code>)의 행을 짝이 없어도 모두 남깁니다. 짝이 없으면 오른쪽 칸은 <code>NULL</code>입니다. "모든 글과, 있으면 그 댓글"이 필요할 때 씁니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>INNER JOIN</code> (<code>JOIN</code>)</th>
+<th><code>LEFT JOIN</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>남는 행</td>
+<td>양쪽에 짝이 <strong>있는</strong> 행만</td>
+<td>왼쪽 표의 행은 <strong>모두</strong></td>
+</tr>
+<tr>
+<td>짝이 없으면</td>
+<td>빠진다</td>
+<td>오른쪽 칸이 <code>NULL</code></td>
+</tr>
+<tr>
+<td>이 표에서</td>
+<td>6행 (댓글 수)</td>
+<td>9행 (댓글 6 + 댓글 없는 글 3)</td>
+</tr>
+<tr>
+<td>쓰는 때</td>
+<td>"댓글과 그 글 제목"</td>
+<td>"모든 글과 댓글 수", "댓글 없는 글 찾기"</td>
+</tr>
+</tbody>
+</table></div>
+<h3>9-4. <code>JOIN</code> + <code>GROUP BY</code> — 글마다 댓글 수</h3>
+<pre><code class="language-sql">SELECT p.id, p.title, COUNT(*) AS comment_count
+FROM posts p
+JOIN comments c ON c.post_id = p.id
+GROUP BY p.id, p.title
+ORDER BY p.id;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text"> id |      title      | comment_count
+----+-----------------+---------------
+  1 | React 시작하기  |             2
+  3 | Express 첫 서버 |             1
+  4 | SQL 기초        |             3
+</code></pre>
+<p>잇고(<code>JOIN</code>) → 글마다 묶고(<code>GROUP BY</code>) → 셉니다(<code>COUNT</code>). 그런데 <code>INNER JOIN</code>이라 댓글 0개인 글은 목록에 없습니다. 0개인 글까지 보여 주는 법은 12의 연습 3에서 직접 찾아봅니다.</p>
+<div class="box more">
+<p><strong>10장부터는 JPA가 JOIN을 대신 씁니다.</strong> 10장 08절에서 <code>Comment</code>가 <code>@ManyToOne</code>으로 <code>Post</code>를 가리키면, JPA는 이 절의 <code>post_id</code> 외래 키를 만들고 필요할 때 <code>JOIN</code>이 들어간 SQL을 보냅니다. IntelliJ Run 창에 찍히는 <code>from comments c1_0 where c1_0.post_id=?</code>의 <code>c1_0</code>도 JPA가 붙인 <strong>별명</strong>입니다. 직접 쓰지 않더라도 찍힌 SQL을 읽을 수 있어야 느린 곳과 틀린 곳을 찾습니다. 목록을 읽을 때 SQL이 여러 번 나가는 문제(N+1)와 JOIN으로 한 번에 읽는 법은 19장에서 다룹니다.</p>
+</div>
+<p>출처: <a href="https://www.postgresql.org/docs/current/tutorial-join.html">PostgreSQL 문서 — 2.6. Joins Between Tables</a>, <a href="https://www.postgresql.org/docs/current/queries-table-expressions.html">PostgreSQL 문서 — 7.2. Table Expressions</a></p>
+<hr />
+<h2>10. 고치기 · 지우기와 트랜잭션</h2>
+<h3>10-1. <code>UPDATE</code> · <code>DELETE</code>에는 <code>WHERE</code>를 꼭</h3>
+<pre><code class="language-sql">UPDATE posts SET views = views + 1 WHERE id = 1 RETURNING id, title, views;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text"> id |     title      | views
+----+----------------+-------
+  1 | React 시작하기 |   121
+</code></pre>
+<ul>
+<li><code>SET views = views + 1</code>은 "지금 값에 1을 더해 넣어라"입니다. 글을 한 번 읽을 때마다 조회수를 올리는 모양입니다.</li>
+<li><code>RETURNING</code>은 바뀐 행을 결과로 돌려줍니다. 10절에서 <code>INSERT ... RETURNING *</code>으로 새 메모의 번호를 받습니다.</li>
+<li><code>WHERE id = 1</code>을 빠뜨리면 <strong>모든 글</strong>의 조회수가 오릅니다. <code>DELETE FROM posts;</code>는 <strong>모든 글</strong>을 지웁니다. 실행 전에 <code>WHERE</code>를 한 번 더 봅니다. 같은 <code>WHERE</code>로 <code>SELECT</code>를 먼저 실행해 "이 행들이 바뀐다"를 확인하는 습관도 좋습니다.</li>
+</ul>
+<h3>10-2. 트랜잭션 — 전부 되거나, 전부 취소되거나</h3>
+<p>4-5의 ④에서 4번 글은 댓글이 남아 있어서 지울 수 없었습니다. 지우려면 <strong>댓글 먼저, 그다음 글</strong>, 두 문장이 필요합니다. 그런데 댓글만 지워지고 글 지우기가 실패하면 어떨까요? 글은 남았는데 댓글만 사라진 어정쩡한 상태가 됩니다.</p>
+<p><strong>트랜잭션</strong>(transaction)은 여러 문장을 <strong>한 덩어리</strong>로 묶어 "모두 성공하면 확정, 하나라도 문제면 모두 취소"하게 합니다. 은행 이체가 대표적인 예입니다. 내 통장에서 빠지고 상대 통장에 들어가는 두 일은 둘 다 되거나 둘 다 안 되어야 합니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>문장</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BEGIN;</code></td>
+<td>묶음 시작. 이제부터의 변경은 아직 <strong>확정 전</strong></td>
+</tr>
+<tr>
+<td><code>COMMIT;</code></td>
+<td>묶음 안의 변경을 모두 <strong>확정</strong>한다</td>
+</tr>
+<tr>
+<td><code>ROLLBACK;</code></td>
+<td>묶음 안의 변경을 모두 <strong>되돌린다</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>아래를 <strong>한 문장씩</strong> 골라 차례로 실행합니다. 마지막에 <code>COMMIT</code> 대신 <code>ROLLBACK</code>을 써서 실습 데이터를 지키겠습니다.</p>
+<pre><code class="language-sql">BEGIN;
+DELETE FROM comments WHERE post_id = 4;
+DELETE FROM posts WHERE id = 4;
+SELECT id, title FROM posts ORDER BY id;
+</code></pre>
+<p>실행 결과 (Messages 탭 → Data Output 탭)</p>
+<pre><code class="language-text">DELETE 3
+DELETE 1
+
+ id |      title
+----+-----------------
+  1 | React 시작하기
+  2 | useState 정리
+  3 | Express 첫 서버
+  5 | JOIN 이해하기
+  6 | 첫 회고
+</code></pre>
+<p>댓글 3개와 4번 글이 지워졌습니다. 이제 되돌립니다.</p>
+<pre><code class="language-sql">ROLLBACK;
+SELECT id, title FROM posts ORDER BY id;
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text"> id |      title
+----+-----------------
+  1 | React 시작하기
+  2 | useState 정리
+  3 | Express 첫 서버
+  4 | SQL 기초
+  5 | JOIN 이해하기
+  6 | 첫 회고
+</code></pre>
+<p>4번 글이 돌아왔습니다. <code>SELECT COUNT(*) FROM comments;</code>도 다시 <code>6</code>입니다. <code>ROLLBACK</code> 자리에 <code>COMMIT</code>을 썼다면 둘 다 확정되어 사라졌을 것입니다.</p>
+<ul>
+<li><code>BEGIN</code> 없이 실행한 문장은 <strong>한 문장이 곧 트랜잭션 하나</strong>라서 성공하면 바로 확정됩니다. 지금까지의 <code>INSERT</code> · <code>UPDATE</code>가 그랬습니다.</li>
+<li>묶음 안에서 오류가 나면 PostgreSQL은 그 묶음을 <strong>실패 상태</strong>로 둡니다. 그 뒤 문장은 <code>current transaction is aborted, commands ignored until end of transaction block</code>(트랜잭션이 중단되어 끝날 때까지 명령을 무시한다)이라며 실행하지 않습니다. <code>ROLLBACK;</code>으로 묶음을 끝내야 다시 쓸 수 있습니다.</li>
+</ul>
+<div class="box core">
+<p><strong>함께 바뀌어야 하는 문장들은 트랜잭션으로 묶습니다.</strong> 11장 03절의 Spring <code>@Transactional</code>이 바로 이 일을 대신합니다. 메서드에 들어갈 때 <code>BEGIN</code>, 정상으로 끝나면 <code>COMMIT</code>, 예외가 나면 <code>ROLLBACK</code>을 보냅니다. 10장 10절 문제 3("댓글을 지웠는데 글 지우기가 실패하면 댓글 지우기도 취소")이 이 원리입니다.</p>
+</div>
+<p>출처: <a href="https://www.postgresql.org/docs/current/tutorial-transactions.html">PostgreSQL 문서 — 3.4. Transactions</a>, <a href="https://www.postgresql.org/docs/current/tutorial-update.html">PostgreSQL 문서 — 2.8. Updates</a>, <a href="https://www.postgresql.org/docs/current/tutorial-delete.html">PostgreSQL 문서 — 2.9. Deletions</a></p>
+<hr />
+<h2>11. 인덱스와 SQL 인젝션, 그리고 MySQL</h2>
+<h3>11-1. 인덱스 — 책 뒤의 찾아보기</h3>
+<p>두꺼운 책에서 "트랜잭션"이 나오는 쪽을 찾을 때, 첫 쪽부터 다 읽지 않고 <strong>책 뒤의 찾아보기</strong>(색인)를 봅니다. DB의 <strong>인덱스</strong>(index)가 이것입니다. 인덱스가 없으면 DB는 <code>WHERE post_id = 4</code>를 위해 표를 처음부터 끝까지 읽습니다. 인덱스가 있으면 찾아보기를 따라가 바로 그 행들로 갑니다.</p>
+<pre><code class="language-sql">CREATE INDEX comments_post_id_idx ON comments (post_id);
+
+SELECT indexname FROM pg_indexes WHERE tablename = 'comments' ORDER BY indexname;
+</code></pre>
+<p>화면 결과 (둘째 문장)</p>
+<pre><code class="language-text">      indexname
+----------------------
+ comments_pkey
+ comments_post_id_idx
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>알아 둘 것</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>자동으로 생기는 인덱스</td>
+<td><code>PRIMARY KEY</code> · <code>UNIQUE</code>를 걸면 생긴다. 위의 <code>comments_pkey</code>가 기본 키 인덱스다</td>
+</tr>
+<tr>
+<td>직접 만드는 곳</td>
+<td><code>WHERE</code> · <code>JOIN</code>에 자주 쓰는 열. 외래 키 열(<code>post_id</code>)은 자동으로 생기지 <strong>않으므로</strong> 흔히 직접 만든다</td>
+</tr>
+<tr>
+<td>쓰는 법</td>
+<td>만들어 두면 끝이다. <code>SELECT</code>는 그대로 쓰고, 쓸지 말지는 DB가 정한다(선언형)</td>
+</tr>
+<tr>
+<td>비용</td>
+<td>행을 넣고 고칠 때마다 인덱스도 고쳐야 해서 <strong>쓰기가 조금 느려진다.</strong> 아무 열에나 만들지 않는다</td>
+</tr>
+</tbody>
+</table></div>
+<p>여섯 행짜리 표에서는 차이가 보이지 않습니다. 행이 아주 많아질 때 차이가 납니다. 이 과정에서는 "왜 쓰는지"까지만 알면 됩니다.</p>
+<h3>11-2. SQL 인젝션을 눈으로 보기 — 그래서 값은 <code>$1</code>로</h3>
+<p>Query Tool에서는 <code>WHERE author = '민지'</code>처럼 값을 SQL 안에 직접 썼습니다. 내가 직접 쓰는 SQL이니 괜찮습니다. 하지만 <strong>서버 코드에서 사용자가 보낸 값</strong>을 SQL 글자에 이어 붙이면, 값 안에 <code>'</code>와 SQL 조각을 넣어 DB를 마음대로 조작하는 <strong>SQL 인젝션</strong>(injection, 주입) 공격이 됩니다. 말로만 들으면 와닿지 않으니, 서버가 만들었을 SQL을 Query Tool에서 그대로 흉내 내 봅니다. 실제 표를 건드리지 않도록 연습용 표를 하나 만듭니다.</p>
+<pre><code class="language-sql">CREATE TABLE injection_demo (
+  id     SERIAL PRIMARY KEY,
+  email  VARCHAR(100) NOT NULL,
+  secret VARCHAR(100) NOT NULL
+);
+
+INSERT INTO injection_demo (email, secret)
+VALUES ('user@example.com', '일반 사용자의 비밀'),
+       ('admin@example.com', '관리자 비밀번호');
+</code></pre>
+<p>어떤 서버가 로그인 화면에서 받은 이메일로 회원을 찾는데, 코드를 이렇게 썼다고 합시다.</p>
+<pre><code class="language-ts">// 절대 이렇게 쓰지 않는다 — 사용자가 보낸 email을 SQL 글자에 그대로 이어 붙인다
+const sql = `SELECT id, email FROM injection_demo WHERE email = '${email}'`;
+</code></pre>
+<p>사용자가 <code>user@example.com</code>을 보내면 완성되는 SQL은 평범합니다. Query Tool에서 실행하면 1번 행 하나가 나옵니다.</p>
+<pre><code class="language-sql">SELECT id, email FROM injection_demo WHERE email = 'user@example.com';
+</code></pre>
+<p>이번에는 공격자가 이메일 칸에 <code>nobody' OR '1'='1</code>을 써서 보냈습니다. 서버가 이어 붙인 SQL은 이렇게 됩니다. 그대로 실행해 봅니다.</p>
+<pre><code class="language-sql">SELECT id, email FROM injection_demo WHERE email = 'nobody' OR '1'='1';
+</code></pre>
+<p>화면 결과</p>
+<pre><code class="language-text"> id |       email
+----+-------------------
+  1 | user@example.com
+  2 | admin@example.com
+</code></pre>
+<p>입력에 든 <code>'</code>가 서버가 열어 둔 글자를 <strong>닫아 버리고</strong>, 그 뒤의 <code>OR '1'='1'</code>이 SQL 조건으로 읽혔습니다. <code>'1'='1'</code>은 언제나 참이므로 <strong>모든 행</strong>이 나옵니다. 로그인이라면 비밀번호도 모르는 채 첫 번째 회원으로 들어가는 셈입니다.</p>
+<p>더 나쁜 입력도 있습니다. <code>nobody' UNION SELECT id, secret FROM injection_demo --</code>를 보내면 이런 SQL이 됩니다.</p>
+<pre><code class="language-sql">SELECT id, email FROM injection_demo WHERE email = 'nobody' UNION SELECT id, secret FROM injection_demo --';
+</code></pre>
+<p>화면 결과 (행 순서는 다를 수 있다)</p>
+<pre><code class="language-text"> id |       email
+----+--------------------
+  1 | 일반 사용자의 비밀
+  2 | 관리자 비밀번호
+</code></pre>
+<p><code>UNION</code>은 두 <code>SELECT</code>의 결과를 <strong>위아래로 잇는</strong> 문장이고, <code>--</code>는 그 줄 끝까지 주석이라 서버가 붙인 마지막 <code>'</code>를 지워 버렸습니다. <code>email</code> 열 자리에 <strong>보여 주면 안 되는 <code>secret</code> 열</strong>이 새어 나왔습니다. 실제 사고에서는 이 방법으로 회원 표의 비밀번호 해시가 통째로 빠져나가거나, <code>'; DROP TABLE ...; --</code>로 표가 지워지기도 합니다.</p>
+<p><strong>막는 법은 하나입니다 — 값은 값으로만 넘긴다.</strong> 10절 5의 <code>pool.query("... WHERE email = $1", [email])</code>처럼 SQL 글자와 값을 <strong>따로</strong> 보내면, DB는 <code>$1</code>에 무엇이 들어오든 <strong>글자 값 하나</strong>로만 봅니다. <code>nobody' OR '1'='1</code>이라는 이메일을 가진 회원을 찾을 뿐이고, 그런 회원은 없으니 결과는 <strong>0행</strong>입니다. Query Tool에서 같은 뜻을 직접 쓰려면 값 안의 <code>'</code>를 <code>''</code>로 두 번 적어야 합니다. 실행하면 아무 행도 나오지 않습니다.</p>
+<pre><code class="language-sql">SELECT id, email FROM injection_demo WHERE email = 'nobody'' OR ''1''=''1';
+</code></pre>
+<p><code>$1</code>을 쓰면 이 <code>''</code> 처리를 <code>pg</code>와 DB가 대신해 줍니다. 입력에서 <code>'</code>를 지우거나 특수문자를 거르는 방법은 우회될 수 있으므로 믿지 않습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>막는 층</th>
+<th>내용</th>
+<th>이 과정에서</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>값은 <code>$1</code>로</td>
+<td>사용자가 보낸 <strong>모든 값</strong>을 자리 표시로 넘긴다</td>
+<td>10절 5</td>
+</tr>
+<tr>
+<td>구조는 허용 목록으로</td>
+<td>열 이름 · <code>ASC</code> · <code>DESC</code>처럼 <code>$1</code>에 못 넣는 것은 서버가 미리 적어 둔 값 중에서만 고른다</td>
+<td>10절 5의 "더 알아보기", 13절 문제 4</td>
+</tr>
+<tr>
+<td>입력 검증</td>
+<td>숫자여야 할 값이 숫자인지, 범위 안인지 먼저 보고 아니면 400</td>
+<td>10절 5의 <code>parseId</code></td>
+</tr>
+<tr>
+<td>최소 권한</td>
+<td>서버가 쓰는 DB 계정에는 <code>SELECT</code> · <code>INSERT</code> · <code>UPDATE</code> · <code>DELETE</code>만 주고 <code>DROP</code>은 주지 않는다(1의 DCL)</td>
+<td>이름만 안다</td>
+</tr>
+<tr>
+<td>오류 가리기</td>
+<td>DB 오류 문장을 사용자에게 그대로 보내지 않는다. 표 이름 · 열 이름이 새어 나간다</td>
+<td>10절 6의 500 응답</td>
+</tr>
+</tbody>
+</table></div>
+<p>연습용 표를 지웁니다.</p>
+<pre><code class="language-sql">DROP TABLE injection_demo;
+</code></pre>
+<p>출처: <a href="https://www.postgresql.org/docs/current/sql-syntax-lexical.html#SQL-SYNTAX-STRINGS">PostgreSQL 문서 — 4.1.2.1. String Constants</a>, <a href="https://www.postgresql.org/docs/current/queries-union.html">PostgreSQL 문서 — 7.4. Combining Queries (UNION)</a>, <a href="https://node-postgres.com/features/queries">node-postgres 문서 — Queries, Parameterized query</a></p>
+<h3>11-3. MySQL에서는 이렇게 다릅니다</h3>
+<p>02절 4에서 본 MySQL도 SQL을 씁니다. 이 절의 문장은 대부분 그대로 통하고, 아래가 다릅니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>하는 일</th>
+<th>PostgreSQL (이 과정)</th>
+<th>MySQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>자동 번호</td>
+<td><code>SERIAL</code> 또는 <code>GENERATED ... AS IDENTITY</code></td>
+<td><code>AUTO_INCREMENT</code></td>
+</tr>
+<tr>
+<td>대소문자 무시 검색</td>
+<td><code>ILIKE</code></td>
+<td><code>ILIKE</code>가 없다. 기본 설정의 <code>LIKE</code>가 대소문자를 구분하지 않는다</td>
+</tr>
+<tr>
+<td>넣은 행 바로 돌려받기</td>
+<td><code>INSERT ... RETURNING *</code></td>
+<td><code>RETURNING</code>이 없다. 새 번호는 <code>SELECT LAST_INSERT_ID();</code>로 따로 묻는다</td>
+</tr>
+<tr>
+<td>쪽 나누기</td>
+<td><code>LIMIT 2 OFFSET 2</code></td>
+<td>같다. <code>LIMIT 2, 2</code>(건너뛸 개수, 개수)로도 쓴다</td>
+</tr>
+<tr>
+<td>트랜잭션 시작</td>
+<td><code>BEGIN</code></td>
+<td><code>BEGIN</code> 또는 <code>START TRANSACTION</code></td>
+</tr>
+<tr>
+<td><code>SELECT</code> · <code>WHERE</code> · <code>JOIN</code> · <code>GROUP BY</code></td>
+<td>이 절 그대로</td>
+<td>같다</td>
+</tr>
+</tbody>
+</table></div>
+<p>출처: <a href="https://www.postgresql.org/docs/current/indexes-intro.html">PostgreSQL 문서 — 11.1. Indexes Introduction</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/example-auto-increment.html">MySQL 8.4 문서 — Using AUTO_INCREMENT</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/string-comparison-functions.html">MySQL 8.4 문서 — String Comparison Functions</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/insert.html">MySQL 8.4 문서 — INSERT Statement</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/commit.html">MySQL 8.4 문서 — START TRANSACTION, COMMIT, and ROLLBACK</a></p>
+<hr />
+<h2>12. 연습 — <code>sql_practice</code>에서 직접 쓰기</h2>
+<p>이 절을 처음부터 따라 한 상태(1번 글 조회수 121, 인덱스 만듦)에서 풉니다. 먼저 스스로 써 보고, 막히면 힌트를 펼칩니다.</p>
+<ol>
+<li>카테고리가 <code>react</code>가 <strong>아닌</strong> 글을 조회수 큰 순으로 보여 주세요. 카테고리가 없는 글도 "react가 아닌 글"에 넣습니다. 열은 <code>id</code>, <code>title</code>, <code>category</code>, <code>views</code>입니다.</li>
+<li>작성자(<code>author</code>)마다 글 수, 조회수 합계, 평균 조회수(소수 첫째 자리)를 구하세요. 조회수 합계가 200 이상인 작성자만, 합계 큰 순으로 보여 줍니다.</li>
+<li><strong>모든 글</strong>의 댓글 수를 보여 주세요. 댓글이 없는 글은 0으로 나와야 합니다. 댓글 많은 순, 같으면 <code>id</code> 작은 순입니다.</li>
+<li>민지가 쓴 <strong>댓글</strong>을 모두 지우는 <code>DELETE</code>를 트랜잭션 안에서 실행하고, 남은 댓글 수를 확인한 뒤 <strong>되돌리세요.</strong></li>
+<li>서연이 쓴 <strong>글</strong>에 달린 댓글을 글 제목, 댓글 내용, 댓글 쓴 사람으로 보여 주세요.</li>
+</ol>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li><strong>연습 1</strong> — 방향: "react가 아니다"는 <code>&lt;&gt;</code>, "카테고리가 없다"는 다른 조건이고, 둘을 "또는"으로 잇습니다. 볼 곳: 5의 <code>category &lt;&gt; 'db'</code> 예와 6의 연산자 표, 7의 <code>ORDER BY ... DESC</code>. 막히기 쉬운 곳: <code>&lt;&gt;</code> 하나만 쓰면 카테고리 없는 6번 글이 빠집니다. NULL과의 비교는 "모른다"이기 때문입니다. 확인하는 법: 결과가 4행이고 맨 아래가 조회수 0인 <code>첫 회고</code>이면 됩니다.</li>
+<li><strong>연습 2</strong> — 방향: 작성자끼리 묶고(<code>GROUP BY</code>), 묶음마다 <code>COUNT</code> · <code>SUM</code> · <code>AVG</code>를 구한 뒤, 묶음을 거릅니다. 볼 곳: 8-1의 <code>ROUND(AVG(...), 1)</code>, 8-2의 <code>HAVING</code> 예와 <code>WHERE</code>와 <code>HAVING</code> 비교 표. 막히기 쉬운 곳: 합계 조건을 <code>WHERE SUM(views) &gt;= 200</code>으로 쓰면 <code>aggregate functions are not allowed in WHERE</code> 오류가 납니다. 묶은 뒤의 조건은 어디에 쓰는지 표를 다시 봅니다. 확인하는 법: 2행이 나오고, 준호는 없어야 합니다. 민지의 합계는 1번 글 조회수를 121로 올린 것까지 들어간 값입니다.</li>
+<li><strong>연습 3</strong> — 방향: 9-4의 SQL에서 출발해, 댓글 없는 글도 남도록 <code>JOIN</code>의 종류를 바꿉니다. 볼 곳: 9-3의 <code>INNER JOIN</code>과 <code>LEFT JOIN</code> 비교 표, 8-1의 <code>COUNT(*)</code>와 <code>COUNT(열)</code>의 차이. 막히기 쉬운 곳: <code>LEFT JOIN</code>으로 바꾸고 <code>COUNT(*)</code>를 그대로 두면 댓글 없는 글이 0이 아니라 <strong>1</strong>로 나옵니다. <code>LEFT JOIN</code> 결과에서 그 글의 행이 몇 개이고, 어느 칸이 NULL인지 9-3의 결과로 확인합니다. 확인하는 법: 6행이 나오고, 맨 위가 댓글 3개인 <code>SQL 기초</code>, 아래 세 행이 0이면 됩니다.</li>
+<li><strong>연습 4</strong> — 방향: <code>BEGIN</code> → <code>DELETE</code> → 개수 세기 → <code>ROLLBACK</code> → 다시 세기 순서입니다. 볼 곳: 10-2의 실습 순서와 문장 표. 막히기 쉬운 곳: 아무것도 고르지 않고 실행하면 창 안의 SQL이 모두 다시 실행됩니다(3의 상자). 한 문장씩 골라서 실행합니다. <code>ROLLBACK</code> 대신 <code>COMMIT</code>을 누르면 댓글이 정말 사라지니 주의합니다. 확인하는 법: <code>DELETE</code> 뒤에 Messages 탭이 지운 행 수를 알려 주고, <code>ROLLBACK</code> 뒤에 <code>SELECT COUNT(*) FROM comments;</code>가 다시 <code>6</code>이면 됩니다.</li>
+<li><strong>연습 5</strong> — 방향: 글과 댓글을 잇고(<code>JOIN</code>), "글을 쓴 사람이 서연"인 행만 거릅니다. 볼 곳: 9-2의 별명 표와 "모호하다" 오류 설명. 막히기 쉬운 곳: <code>posts</code>와 <code>comments</code>에 모두 <code>author</code> 열이 있습니다. 별명 없이 <code>author</code>라고 쓰면 오류가 나고, <code>c.author = '서연'</code>이라고 쓰면 "서연이 쓴 <strong>댓글</strong>"이 되어 뜻이 달라집니다. 확인하는 법: 서연의 글 4 · 5번 중 댓글이 있는 것은 4번뿐이므로, 제목이 모두 <code>SQL 기초</code>인 3행이 나오면 됩니다.</li>
+</ol>
+</details>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>SQL은 "무엇을" 원하는지만 말하는 선언형 언어다. 찾는 방법은 DB가 정한다.</li>
+<li>DDL(<code>CREATE</code> · <code>ALTER</code> · <code>DROP</code>)은 표의 모양, DML(<code>INSERT</code> · <code>UPDATE</code> · <code>DELETE</code>)은 행, <code>SELECT</code>는 묻기, TCL(<code>BEGIN</code> · <code>COMMIT</code> · <code>ROLLBACK</code>)은 묶기다.</li>
+<li>열마다 자료형과 제약 조건(<code>PRIMARY KEY</code> · <code>NOT NULL</code> · <code>UNIQUE</code> · <code>DEFAULT</code> · <code>CHECK</code> · 외래 키)을 걸면, 규칙을 어기는 행은 DB가 거절한다.</li>
+<li>NULL은 "모른다". <code>= NULL</code>이 아니라 <code>IS NULL</code>로 찾고, <code>&lt;&gt;</code> 조건에서는 NULL 행이 빠진다.</li>
+<li><code>WHERE</code>는 행을, <code>HAVING</code>은 묶음을 거른다. 처리 순서는 <code>FROM</code> → <code>WHERE</code> → <code>GROUP BY</code> → <code>HAVING</code> → <code>SELECT</code> → <code>ORDER BY</code> → <code>LIMIT</code>.</li>
+<li>순서가 필요하면 늘 <code>ORDER BY</code>. <code>LIMIT</code> · <code>OFFSET</code>으로 쪽을 나눈다(11장 04절).</li>
+<li><code>INNER JOIN</code>은 짝이 있는 행만, <code>LEFT JOIN</code>은 왼쪽 표를 모두 남기고 없는 짝은 NULL로 채운다.</li>
+<li>함께 바뀌어야 하는 문장은 트랜잭션으로 묶는다. Spring의 <code>@Transactional</code>이 이것을 대신한다(11장 03절).</li>
+<li>인덱스는 책 뒤의 찾아보기다. 읽기는 빨라지고 쓰기는 조금 느려진다.</li>
+<li>서버 코드에서 사용자 값은 SQL에 이어 붙이지 않고 <code>$1</code>로 넘긴다(10절 5). 이어 붙이면 <code>' OR '1'='1</code>로 모든 행이, <code>UNION SELECT</code>로 다른 열까지 새어 나간다(11-2).</li>
+</ul></div></div><div class="pager"><a class="prv" href="08_REST-규칙.html"><span class="lbl">← 이전 절</span>REST 규칙 — URL, 메서드, 상태 코드, JSON</a><a class="nxt" href="10_따라하기-메모-REST-CRUD.html"><span class="lbl">다음 절 →</span>따라하기 — 메모 REST CRUD (PostgreSQL 연결)</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

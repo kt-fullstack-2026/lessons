@@ -1,0 +1,410 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TypeScript가 필요한 이유, 기본 타입과 타입 추론 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="02_용어-정리.html" data-next="04_interface-type-유니온-제네릭.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">9장 · TypeScript와 Node.js 핵심</span><span class="meta">3 / 13</span><span class="nav-btns"><a class="btn" href="02_용어-정리.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="04_interface-type-유니온-제네릭.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>9장 · TypeScript와 Node.js 핵심</b><a class="" href="01_이-장에서-배우는-것.html">서버를 직접 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="cur" href="03_TypeScript가-필요한-이유-기본-타입과-타입-추론.html">TypeScript가 필요한 이유, 기본 타입과 타입 추론</a><a class="" href="04_interface-type-유니온-제네릭.html">interface · type, 유니온, 제네릭</a><a class="" href="05_TypeScript-프로젝트-설정과-실행.html">TypeScript 프로젝트 설정과 실행</a><a class="" href="06_이벤트-루프와-논블로킹-IO.html">이벤트 루프와 논블로킹 I/O 동작 원리</a><a class="" href="07_Express-라우터-핸들러-미들웨어.html">Express(TypeScript) — 라우터 · 핸들러 · 미들웨어</a><a class="" href="08_REST-규칙.html">REST 규칙 — URL, 메서드, 상태 코드, JSON</a><a class="" href="09_SQL-핵심.html">SQL 핵심</a><a class="" href="10_따라하기-메모-REST-CRUD.html">따라하기 — 메모 REST CRUD (PostgreSQL 연결)</a><a class="" href="11_React-메모장과-연결하기.html">React 메모장과 연결하기 (CORS 첫 만남)</a><a class="" href="12_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="13_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">9장. TypeScript와 Node.js 핵심</p><h1>TypeScript가 필요한 이유, 기본 타입과 타입 추론</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 40분</span><span><b>개념 지도</b>TypeScript (03~05절)</span></div><h2>한 줄 요약</h2>
+<p>JavaScript는 숫자 자리에 글자를 넣거나 속성 이름을 틀려도 <strong>일단 실행합니다.</strong> 실수는 실행해 봐야, 때로는 사용자가 겪고 나서야 드러납니다. <strong>TypeScript</strong>는 변수 · 매개변수에 <strong>타입</strong>(값의 종류)을 붙여, 이런 실수를 <strong>코드를 쓰는 순간</strong> 빨간 밑줄로 보여 줍니다. 타입을 다 적을 필요는 없습니다. 대부분은 TypeScript가 값을 보고 <strong>추론</strong>합니다.</p>
+<blockquote>
+<p>실습 폴더는 <code>C:\workspace\ts-basic</code>입니다. 파일은 VS Code 탐색기의 <strong>새 파일</strong> 버튼으로 만들고, VS Code 터미널에서 <code>node 파일이름.ts</code>로 실행합니다.</p>
+</blockquote>
+<hr />
+<h2>1. 실습 폴더 준비</h2>
+<ol>
+<li>Windows 탐색기에서 <code>C:\workspace\ts-basic</code> 폴더를 만듭니다.</li>
+<li>VS Code 메뉴 <strong>File → Open Folder</strong>로 이 폴더를 엽니다.</li>
+<li>탐색기의 <strong>새 파일</strong> 버튼으로 <code>package.json</code>을 만들고 아래를 씁니다. 5장 07절과 같은 설정입니다.</li>
+</ol>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;module&quot;
+}
+</code></pre>
+<ol>
+<li>같은 방법으로 <code>tsconfig.json</code>을 만듭니다. VS Code에게 "이 폴더의 <code>.ts</code> 파일을 엄격하게 검사하라"고 알려 주는 파일입니다. 05절에서 몇 줄 더 채우고 한 줄씩 설명합니다.</li>
+</ol>
+<pre><code class="language-json">{
+  &quot;compilerOptions&quot;: {
+    &quot;target&quot;: &quot;esnext&quot;,
+    &quot;module&quot;: &quot;nodenext&quot;,
+    &quot;strict&quot;: true,
+    &quot;noEmit&quot;: true
+  }
+}
+</code></pre>
+<ol>
+<li>VS Code 메뉴 <strong>Terminal → New Terminal</strong>(<code>Ctrl + `</code>)을 열고 Node.js 버전을 확인합니다.</li>
+</ol>
+<pre><code class="language-text">node -v
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">v24.22.0
+</code></pre>
+<p><code>v24.</code>로 시작하면 됩니다. 뒤의 숫자는 설치한 때에 따라 다릅니다.</p>
+<div class="box core">
+<p><strong>Node.js 24는 <code>.ts</code> 파일을 바로 실행합니다.</strong> 예전에는 TypeScript를 JavaScript로 바꾸는 단계가 꼭 필요했지만, Node.js 22.18 · 23.6 이후 버전부터는 <code>node 파일이름.ts</code>만으로 실행됩니다. 어떻게 가능한지는 05절에서 봅니다. 이 절에서는 실행 결과보다 <strong>VS Code의 빨간 밑줄</strong>에 집중합니다.</p>
+</div>
+<hr />
+<h2>2. JavaScript는 틀린 코드도 실행한다</h2>
+<p><strong>새 파일</strong> 버튼으로 <code>03-why.js</code>를 만듭니다. 4장에서 쓴 평범한 JavaScript입니다.</p>
+<pre><code class="language-js">function addTax(price) {
+  return price + price * 0.1;
+}
+
+console.log(addTax(1000));
+console.log(addTax(&quot;1000&quot;));
+
+const user = { name: &quot;구르미&quot;, age: 20 };
+console.log(user.nmae);
+</code></pre>
+<p>터미널에서 실행합니다.</p>
+<pre><code class="language-text">node 03-why.js
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">1100
+1000100
+undefined
+</code></pre>
+<p>오류 없이 끝났지만 두 줄이 틀렸습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>줄</th>
+<th>결과</th>
+<th>무슨 일이 있었나</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>addTax(1000)</code></td>
+<td><code>1100</code></td>
+<td>맞다</td>
+</tr>
+<tr>
+<td><code>addTax("1000")</code></td>
+<td><code>1000100</code></td>
+<td>글자 <code>"1000"</code> + 숫자 <code>100</code> = 글자 이어 붙이기(4장 03절). 화면 입력값은 늘 글자라서 실제로 자주 생긴다</td>
+</tr>
+<tr>
+<td><code>user.nmae</code></td>
+<td><code>undefined</code></td>
+<td><code>name</code>을 <code>nmae</code>로 잘못 썼다. 없는 속성은 오류 대신 <code>undefined</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>두 실수 모두 <strong>실행해서 결과를 눈으로 봐야</strong> 알 수 있습니다. 코드가 수천 줄이 되고 여러 사람이 고치면, 이런 실수는 테스트에서 빠져나가 사용자에게 먼저 발견됩니다.</p>
+<hr />
+<h2>3. TypeScript로 바꾸면 실행 전에 보인다</h2>
+<p>같은 코드를 <code>03-why.ts</code>로 만들고, 매개변수 <code>price</code> 뒤에 <code>: number</code>를 붙입니다. 반환값 자리에도 <code>: number</code>를 붙입니다.</p>
+<pre><code class="language-ts">function addTax(price: number): number {
+  return price + price * 0.1;
+}
+
+console.log(addTax(1000));
+console.log(addTax(&quot;1000&quot;));
+
+const user = { name: &quot;구르미&quot;, age: 20 };
+console.log(user.nmae);
+</code></pre>
+<p>저장하기도 전에 두 곳에 <strong>빨간 물결 밑줄</strong>이 생깁니다. 밑줄에 마우스를 올리면 이유가 나옵니다.</p>
+<p>화면 결과 (밑줄에 마우스를 올렸을 때)</p>
+<pre><code class="language-text">&quot;1000&quot; 아래:  Argument of type 'string' is not assignable to parameter of type 'number'.
+nmae 아래:    Property 'nmae' does not exist on type '{ name: string; age: number; }'.
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>메시지</th>
+<th>뜻 (VS Code를 한국어로 쓰면 이 문장이 나온다)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Argument of type 'string' is not assignable to parameter of type 'number'.</code></td>
+<td>'string' 형식의 인수는 'number' 형식의 매개 변수에 할당될 수 없습니다. 숫자 자리에 글자를 넣었다</td>
+</tr>
+<tr>
+<td><code>Property 'nmae' does not exist on type '{ name: string; age: number; }'.</code></td>
+<td>'{ name: string; age: number; }' 형식에 'nmae' 속성이 없습니다. VS Code 버전에 따라 뒤에 <code>Did you mean 'name'?</code>(혹시 name?)이 붙는다</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>밑줄이 여러 개면 VS Code 메뉴 <strong>View → Problems</strong>(<code>Ctrl + Shift + M</code>)에 모두 모여 나옵니다. 줄을 누르면 그 자리로 갑니다.</li>
+<li>두 번째 오류는 타입을 <strong>하나도 적지 않은</strong> <code>user</code>에서 났습니다. TypeScript가 <code>{ name: "구르미", age: 20 }</code>을 보고 모양을 스스로 알아냈기 때문입니다(6에서 다룬다).</li>
+</ul>
+<p>이제 실행해 봅니다.</p>
+<pre><code class="language-text">node 03-why.ts
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">1100
+1000100
+undefined
+</code></pre>
+<p>빨간 밑줄이 있어도 <strong>그대로 실행됩니다.</strong> Node.js는 <code>.ts</code> 파일의 타입 부분을 지우고 실행할 뿐, 타입이 맞는지는 보지 않기 때문입니다. 검사는 VS Code(밑줄)와 05절의 <code>tsc</code>(터미널)가 맡습니다. <strong><code>03-why.ts</code>는 고치지 말고 그대로 둡니다.</strong> 05절에서 <code>tsc</code>로 다시 잡아 봅니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>JavaScript</th>
+<th>TypeScript</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>파일 이름</td>
+<td><code>.js</code></td>
+<td><code>.ts</code></td>
+</tr>
+<tr>
+<td>실수를 아는 때</td>
+<td><strong>실행한 뒤</strong> (또는 사용자가 겪은 뒤)</td>
+<td><strong>코드를 쓰는 순간</strong> (빨간 밑줄)</td>
+</tr>
+<tr>
+<td>실행</td>
+<td>그대로</td>
+<td>타입을 지우면 JavaScript. 실행 결과는 같다</td>
+</tr>
+<tr>
+<td>덤</td>
+<td>—</td>
+<td>변수에 <code>.</code>을 찍으면 쓸 수 있는 속성 목록이 정확히 나온다(자동 완성)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>TypeScript = JavaScript + 타입 검사입니다.</strong> 문법은 JavaScript 그대로이고, <code>: 타입</code>을 덧붙일 뿐입니다. 타입은 <strong>실행 전에 쓰는 도구</strong>이고, 실행할 때는 지워집니다. 그래서 TypeScript를 배운다고 지금까지 배운 JavaScript가 달라지지 않습니다.</p>
+</div>
+<hr />
+<h2>4. 기본 타입</h2>
+<p><code>03-types.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">// 1. 기본 타입
+const title: string = &quot;TypeScript 첫걸음&quot;;
+const price: number = 15000;
+const isSoldOut: boolean = false;
+
+// 2. 배열
+const tags: string[] = [&quot;입문&quot;, &quot;Node.js&quot;];
+const scores: number[] = [90, 85, 77];
+
+// 3. 객체
+const book: { title: string; price: number } = { title: title, price: price };
+
+console.log(title, price, isSoldOut);
+console.log(tags.join(&quot;, &quot;), scores.length);
+console.log(book);
+</code></pre>
+<pre><code class="language-text">node 03-types.ts
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">TypeScript 첫걸음 15000 false
+입문, Node.js 3
+{ title: 'TypeScript 첫걸음', price: 15000 }
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>타입</th>
+<th>담는 값</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>string</code></td>
+<td>글자</td>
+<td><code>"구르미"</code>, <code>`${name}님`</code></td>
+</tr>
+<tr>
+<td><code>number</code></td>
+<td>숫자 (정수 · 소수 구분 없음)</td>
+<td><code>15000</code>, <code>0.1</code></td>
+</tr>
+<tr>
+<td><code>boolean</code></td>
+<td>참 · 거짓</td>
+<td><code>true</code>, <code>false</code></td>
+</tr>
+<tr>
+<td><code>타입[]</code></td>
+<td>그 타입만 담는 배열</td>
+<td><code>string[]</code>, <code>number[]</code></td>
+</tr>
+<tr>
+<td><code>{ 이름: 타입; ... }</code></td>
+<td>그 속성들을 가진 객체</td>
+<td><code>{ title: string; price: number }</code></td>
+</tr>
+<tr>
+<td><code>null</code> · <code>undefined</code></td>
+<td>값이 없음 (04절 유니온에서 다시)</td>
+<td><code>undefined</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>타입이 맞지 않으면 바로 밑줄이 생깁니다. 아래 두 줄을 파일 맨 아래에 넣어 보고, 밑줄을 확인한 뒤 지웁니다.</p>
+<pre><code class="language-ts">const count: number = &quot;열&quot;;
+const book2: { title: string; price: number } = { title: &quot;책&quot; };
+</code></pre>
+<p>화면 결과 (밑줄에 마우스를 올렸을 때)</p>
+<pre><code class="language-text">Type 'string' is not assignable to type 'number'.
+Property 'price' is missing in type '{ title: string; }' but required in type '{ title: string; price: number; }'.
+</code></pre>
+<p>첫 줄은 "글자를 숫자 자리에 넣을 수 없다", 둘째 줄은 "<code>price</code> 속성이 빠졌다"는 뜻입니다.</p>
+<div class="box more">
+<p><strong><code>any</code>와 <code>unknown</code></strong>: <code>any</code>는 "아무거나"라는 뜻으로, 그 변수의 <strong>검사를 끄는</strong> 타입입니다. 쓰면 편하지만 TypeScript를 쓰는 이유가 사라지므로 피합니다. 어떤 값이 올지 정말 모를 때는 <code>unknown</code>을 씁니다. <code>unknown</code>은 "모른다"는 뜻이라, <strong>확인하기 전에는 아무것도 못 하게</strong> 막습니다. 04절 5에서 <code>catch</code>의 <code>error</code>가 <code>unknown</code>인 것을 봅니다.</p>
+</div>
+<hr />
+<h2>5. 함수에 타입 붙이기</h2>
+<p>TypeScript에서 타입을 <strong>가장 많이 쓰는 곳은 함수의 매개변수</strong>입니다. <code>03-func.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">// 매개변수와 반환값에 타입
+function getTotal(price: number, count: number): number {
+  return price * count;
+}
+
+// ? 를 붙이면 넣어도 되고 안 넣어도 되는 매개변수
+function greet(name: string, greeting?: string): string {
+  return `${greeting ?? &quot;안녕하세요&quot;}, ${name}님`;
+}
+
+// 돌려주는 값이 없으면 void
+function printLine(message: string): void {
+  console.log(`[알림] ${message}`);
+}
+
+// 화살표 함수도 같다
+const half = (n: number): number =&gt; n / 2;
+
+console.log(getTotal(3000, 2));
+console.log(greet(&quot;구르미&quot;));
+console.log(greet(&quot;구르미&quot;, &quot;반갑습니다&quot;));
+printLine(&quot;주문이 접수되었습니다&quot;);
+console.log(half(15000));
+</code></pre>
+<pre><code class="language-text">node 03-func.ts
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">6000
+안녕하세요, 구르미님
+반갑습니다, 구르미님
+[알림] 주문이 접수되었습니다
+7500
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(price: number, count: number)</code></td>
+<td>매개변수마다 <code>: 타입</code></td>
+</tr>
+<tr>
+<td><code>): number {</code></td>
+<td>괄호 뒤의 <code>: 타입</code>은 <strong>반환값</strong>의 타입</td>
+</tr>
+<tr>
+<td><code>greeting?: string</code></td>
+<td><code>?</code>가 붙은 매개변수는 <strong>빼도 된다.</strong> 빼면 <code>undefined</code>가 들어온다</td>
+</tr>
+<tr>
+<td><code>greeting ?? "안녕하세요"</code></td>
+<td>값이 <code>undefined</code>면 오른쪽 값을 쓴다(5장 06절)</td>
+</tr>
+<tr>
+<td><code>: void</code></td>
+<td>돌려주는 값이 <strong>없다</strong></td>
+</tr>
+<tr>
+<td><code>(n: number): number =&gt; n / 2</code></td>
+<td>화살표 함수도 같은 자리에 쓴다</td>
+</tr>
+</tbody>
+</table></div>
+<p>함수를 잘못 부르면 부르는 곳에 밑줄이 생깁니다.</p>
+<pre><code class="language-ts">getTotal(3000);
+</code></pre>
+<p>화면 결과 (밑줄에 마우스를 올렸을 때)</p>
+<pre><code class="language-text">Expected 2 arguments, but got 1.
+</code></pre>
+<p>"인수 2개가 필요한데 1개만 받았다"는 뜻입니다. JavaScript였다면 <code>count</code>가 <code>undefined</code>가 되어 <code>NaN</code>이 조용히 나왔을 자리입니다. 확인했으면 이 줄은 지웁니다.</p>
+<hr />
+<h2>6. 타입 추론 — 다 적지 않아도 된다</h2>
+<p>지금까지는 타입을 모두 적었지만, 실제로는 <strong>거의 적지 않습니다.</strong> TypeScript가 값을 보고 타입을 알아내기 때문입니다. 이것을 <strong>타입 추론</strong>이라고 합니다. <code>03-infer.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">let count = 10;                         // number로 추론
+const city = &quot;서울&quot;;                     // &quot;서울&quot;로 추론 (const는 바뀌지 않으니까)
+const prices = [3000, 4500, 5000];      // number[]로 추론
+const total = prices.reduce((sum, p) =&gt; sum + p, 0);   // sum, p, total 모두 number
+
+function getAverage(values: number[]) { // 매개변수에는 타입을 쓴다
+  const sum = values.reduce((acc, v) =&gt; acc + v, 0);
+  return sum / values.length;           // 반환 타입은 number로 추론
+}
+
+count = count + 1;
+console.log(count, city, total, getAverage(prices));
+</code></pre>
+<pre><code class="language-text">node 03-infer.ts
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">11 서울 12500 4166.666666666667
+</code></pre>
+<p>변수 이름에 마우스를 올리면 TypeScript가 추론한 타입이 보입니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>마우스를 올린 곳</th>
+<th>보이는 것</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>count</code></td>
+<td><code>let count: number</code></td>
+<td>숫자로 시작했으니 숫자 변수</td>
+</tr>
+<tr>
+<td><code>city</code></td>
+<td><code>const city: "서울"</code></td>
+<td><code>const</code>라 바뀔 일이 없으니 <strong>딱 그 글자</strong> 하나만 되는 타입</td>
+</tr>
+<tr>
+<td><code>prices</code></td>
+<td><code>const prices: number[]</code></td>
+<td>숫자 배열</td>
+</tr>
+<tr>
+<td><code>getAverage</code></td>
+<td><code>function getAverage(values: number[]): number</code></td>
+<td>반환 타입을 적지 않았는데 <code>number</code>로 알아냈다</td>
+</tr>
+</tbody>
+</table></div>
+<p>추론된 타입도 똑같이 검사합니다. <code>count = "열";</code>을 넣으면 <code>Type 'string' is not assignable to type 'number'.</code> 밑줄이 생깁니다.</p>
+<p><strong>매개변수는 추론하지 못합니다.</strong> 함수를 만드는 시점에는 무엇이 들어올지 모르기 때문입니다. 타입을 빼고 써 보면 밑줄이 생깁니다.</p>
+<pre><code class="language-ts">function add(a, b) {
+  return a + b;
+}
+</code></pre>
+<p>화면 결과 (밑줄에 마우스를 올렸을 때)</p>
+<pre><code class="language-text">Parameter 'a' implicitly has an 'any' type.
+</code></pre>
+<p>"<code>a</code>가 아무 타입(<code>any</code>)이나 되어 버렸다"는 뜻입니다. <code>tsconfig.json</code>의 <code>"strict": true</code>가 이것을 오류로 알려 줍니다. 확인했으면 지웁니다.</p>
+<div class="box core">
+<p><strong>매개변수에는 타입을 적고, 나머지는 추론에 맡깁니다.</strong> 변수 · 반환값은 TypeScript가 알아서 맞게 추론하므로 적지 않아도 됩니다. 마우스를 올려 추론된 타입이 생각과 다를 때, 또는 남이 읽기 쉽게 하고 싶을 때만 적습니다.</p>
+</div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>JavaScript는 타입 실수가 있어도 실행한다. 실수는 결과를 봐야 드러난다.</li>
+<li>TypeScript는 <code>: 타입</code>을 붙여 실수를 <strong>코드를 쓰는 순간</strong> 빨간 밑줄로 보여 준다. 실행할 때 타입은 지워진다.</li>
+<li>기본 타입은 <code>string</code> · <code>number</code> · <code>boolean</code>, 배열은 <code>타입[]</code>, 객체는 <code>{ 이름: 타입 }</code>.</li>
+<li>함수는 매개변수와 반환값에 타입을 붙인다. <code>?</code>는 빼도 되는 매개변수, <code>void</code>는 반환값 없음.</li>
+<li>변수 · 반환값은 추론에 맡기고, 매개변수에는 꼭 적는다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="02_용어-정리.html"><span class="lbl">← 이전 절</span>용어 정리</a><a class="nxt" href="04_interface-type-유니온-제네릭.html"><span class="lbl">다음 절 →</span>interface · type, 유니온, 제네릭</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

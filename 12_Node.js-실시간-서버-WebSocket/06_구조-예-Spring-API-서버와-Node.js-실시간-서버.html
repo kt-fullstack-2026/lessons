@@ -1,0 +1,292 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구조 예 — Spring API 서버 + Node.js 실시간 서버를 함께 쓰기 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="05_React-화면과-연결하기.html" data-next="07_정리와-체크리스트.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">12장 · Node.js 실시간 서버 — WebSocket</span><span class="meta">6 / 8</span><span class="nav-btns"><a class="btn" href="05_React-화면과-연결하기.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="07_정리와-체크리스트.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>12장 · Node.js 실시간 서버 — WebSocket</b><a class="" href="01_이-장에서-배우는-것.html">묻지 않아도 바로 알려 주는 서버를 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_HTTP와-WebSocket의-차이.html">HTTP와 WebSocket의 차이 — 묻고 답하기 vs 열어 둔 통로</a><a class="" href="04_Socket.IO로-채팅방-만들기.html">Socket.IO로 채팅방 서버 만들기</a><a class="" href="05_React-화면과-연결하기.html">React 화면과 연결하기</a><a class="cur" href="06_구조-예-Spring-API-서버와-Node.js-실시간-서버.html">구조 예 — Spring API 서버 + Node.js 실시간 서버를 함께 쓰기</a><a class="" href="07_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="08_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">12장. Node.js 실시간 서버 — WebSocket</p><h1>구조 예 — Spring API 서버 + Node.js 실시간 서버를 함께 쓰기</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간</span><span><b>개념 지도</b>Spring + Node 구조 (06절)</span></div><h2>한 줄 요약</h2>
+<p>이제 서버가 두 개입니다. 10 · 11장의 <strong>Spring <code>board-api</code></strong>는 데이터를 검증하고 DB에 <strong>저장</strong>하는 API 서버이고, 이 장의 <strong>Node <code>chat-server</code></strong>는 연결을 붙잡고 있다가 일이 생기면 <strong>바로 알리는</strong> 실시간 서버입니다. 실제 서비스는 둘을 함께 씁니다. 화면(React)은 두 서버에 각각 연결하고, 두 서버끼리는 <strong>HTTP</strong>로 이야기합니다. 이 절에서는 무엇을 어디에 둘지 정하는 기준을 보고, 16장에서 Spring이 부를 <strong>공지 주소</strong>를 <code>chat-server</code>에 미리 만들어 봅니다.</p>
+<blockquote>
+<p>기본 프로젝트의 구조가 바로 이 모양입니다(Spring 백엔드 + Node 실시간 모듈). 이 절은 구조를 이해하는 절이고, 두 서버를 실제로 잇는 코드는 <strong>16장 모듈 연동</strong>에서 씁니다.</p>
+</blockquote>
+<hr />
+<h2>1. 지금까지 만든 두 서버</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Spring <code>board-api</code> (10 · 11장)</th>
+<th>Node <code>chat-server</code> (12장)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>언어 · 도구</td>
+<td>Java + Spring Boot + JPA</td>
+<td>TypeScript + Express + Socket.IO</td>
+</tr>
+<tr>
+<td>주소</td>
+<td><code>http://localhost:8080</code></td>
+<td><code>http://localhost:4000</code> (<code>ws://</code>)</td>
+</tr>
+<tr>
+<td>통신</td>
+<td>HTTP 요청 · 응답, JSON</td>
+<td>WebSocket 위의 Socket.IO 이벤트</td>
+</tr>
+<tr>
+<td>하는 일</td>
+<td>글 목록 · 글쓰기 · 고치기 · 지우기, 입력 검증, 예외 처리</td>
+<td>접속 관리, 방 나누기, 메시지를 방에 바로 전달</td>
+</tr>
+<tr>
+<td>데이터</td>
+<td>PostgreSQL <code>board_db</code>. <strong>서버를 꺼도 남는다</strong></td>
+<td>서버 메모리(<code>socket.data</code>, 방). <strong>서버를 끄면 사라진다</strong></td>
+</tr>
+<tr>
+<td>한마디로</td>
+<td>"저장하고, 물으면 답한다"</td>
+<td>"지금 일어난 일을 바로 알린다"</td>
+</tr>
+</tbody>
+</table></div>
+<p>두 서버는 잘하는 일이 다릅니다. Spring은 10 · 11장에서 본 것처럼 검증 · 트랜잭션 · 예외 처리 · 페이징이 갖춰져 있어 <strong>데이터를 안전하게 다루는 일</strong>에 강합니다. Node.js는 9장 06절의 이벤트 루프 덕분에 스레드 하나로 <strong>많은 연결을 오래 붙잡고 기다리는 일</strong>을 가볍게 합니다. 채팅 서버는 대부분의 시간을 "누가 말하나" 기다리며 보냅니다.</p>
+<hr />
+<h2>2. 함께 쓰는 구조</h2>
+<figure class="figure">
+<p><img alt="왼쪽 브라우저 상자 안에 React 화면 두 개가 있다. 게시판 화면(글 목록 · 글쓰기, fetch, 13장에서 연결)은 파란 양방향 화살표(HTTP 요청 · 응답)로 오른쪽 위 Spring board-api(localhost:8080, 10 · 11장, GET /api/posts, POST /api/posts, 검증 · 트랜잭션 · 예외 처리, &quot;저장하고, 물으면 답한다&quot;)에 이어지고, Spring은 SQL로 PostgreSQL board_db(글 · 댓글 · 나중에 회원, 채팅 기록을 남긴다면 여기, 서버를 꺼도 남는다)에 이어진다. 채팅 화면(방 · 메시지 · 접속 상태, socket.io-client, 12장 05절)은 초록 굵은 양방향 화살표(WebSocket, 열린 연결)로 아래 Node chat-server(localhost:4000, join · message 이벤트, POST /api/notices, &quot;지금 일어난 일을 바로 알린다&quot;)에 이어지고, Node는 서버 메모리(누가 어느 방에 있나, 입력 중 · 접속자 수, 서버를 끄면 사라진다)를 쓴다. Spring에서 Node로 회색 점선 화살표에 &quot;16장: Spring → Node HTTP 호출&quot;이 적혀 있다. 아래 띠는 16장에서 만들 흐름: ① React → Spring POST /api/posts ② Spring → DB 글 저장 ③ Spring → Node POST /api/notices ④ Node → 모든 화면 io.emit(&quot;message&quot;, ...)" src="img/spring_node_architecture.svg" /></p>
+<figcaption>화면은 두 서버에 각각 연결합니다. 저장은 Spring, 알림은 Node가 맡고, 두 서버는 HTTP로 이야기합니다.</figcaption>
+</figure>
+<p>그림에서 화살표는 세 종류입니다. 해커톤 1일차에 아키텍처 그림을 그릴 때도 화살표 위에 이것을 적습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>화살표</th>
+<th>누가 → 누구</th>
+<th>방식</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>파랑</td>
+<td>React → Spring</td>
+<td>HTTP 요청 · 응답 (JSON)</td>
+<td>글 목록 불러오기, 글쓰기</td>
+</tr>
+<tr>
+<td>초록</td>
+<td>React ↔ Node</td>
+<td>WebSocket (Socket.IO)</td>
+<td>채팅 메시지, 입장 · 퇴장, 알림 받기</td>
+</tr>
+<tr>
+<td>회색 점선</td>
+<td>Spring → Node</td>
+<td>HTTP 요청 (서버끼리)</td>
+<td>"새 글이 올라왔으니 모두에게 알려 줘"</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>화면은 두 서버에 따로 연결합니다.</strong> 채팅 메시지가 Spring을 거쳐 Node로 가거나, 글쓰기가 Node를 거쳐 Spring으로 가지 않습니다. 각 서버는 자기가 맡은 일만 받습니다. 그래서 React 쪽 설정도 둘입니다. <code>fetch</code>의 주소는 <code>http://localhost:8080</code>, <code>socket.js</code>의 주소는 <code>http://localhost:4000</code>. CORS 허락도 <strong>두 서버에서 각각</strong> 5173번을 허락합니다(13장 Spring, 이 장 05절 Node).</p>
+</div>
+<hr />
+<h2>3. 무엇을 어디에 둘까</h2>
+<p>기준은 하나입니다. <strong>오래 남아야 하는 것은 Spring + DB, 지금 이 순간에만 의미 있는 것은 Node 메모리.</strong></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>데이터 · 기능</th>
+<th>맡는 곳</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>회원 · 로그인 (18장)</td>
+<td>Spring + DB</td>
+<td>오래 남고, 검증 · 보안이 중요하다</td>
+</tr>
+<tr>
+<td>게시글 · 댓글</td>
+<td>Spring + DB</td>
+<td>10 · 11장에서 만든 그대로</td>
+</tr>
+<tr>
+<td>채팅방 목록 (방 이름 · 만든 사람)</td>
+<td>Spring + DB</td>
+<td>서버를 껐다 켜도 방이 남아 있어야 한다면</td>
+</tr>
+<tr>
+<td>채팅 메시지 <strong>전달</strong></td>
+<td>Node</td>
+<td>받은 즉시 방 사람들에게 보내야 한다</td>
+</tr>
+<tr>
+<td>채팅 메시지 <strong>기록</strong> (지난 대화 보기)</td>
+<td>Spring + DB</td>
+<td>서버를 꺼도 남아야 한다. 이 장의 메시지는 서버를 끄면 사라진다</td>
+</tr>
+<tr>
+<td>지금 접속한 사람 · 누가 어느 방 · 입력 중</td>
+<td>Node 메모리</td>
+<td>지금 이 순간에만 의미가 있다. 접속이 끊기면 저절로 사라져야 맞다</td>
+</tr>
+<tr>
+<td>새 글 · 새 댓글 알림</td>
+<td>저장은 Spring, 알림은 Node</td>
+<td>Spring이 저장에 성공한 <strong>뒤에</strong> Node에게 알려 달라고 부탁한다</td>
+</tr>
+</tbody>
+</table></div>
+<p>채팅 기록처럼 <strong>둘 다 필요한 것</strong>도 있습니다. 메시지를 받으면 Node가 방에 바로 보내고(전달), 그 메시지를 Spring API로 저장합니다(기록). 이렇게 나눠 두면 Node 서버를 다시 켜도 지난 대화는 DB에 남습니다. 05절 10은 최근 채팅 메시지를 <strong>Node 메모리에</strong> 잠깐 보관해 다시 보여 주는 연습이고, DB에 남기는 것은 기본 프로젝트에서 이 기준대로 나눠 만듭니다.</p>
+<div class="box core">
+<p><strong>저장하는 곳은 한 곳으로 정합니다.</strong> 같은 게시글을 Spring도 저장하고 Node도 따로 저장하면, 한쪽만 바뀌었을 때 어느 쪽이 맞는지 알 수 없습니다. Node는 Spring이 저장한 결과를 <strong>전달만</strong> 하고, 기록이 필요하면 Spring API를 부릅니다.</p>
+</div>
+<div class="box more">
+<p><strong>Spring 하나로 실시간까지 하면 안 되나요?</strong> 됩니다. Spring에도 WebSocket 기능(STOMP)이 있고, 작은 서비스는 서버 하나가 더 단순합니다. 이 과정에서 나누는 이유는 세 가지입니다. ① 각 언어가 잘하는 일을 맡긴다. ② 채팅 서버만 따로 다시 켜거나 늘릴 수 있다. ③ 서비스를 나누고 잇는 경험을 16장(모듈 연동)과 27장(MSA)으로 이어 간다. 회사마다 선택은 다르고, 정답은 "팀이 잘 다룰 수 있는 쪽"입니다.</p>
+</div>
+<hr />
+<h2>4. 두 서버를 잇는 방법 — 서버끼리는 HTTP</h2>
+<p>Spring이 Node에게 "모두에게 알려 줘"라고 부탁하려면 어떻게 할까요? Socket.IO 클라이언트를 Spring에 붙일 수도 있지만, 가장 단순한 방법은 <strong>Node 서버에 HTTP 주소를 하나 열어 두고 Spring이 그 주소로 요청을 보내는 것</strong>입니다. 9장에서 만든 것과 같은 Express 핸들러입니다.</p>
+<pre><code class="language-text">① 사용자가 글을 쓴다         React  → Spring   POST http://localhost:8080/api/posts
+② Spring이 저장한다           Spring → DB       INSERT
+③ Spring이 Node에게 부탁한다  Spring → Node     POST http://localhost:4000/api/notices   {&quot;text&quot;: &quot;새 글: ...&quot;}
+④ Node가 모두에게 보낸다      Node   → 모든 화면  io.emit(&quot;message&quot;, ...)
+</code></pre>
+<ul>
+<li>③은 <strong>서버가 서버에게</strong> 보내는 요청입니다. 브라우저가 끼지 않으므로 CORS와 상관없습니다(9장 11절: CORS는 브라우저의 규칙).</li>
+<li>③에서 Node가 꺼져 있어도 ②의 글 저장은 이미 끝났습니다. 알림만 못 갈 뿐입니다. 그래서 순서가 <strong>저장 먼저, 알림 나중</strong>입니다.</li>
+<li>이 장에서는 ③을 Spring 대신 <strong>REST Client</strong>로 보내 봅니다(5). 16장에서는 같은 요청을 Spring 코드가 보냅니다.</li>
+</ul>
+<hr />
+<h2>5. 해 보기 (선택) — 공지 주소 만들기</h2>
+<p><code>chat-server</code>의 <code>src/server.ts</code>에 두 군데를 더합니다. <code>app.get("/", ...)</code> 위에 <code>app.use(express.json());</code>을, 그 아래에 공지 핸들러를 씁니다.</p>
+<pre><code class="language-ts">app.use(express.json());
+
+app.get(&quot;/&quot;, (req, res) =&gt; {
+  res.send(&quot;채팅 서버가 동작 중입니다&quot;);
+});
+
+// 다른 프로그램이 HTTP로 &quot;모두에게 알려 줘&quot;라고 부탁하는 주소 (16장에서는 Spring이 부른다)
+app.post(&quot;/api/notices&quot;, (req, res) =&gt; {
+  const { text } = req.body ?? {};
+  if (typeof text !== &quot;string&quot; || text.trim() === &quot;&quot;) {
+    res.status(400).json({ message: &quot;text를 입력하세요&quot; });
+    return;
+  }
+  io.emit(&quot;message&quot;, createMessage(&quot;전체&quot;, &quot;&quot;, `[공지] ${text.trim()}`, &quot;system&quot;));
+  res.json({ message: &quot;공지를 보냈습니다&quot; });
+});
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app.use(express.json())</code></td>
+<td>본문의 JSON을 <code>req.body</code>로(9장 07절)</td>
+</tr>
+<tr>
+<td><code>req.body ?? {}</code>, <code>typeof text !== "string"</code></td>
+<td>밖에서 온 값은 확인한다(9장 10절, 04절 8)</td>
+</tr>
+<tr>
+<td><code>io.emit("message", ...)</code></td>
+<td><strong>방과 상관없이 접속한 모두에게</strong> 보낸다(04절 7)</td>
+</tr>
+<tr>
+<td><code>createMessage("전체", "", ..., "system")</code></td>
+<td>04절의 메시지 모양을 그대로 쓴다. React 화면이 고칠 것 없이 안내 줄로 그린다</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>chat-server</code> 폴더 맨 위에 <code>notices.http</code>를 만듭니다.</p>
+<pre><code class="language-text">### 모든 접속자에게 공지 보내기
+POST http://localhost:4000/api/notices
+Content-Type: application/json
+
+{
+  &quot;text&quot;: &quot;10분 뒤 서버 점검이 있습니다&quot;
+}
+
+### text가 비면 400
+POST http://localhost:4000/api/notices
+Content-Type: application/json
+
+{
+  &quot;text&quot;: &quot;  &quot;
+}
+</code></pre>
+<p>브라우저 창 두 개를 열어 창 1은 <code>구르미</code>로 <strong>자유방</strong>, 창 2는 <code>현우</code>로 <strong>공부방</strong>에 입장해 둡니다. 그다음 첫 번째 요청의 <strong>Send Request</strong>를 누릅니다.</p>
+<p>실행 결과 (REST Client, 헤더 일부 생략)</p>
+<pre><code class="language-text">HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 39
+
+{
+  &quot;message&quot;: &quot;공지를 보냈습니다&quot;
+}
+</code></pre>
+<p>화면 결과 (창 1 — 구르미, 자유방)</p>
+<pre><code class="language-text">구르미님이 들어왔습니다
+[공지] 10분 뒤 서버 점검이 있습니다
+</code></pre>
+<p>화면 결과 (창 2 — 현우, 공부방)</p>
+<pre><code class="language-text">현우님이 들어왔습니다
+[공지] 10분 뒤 서버 점검이 있습니다
+</code></pre>
+<p><strong>HTTP 요청 한 번이 WebSocket으로 모든 화면에 퍼졌습니다.</strong> 방이 달라도 <code>io.emit</code>이라 둘 다 받았습니다. 두 번째 요청을 보내면 <code>400 Bad Request</code>와 <code>{"message": "text를 입력하세요"}</code>가 오고, 화면에는 아무것도 나오지 않습니다.</p>
+<div class="box core">
+<p><strong>이 주소는 지금 아무나 부를 수 있습니다.</strong> <code>localhost</code>에서 연습할 때는 괜찮지만, 배포하면 누구나 가짜 공지를 보낼 수 있습니다. 16 · 18장에서 Spring과 이으면서, 이 주소를 정해진 서버만 부를 수 있게 막는 방법을 붙입니다. <strong>서버끼리 쓰는 주소도 확인 없이 열어 두지 않습니다.</strong></p>
+</div>
+<hr />
+<h2>6. 16장으로 이어지는 것</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>이 장에서 만든 것</th>
+<th>16장에서 하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /api/notices</code> (REST Client로 호출)</td>
+<td><strong>Spring 코드가</strong> 글 저장 뒤에 이 주소를 호출한다</td>
+</tr>
+<tr>
+<td><code>ChatMessage</code> 모양 (<code>id</code> · <code>createdAt</code> 포함)</td>
+<td>Spring과 Node가 주고받는 데이터 모양의 기준</td>
+</tr>
+<tr>
+<td>포트 4000 · 8080 · 5173</td>
+<td>Docker Compose로 React · Spring · Node · PostgreSQL을 <strong>한 번에</strong> 띄운다</td>
+</tr>
+<tr>
+<td>닉네임을 그냥 받는다</td>
+<td>요청에 <strong>사용자 정보</strong>를 함께 넘기는 방법 (로그인 연동은 18장)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box more">
+<p><strong>채팅 서버를 여러 대로 늘리면</strong>: 이 장의 방 정보는 <strong>서버 한 대의 메모리</strong>에 있습니다. 사용자가 많아 Node 서버를 두 대로 늘리면, 1번 서버에 붙은 구르미와 2번 서버에 붙은 지은은 같은 "자유방"이라도 서로의 말을 받지 못합니다. Socket.IO는 이럴 때 서버들이 Redis 같은 저장소를 통해 메시지를 나눠 갖게 하는 <strong>어댑터</strong>(Redis Adapter)를 제공합니다. 기본 프로젝트 규모에서는 서버 한 대로 충분하고, 27장 MSA에서 이런 확장 문제를 다시 봅니다.</p>
+</div>
+<p>출처: <a href="https://socket.io/docs/v4/rooms/">Socket.IO 문서 — Rooms (With multiple Socket.IO servers)</a>, <a href="https://socket.io/docs/v4/broadcasting-events/">Socket.IO 문서 — Broadcasting events</a></p>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>Spring API 서버는 "저장하고, 물으면 답한다"(HTTP · JSON · DB). Node 실시간 서버는 "지금 일어난 일을 바로 알린다"(WebSocket · 메모리).</li>
+<li>화면은 두 서버에 각각 연결한다. CORS도 두 서버에서 각각 허락한다.</li>
+<li>오래 남아야 하는 것(회원 · 글 · 채팅 기록)은 Spring + DB, 지금 이 순간의 것(접속 · 방 · 입력 중)은 Node 메모리. 저장하는 곳은 한 곳으로 정한다.</li>
+<li>서버끼리는 HTTP로 이야기한다. Spring이 저장한 뒤 Node의 HTTP 주소(<code>POST /api/notices</code>)를 부르면, Node가 <code>io.emit</code>으로 모든 화면에 알린다. 서버끼리의 요청은 CORS와 상관없다.</li>
+<li>서버끼리 쓰는 주소도 아무나 부를 수 없게 막아야 한다(16 · 18장).</li>
+</ul></div></div><div class="pager"><a class="prv" href="05_React-화면과-연결하기.html"><span class="lbl">← 이전 절</span>React 화면과 연결하기</a><a class="nxt" href="07_정리와-체크리스트.html"><span class="lbl">다음 절 →</span>정리와 체크리스트</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

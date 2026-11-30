@@ -1,0 +1,607 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>페이징과 정렬 — 목록을 쪽으로 나눠 보내기 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="03_영속성-컨텍스트-트랜잭션-변경-감지.html" data-next="05_입력-검증과-전역-예외-처리.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">11장 · Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</span><span class="meta">4 / 9</span><span class="nav-btns"><a class="btn" href="03_영속성-컨텍스트-트랜잭션-변경-감지.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="05_입력-검증과-전역-예외-처리.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>11장 · Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</b><a class="" href="01_이-장에서-배우는-것.html">10장의 게시판 API를 쓸 수 있는 API로 다듬는다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_영속성-컨텍스트-트랜잭션-변경-감지.html">영속성 컨텍스트, 트랜잭션, 변경 감지</a><a class="cur" href="04_페이징과-정렬.html">페이징과 정렬 — 목록을 쪽으로 나눠 보내기</a><a class="" href="05_입력-검증과-전역-예외-처리.html">DTO 입력 검증(@Valid)과 전역 예외 처리</a><a class="" href="06_Swagger로-API-문서-만들기.html">Swagger(springdoc-openapi)로 API 문서 만들기</a><a class="" href="07_Spring-테스트-맛보기.html">Spring 테스트 맛보기 — @SpringBootTest로 API 하나 확인</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수</a></div><div class="md"><p class="chapter-name">11장. Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</p><h1>페이징과 정렬 — 목록을 쪽으로 나눠 보내기</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 30분</span><span><b>개념 지도</b>04 페이징</span></div><h2>한 줄 요약</h2>
+<p>10장의 목록 API는 글을 <strong>모두</strong> 보냈습니다. 글이 만 개면 만 개를 읽어 보냅니다. 이 절에서는 주소에 <code>?page=1&amp;size=10&amp;sort=id,desc</code>처럼 <strong>몇째 쪽을, 몇 개씩, 무슨 순서로</strong> 받을지 적게 합니다. Spring이 이 값을 <strong><code>Pageable</code></strong>에 담아 주고, Repository가 그만큼만 읽어 <strong><code>Page</code></strong>로 돌려줍니다. 응답은 <code>Page</code>를 그대로 내보내지 않고, 필요한 칸만 고른 <strong><code>PostPageResponse</code></strong> record로 바꿔 보냅니다.</p>
+<blockquote>
+<p>9장 08절 7에서 "목록이 길어지면 <code>?page=</code> · <code>?size=</code>로 나눈다"고 설계만 한 것을 이 절에서 만듭니다.</p>
+</blockquote>
+<hr />
+<h2>1. 왜 나눠 보내나</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>모두 보내면</th>
+<th>나눠 보내면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>글 만 개 → <code>SELECT</code>가 만 줄을 읽는다</td>
+<td>한 번에 10줄만 읽는다</td>
+</tr>
+<tr>
+<td>JSON이 수 MB, 휴대폰 화면이 느려진다</td>
+<td>작고 빠르다</td>
+</tr>
+<tr>
+<td>화면은 어차피 10~20개만 보여 준다</td>
+<td>화면이 보여 줄 만큼만 받는다</td>
+</tr>
+<tr>
+<td>"몇 쪽까지 있나"를 알 수 없다</td>
+<td>전체 개수 · 전체 쪽 수를 함께 받는다</td>
+</tr>
+</tbody>
+</table></div>
+<p>게시판 화면 아래의 <code>◀ 1 2 3 4 ▶</code> 버튼이 바로 페이징입니다. 서버는 "몇째 쪽의 글들"과 "전체가 몇 쪽인지"를 알려 주면 됩니다.</p>
+<hr />
+<h2>2. 연습 글 30개 넣기</h2>
+<p>나눠 보려면 글이 많아야 합니다. <code>.http</code>로 30번 보내는 대신, pgAdmin에서 SQL 한 번으로 넣습니다(9장에서 써 본 Query Tool입니다).</p>
+<ol>
+<li>pgAdmin에서 <code>board_db</code>를 고르고 <strong>Tools → Query Tool</strong>을 엽니다.</li>
+<li>아래를 붙여 넣고 실행(<code>F5</code>)합니다.</li>
+</ol>
+<pre><code class="language-sql">INSERT INTO posts (title, content, created_at)
+SELECT '연습 글 ' || n, '페이징 연습용 글입니다', LOCALTIMESTAMP(0)
+FROM generate_series(1, 30) AS n;
+</code></pre>
+<p>화면 결과 (Messages 탭)</p>
+<pre><code class="language-text">INSERT 0 30
+</code></pre>
+<ul>
+<li><code>generate_series(1, 30) AS n</code>은 1부터 30까지 숫자 줄 30개를 만듭니다.</li>
+<li>세로 막대 두 개(<code>||</code>)는 PostgreSQL의 글자 잇기입니다. <code>'연습 글 1'</code>, <code>'연습 글 2'</code>, …가 됩니다.</li>
+<li><code>LOCALTIMESTAMP(0)</code>은 지금 시각에서 초 아래를 버린 값입니다. 10장 <code>Post</code>의 <code>truncatedTo(ChronoUnit.SECONDS)</code>와 맞췄습니다.</li>
+</ul>
+<p>이제 글은 기존 2개 + 30개 = <strong>32개</strong>입니다. 번호는 내 DB의 다음 번호부터 매겨집니다(교안은 5번 ~ 34번).</p>
+<hr />
+<h2>3. Repository — <code>Pageable</code>을 받는 메서드</h2>
+<p><code>PostRepository.java</code>를 아래로 <strong>바꿉니다.</strong> 10장의 두 메서드는 지웁니다. 정렬을 메서드 이름(<code>OrderByIdDesc</code>)이 아니라 <strong>요청이</strong> 정하게 되기 때문입니다.</p>
+<pre><code class="language-java">package com.example.board.post;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface PostRepository extends JpaRepository&lt;Post, Long&gt; {
+
+    Page&lt;Post&gt; findByTitleContainingIgnoreCase(String keyword, Pageable pageable);
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Pageable pageable</code> (마지막 매개변수)</td>
+<td>"몇째 쪽, 몇 개, 무슨 순서"를 받는다. 이것만 더하면 Spring Data가 SQL에 <code>offset</code> · <code>limit</code> · <code>order by</code>를 붙인다</td>
+</tr>
+<tr>
+<td><code>Page&lt;Post&gt;</code> (반환 타입)</td>
+<td>그 쪽의 글 목록 + 전체 개수를 함께 돌려준다</td>
+</tr>
+<tr>
+<td><code>findByTitleContainingIgnoreCase</code></td>
+<td>10장 실습 문제 2의 검색에서 <code>OrderByIdDesc</code>만 뺐다</td>
+</tr>
+<tr>
+<td>(보이지 않는) <code>findAll(Pageable)</code></td>
+<td><code>JpaRepository</code>에 <strong>이미 들어 있다.</strong> 검색어가 없을 때 쓴다</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>import</code>는 <code>org.springframework.data.domain</code>으로 시작하는 것을 고릅니다. <code>Pageable</code>이라는 이름의 다른 클래스(<code>java.awt.print.Pageable</code>)를 고르면 빨간 밑줄이 생깁니다.</p>
+<hr />
+<h2>4. 먼저 <code>Page</code>를 그대로 돌려 보기</h2>
+<h3>4-1. Service</h3>
+<p><code>PostService.java</code>의 <code>findAll</code>을 아래로 바꿉니다. 맨 위에 <code>import org.springframework.data.domain.Page;</code>와 <code>import org.springframework.data.domain.Pageable;</code>을 더하고, 더는 쓰지 않는 <code>import java.util.List;</code>는 지웁니다(회색으로 보이는 <code>import</code> 줄은 <code>Ctrl + Alt + O</code>로 한꺼번에 정리됩니다).</p>
+<pre><code class="language-java">    @Transactional(readOnly = true)
+    public Page&lt;PostResponse&gt; findAll(String keyword, Pageable pageable) {
+        Page&lt;Post&gt; posts;
+        if (keyword == null || keyword.isBlank()) {
+            posts = postRepository.findAll(pageable);
+        } else {
+            posts = postRepository.findByTitleContainingIgnoreCase(keyword.trim(), pageable);
+        }
+        return posts.map(PostResponse::from);
+    }
+</code></pre>
+<p><code>posts.map(PostResponse::from)</code>은 10장의 <code>stream().map(...).toList()</code>와 같은 일을 <code>Page</code>에 합니다. <strong>안의 글만</strong> <code>PostResponse</code>로 바꾸고, 전체 개수 같은 정보는 그대로 둡니다.</p>
+<h3>4-2. Controller</h3>
+<p><code>PostController.java</code>의 <code>findAll</code>을 아래로 바꿉니다.</p>
+<pre><code class="language-java">    @GetMapping
+    public Page&lt;PostResponse&gt; findAll(
+            @RequestParam(required = false) String keyword,
+            @PageableDefault(size = 10, sort = &quot;id&quot;, direction = Sort.Direction.DESC) Pageable pageable) {
+        return postService.findAll(keyword, pageable);
+    }
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Pageable pageable</code></td>
+<td>주소의 <code>?page=</code> · <code>?size=</code> · <code>?sort=</code>를 Spring이 읽어 <strong>알아서 채워 준다</strong></td>
+</tr>
+<tr>
+<td><code>@PageableDefault(size = 10, ...)</code></td>
+<td>주소에 아무것도 없을 때 쓸 값. 이것이 없으면 Spring의 기본값(한 쪽 20개, 정렬 없음)을 쓴다</td>
+</tr>
+<tr>
+<td><code>sort = "id", direction = Sort.Direction.DESC</code></td>
+<td>기본은 <strong>번호 내림차순 = 최신 글부터</strong>. 10장의 <code>OrderByIdDesc</code>가 여기로 옮겨 왔다</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>import</code>할 것: <code>org.springframework.data.domain.Page</code>, <code>org.springframework.data.domain.Pageable</code>, <code>org.springframework.data.domain.Sort</code>, <code>org.springframework.data.web.PageableDefault</code>. <code>java.util.List</code>는 지웁니다.</p>
+<h3>4-3. 실행해 보기</h3>
+<p>Rerun하고 아래 요청을 보냅니다. <code>posts.http</code>에 더하거나, 6에서 만들 <code>paging.http</code>에 먼저 써도 됩니다.</p>
+<pre><code class="language-text">GET http://localhost:8080/api/posts?page=1&amp;size=3
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">HTTP/1.1 200
+Content-Type: application/json
+
+{
+  &quot;content&quot;: [
+    { &quot;id&quot;: 31, &quot;title&quot;: &quot;연습 글 27&quot;, &quot;content&quot;: &quot;페이징 연습용 글입니다&quot;, &quot;createdAt&quot;: &quot;2026-10-18T10:55:13&quot; },
+    { &quot;id&quot;: 30, &quot;title&quot;: &quot;연습 글 26&quot;, &quot;content&quot;: &quot;페이징 연습용 글입니다&quot;, &quot;createdAt&quot;: &quot;2026-10-18T10:55:13&quot; },
+    { &quot;id&quot;: 29, &quot;title&quot;: &quot;연습 글 25&quot;, &quot;content&quot;: &quot;페이징 연습용 글입니다&quot;, &quot;createdAt&quot;: &quot;2026-10-18T10:55:13&quot; }
+  ],
+  &quot;empty&quot;: false,
+  &quot;first&quot;: false,
+  &quot;last&quot;: false,
+  &quot;number&quot;: 1,
+  &quot;numberOfElements&quot;: 3,
+  &quot;pageable&quot;: {
+    &quot;offset&quot;: 3,
+    &quot;pageNumber&quot;: 1,
+    &quot;pageSize&quot;: 3,
+    &quot;paged&quot;: true,
+    &quot;sort&quot;: { &quot;empty&quot;: false, &quot;sorted&quot;: true, &quot;unsorted&quot;: false },
+    &quot;unpaged&quot;: false
+  },
+  &quot;size&quot;: 3,
+  &quot;sort&quot;: { &quot;empty&quot;: false, &quot;sorted&quot;: true, &quot;unsorted&quot;: false },
+  &quot;totalElements&quot;: 32,
+  &quot;totalPages&quot;: 11
+}
+</code></pre>
+<p>실행 결과 (Run 창)</p>
+<pre><code class="language-text">Hibernate: select p1_0.id,p1_0.content,p1_0.created_at,p1_0.title from posts p1_0 order by p1_0.id desc offset ? rows fetch first ? rows only
+Hibernate: select count(p1_0.id) from posts p1_0
+... WARN ... : Serializing PageImpl instances as-is is not supported, meaning that there is no guarantee about the stability of the resulting JSON structure!
+    For a stable JSON structure, please use Spring Data's PagedModel (globally via @EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO))
+    or Spring HATEOAS and Spring Data's PagedResourcesAssembler as documented in https://docs.spring.io/spring-data/commons/reference/repositories/core-extensions.html#core.web.pageables.
+</code></pre>
+<p>나눠 보내기는 됐습니다. 둘째 쪽(page=1)이라 앞의 3개(34, 33, 32번)를 건너뛰고 31번부터 3개가 왔습니다. 그런데 두 가지가 마음에 걸립니다.</p>
+<ol>
+<li><strong>JSON에 칸이 너무 많습니다.</strong> <code>pageable.offset</code>, <code>sort.unsorted</code>, <code>numberOfElements</code>, <code>empty</code>… 같은 정보가 이름만 바꿔 두세 번씩 나옵니다. 받는 쪽은 무엇을 읽어야 할지 모릅니다. (칸이 알파벳 순서로 늘어선 것은 Spring Boot 4가 쓰는 Jackson 3의 기본 동작입니다. 우리가 만든 record는 적은 순서 그대로 나옵니다)</li>
+<li><strong>경고(WARN)가 찍혔습니다.</strong> 뜻은 "<code>PageImpl</code>(Page의 실제 클래스)을 그대로 JSON으로 바꾸는 것은 지원하지 않는다. <strong>JSON 모양이 앞으로도 그대로라는 보장이 없다</strong>"입니다. Spring Data를 올렸을 때 응답 칸이 바뀌면 13장 React 화면이 깨질 수 있다는 말입니다.</li>
+</ol>
+<p>10장 06절의 원칙을 떠올립니다. <strong>Entity를 그대로 내보내지 않고 DTO로 칸을 고른다.</strong> <code>Page</code>도 같습니다. 안에서 쓰는 객체이니, 밖으로는 <strong>우리가 고른 칸만</strong> 담은 record로 내보냅니다.</p>
+<hr />
+<h2>5. 우리가 고른 칸만 — <code>PostPageResponse</code></h2>
+<p><code>post</code> 패키지에 <strong>New → Java Class → Record</strong>로 <code>PostPageResponse</code>를 만듭니다.</p>
+<pre><code class="language-java">package com.example.board.post;
+
+import org.springframework.data.domain.Page;
+
+import java.util.List;
+
+public record PostPageResponse(
+        List&lt;PostResponse&gt; content,
+        int page,
+        int size,
+        long totalElements,
+        int totalPages,
+        boolean last
+) {
+
+    public static PostPageResponse from(Page&lt;PostResponse&gt; page) {
+        return new PostPageResponse(
+                page.getContent(),
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages(),
+                page.isLast()
+        );
+    }
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>칸</th>
+<th><code>Page</code>에서 꺼내는 메서드</th>
+<th>화면에서 쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content</code></td>
+<td><code>getContent()</code></td>
+<td>목록에 그릴 글들</td>
+</tr>
+<tr>
+<td><code>page</code></td>
+<td><code>getNumber()</code></td>
+<td>지금 몇째 쪽인지 (0부터)</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td><code>getSize()</code></td>
+<td>한 쪽에 몇 개인지</td>
+</tr>
+<tr>
+<td><code>totalElements</code></td>
+<td><code>getTotalElements()</code></td>
+<td>"전체 32개"</td>
+</tr>
+<tr>
+<td><code>totalPages</code></td>
+<td><code>getTotalPages()</code></td>
+<td>쪽 번호 버튼을 몇 개 그릴지</td>
+</tr>
+<tr>
+<td><code>last</code></td>
+<td><code>isLast()</code></td>
+<td>마지막 쪽이면 "다음" 버튼을 끈다</td>
+</tr>
+</tbody>
+</table></div>
+<p>이제 Service와 Controller의 반환 타입을 <code>PostPageResponse</code>로 바꿉니다.</p>
+<p><code>PostService.java</code></p>
+<pre><code class="language-java">    @Transactional(readOnly = true)
+    public PostPageResponse findAll(String keyword, Pageable pageable) {
+        Page&lt;Post&gt; posts;
+        if (keyword == null || keyword.isBlank()) {
+            posts = postRepository.findAll(pageable);
+        } else {
+            posts = postRepository.findByTitleContainingIgnoreCase(keyword.trim(), pageable);
+        }
+        return PostPageResponse.from(posts.map(PostResponse::from));
+    }
+</code></pre>
+<p><code>PostController.java</code> (<code>import org.springframework.data.domain.Page;</code>는 이제 지웁니다)</p>
+<pre><code class="language-java">    @GetMapping
+    public PostPageResponse findAll(
+            @RequestParam(required = false) String keyword,
+            @PageableDefault(size = 10, sort = &quot;id&quot;, direction = Sort.Direction.DESC) Pageable pageable) {
+        return postService.findAll(keyword, pageable);
+    }
+</code></pre>
+<div class="box core">
+<p><strong><code>Page</code>는 Service 안에서만, 바깥과는 <code>PostPageResponse</code>로.</strong> 10장의 "Entity는 안에서만, 바깥과는 DTO"와 같은 원칙입니다. 응답 모양이 <strong>코드에 적혀 있으니</strong> 라이브러리를 올려도 바뀌지 않고, 13장 React 코드와 06절 Swagger 문서가 이 record를 기준으로 맞춰집니다.</p>
+</div>
+<hr />
+<h2>6. <code>paging.http</code>로 확인하기</h2>
+<p>Rerun한 뒤, <code>board-api</code>에 <strong>New → File</strong> → <code>paging.http</code>를 만들어 차례로 보냅니다.</p>
+<pre><code class="language-text">@base = http://localhost:8080/api/posts
+
+### 1. 첫 쪽 (기본 10개, 최신 글부터)
+GET {{base}}
+
+### 2. 둘째 쪽을 3개씩
+GET {{base}}?page=1&amp;size=3
+
+### 3. 마지막 쪽
+GET {{base}}?page=3
+
+### 4. 없는 쪽
+GET {{base}}?page=4
+
+### 5. 제목 순으로 3개
+GET {{base}}?sort=title,asc&amp;size=3
+
+### 6. 검색과 함께
+GET {{base}}?keyword=react&amp;size=5
+
+### 7. 너무 큰 크기
+GET {{base}}?size=1000
+</code></pre>
+<p><strong>2. 둘째 쪽을 3개씩</strong> — 이번에는 경고가 찍히지 않고, 응답이 짧아졌습니다.</p>
+<pre><code class="language-text">HTTP/1.1 200
+Content-Type: application/json
+
+{
+  &quot;content&quot;: [
+    { &quot;id&quot;: 31, &quot;title&quot;: &quot;연습 글 27&quot;, &quot;content&quot;: &quot;페이징 연습용 글입니다&quot;, &quot;createdAt&quot;: &quot;2026-10-18T10:55:13&quot; },
+    { &quot;id&quot;: 30, &quot;title&quot;: &quot;연습 글 26&quot;, &quot;content&quot;: &quot;페이징 연습용 글입니다&quot;, &quot;createdAt&quot;: &quot;2026-10-18T10:55:13&quot; },
+    { &quot;id&quot;: 29, &quot;title&quot;: &quot;연습 글 25&quot;, &quot;content&quot;: &quot;페이징 연습용 글입니다&quot;, &quot;createdAt&quot;: &quot;2026-10-18T10:55:13&quot; }
+  ],
+  &quot;page&quot;: 1,
+  &quot;size&quot;: 3,
+  &quot;totalElements&quot;: 32,
+  &quot;totalPages&quot;: 11,
+  &quot;last&quot;: false
+}
+</code></pre>
+<p><strong>3. 마지막 쪽</strong> — 32개를 10개씩 나누면 4쪽(0 · 1 · 2 · 3)이고, 마지막 쪽에는 2개만 남습니다.</p>
+<pre><code class="language-text">HTTP/1.1 200
+Content-Type: application/json
+
+{
+  &quot;content&quot;: [
+    { &quot;id&quot;: 4, &quot;title&quot;: &quot;Spring과 react 연결 준비&quot;, &quot;content&quot;: &quot;13장&quot;, &quot;createdAt&quot;: &quot;2026-10-18T10:52:49&quot; },
+    { &quot;id&quot;: 3, &quot;title&quot;: &quot;React 복습 (고침)&quot;, &quot;content&quot;: &quot;props와 state, 그리고 useEffect&quot;, &quot;createdAt&quot;: &quot;2026-10-18T10:52:49&quot; }
+  ],
+  &quot;page&quot;: 3,
+  &quot;size&quot;: 10,
+  &quot;totalElements&quot;: 32,
+  &quot;totalPages&quot;: 4,
+  &quot;last&quot;: true
+}
+</code></pre>
+<p>나머지 요청의 결과입니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>요청</th>
+<th>상태</th>
+<th><code>content</code></th>
+<th>나머지 칸</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 첫 쪽</td>
+<td>200</td>
+<td>34번(연습 글 30) ~ 25번(연습 글 21), 10개</td>
+<td><code>"page":0,"size":10,"totalElements":32,"totalPages":4,"last":false</code></td>
+</tr>
+<tr>
+<td>4. 없는 쪽</td>
+<td>200</td>
+<td><code>[]</code></td>
+<td><code>"page":4,"size":10,"totalElements":32,"totalPages":4,"last":true</code></td>
+</tr>
+<tr>
+<td>5. 제목 순</td>
+<td>200</td>
+<td>3번 "React 복습 (고침)", 4번 "Spring과 react 연결 준비", 5번 "연습 글 1"</td>
+<td><code>"page":0,"size":3,"totalPages":11</code></td>
+</tr>
+<tr>
+<td>6. 검색</td>
+<td>200</td>
+<td>4번, 3번 (제목에 react가 있는 글)</td>
+<td><code>"totalElements":2,"totalPages":1,"last":true</code></td>
+</tr>
+<tr>
+<td>7. 너무 큰 크기</td>
+<td>200</td>
+<td>32개 모두</td>
+<td>8에서 고친다</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>없는 쪽은 404가 아니라 200과 빈 <code>content</code></strong>입니다. 10장 실습 문제 2의 "검색 결과가 없으면 <code>[]</code>"와 같은 생각입니다. 화면은 <code>content</code>가 비었으면 "글이 없습니다"를 보여 줍니다.</li>
+<li>5번의 순서는 DB의 글자 정렬 규칙을 따릅니다. 영어가 한글보다 앞에 왔습니다. 설치한 PostgreSQL의 정렬 설정에 따라 순서가 조금 다를 수 있습니다.</li>
+</ul>
+<p>실행 기록 (Run 창, 1 · 2 · 3 · 6번 요청)</p>
+<pre><code class="language-text">Hibernate: select p1_0.id,p1_0.content,p1_0.created_at,p1_0.title from posts p1_0 order by p1_0.id desc offset ? rows fetch first ? rows only
+Hibernate: select count(p1_0.id) from posts p1_0
+Hibernate: select p1_0.id,p1_0.content,p1_0.created_at,p1_0.title from posts p1_0 order by p1_0.id desc offset ? rows fetch first ? rows only
+Hibernate: select count(p1_0.id) from posts p1_0
+Hibernate: select p1_0.id,p1_0.content,p1_0.created_at,p1_0.title from posts p1_0 order by p1_0.id desc offset ? rows fetch first ? rows only
+Hibernate: select p1_0.id,p1_0.content,p1_0.created_at,p1_0.title from posts p1_0 where upper(p1_0.title) like upper(?) escape '\' order by p1_0.id desc fetch first ? rows only
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>SQL 조각</th>
+<th>뜻</th>
+<th>어디서 왔나</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>order by p1_0.id desc</code></td>
+<td>최신 글부터</td>
+<td><code>@PageableDefault(sort = "id", direction = DESC)</code> 또는 <code>?sort=</code></td>
+</tr>
+<tr>
+<td><code>offset ? rows</code></td>
+<td>앞에서 몇 개 건너뛸지 (<code>page × size</code>)</td>
+<td><code>?page=</code></td>
+</tr>
+<tr>
+<td><code>fetch first ? rows only</code></td>
+<td>몇 개만 읽을지</td>
+<td><code>?size=</code></td>
+</tr>
+<tr>
+<td><code>select count(p1_0.id) from posts</code></td>
+<td>전체 개수 → <code>totalElements</code> · <code>totalPages</code></td>
+<td><code>Page</code>를 돌려주는 메서드라서</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>첫 쪽에는 건너뛸 것이 없으니 <code>offset</code>이 빠질 때도 있습니다(6번).</li>
+<li>3번(마지막 쪽)과 6번(결과가 한 쪽보다 적음)에는 <code>count</code> SQL이 <strong>없습니다.</strong> 읽어 온 개수가 한 쪽 크기보다 적으면 "여기가 끝"이라 전체 개수를 바로 계산할 수 있어서, Spring Data가 <code>count</code>를 생략합니다.</li>
+</ul>
+<div class="box more">
+<p><strong>DB가 다르면 SQL 모양도 다릅니다</strong>: <code>offset ? rows fetch first ? rows only</code>는 Hibernate가 <strong>PostgreSQL에 맞춰</strong> 만든 문법입니다. 『RESTful API 서버 구현』처럼 MariaDB를 쓰면 Hibernate가 그 DB의 문법으로 바꿔 만듭니다. 우리 Java 코드는 DB에 상관없이 같습니다.</p>
+</div>
+<hr />
+<h2>7. 페이지 번호는 0부터</h2>
+<p><code>?page=0</code>이 첫 쪽입니다. 사람은 1쪽부터 세지만, Spring Data는 Java 배열처럼 <strong>0부터</strong> 셉니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>화면에 보이는 쪽 번호</th>
+<th>보내는 <code>page</code> 값</th>
+<th>응답의 <code>page</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1쪽</td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td>2쪽</td>
+<td><code>1</code></td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td>4쪽 (마지막)</td>
+<td><code>3</code></td>
+<td><code>3</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>화면을 만들 때(13장) <strong>보여 줄 때 +1, 보낼 때 −1</strong>만 기억하면 됩니다. 주소에 <code>page=-1</code>이나 <code>page=abc</code>처럼 잘못된 값을 넣으면 Spring이 오류를 내지 않고 <strong>첫 쪽(0)</strong>으로 바꿔 줍니다.</p>
+<div class="box more">
+<p><strong>1부터 세고 싶다면</strong>: <code>application.properties</code>에 <code>spring.data.web.pageable.one-indexed-parameters=true</code>를 넣으면 <code>?page=1</code>을 첫 쪽으로 받습니다. 다만 응답의 <code>page</code> 칸(<code>getNumber()</code>)은 여전히 0부터라서 헷갈리기 쉽습니다. 이 과정은 기본값(0부터)을 그대로 씁니다.</p>
+</div>
+<hr />
+<h2>8. 너무 큰 <code>size</code> 막기</h2>
+<p>7번 요청(<code>?size=1000</code>)은 32개를 모두 돌려줬습니다. 글이 백만 개였다면 백만 개를 읽었을 것입니다. 누구나 주소를 고쳐 보낼 수 있으니 <strong>서버가 상한을 정해야</strong> 합니다.</p>
+<p><code>application.properties</code> 맨 아래에 한 줄을 더합니다.</p>
+<pre><code class="language-properties">spring.data.web.pageable.max-page-size=50
+</code></pre>
+<p>Rerun하고 7번을 다시 보냅니다.</p>
+<p>실행 결과</p>
+<pre><code class="language-text">HTTP/1.1 200
+Content-Type: application/json
+
+{&quot;content&quot;:[ ...32개... ],&quot;page&quot;:0,&quot;size&quot;:50,&quot;totalElements&quot;:32,&quot;totalPages&quot;:1,&quot;last&quot;:true}
+</code></pre>
+<p><code>size</code>가 <strong>50</strong>으로 줄었습니다. 1000을 달라고 해도 Spring이 50으로 잘라 <code>Pageable</code>을 만듭니다(지금은 글이 32개라 모두 나왔습니다). 이 설정을 넣지 않으면 기본 상한은 2000입니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>설정</th>
+<th>기본값</th>
+<th>이 과정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spring.data.web.pageable.max-page-size</code></td>
+<td>2000</td>
+<td><strong>50</strong></td>
+</tr>
+<tr>
+<td><code>spring.data.web.pageable.default-page-size</code></td>
+<td>20</td>
+<td>(<code>@PageableDefault(size = 10)</code>이 먼저라 쓰지 않음)</td>
+</tr>
+<tr>
+<td><code>spring.data.web.pageable.one-indexed-parameters</code></td>
+<td>false (0부터)</td>
+<td>그대로</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>9. 정렬 <code>sort</code></h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>주소</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(없음)</td>
+<td><code>@PageableDefault</code>대로 <code>id</code> 내림차순</td>
+</tr>
+<tr>
+<td><code>?sort=title,asc</code></td>
+<td>제목 오름차순</td>
+</tr>
+<tr>
+<td><code>?sort=createdAt,desc</code></td>
+<td>쓴 시각 내림차순. 칸 이름은 <strong>Java 필드 이름</strong>(<code>createdAt</code>)이다. DB 열 이름 <code>created_at</code>이 아니다</td>
+</tr>
+<tr>
+<td><code>?sort=title,asc&amp;sort=id,desc</code></td>
+<td>제목 순, 제목이 같으면 최신 글부터</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>?sort=abc</code>처럼 없는 칸을 보내면 어떻게 될까요?</strong> 지금은 <code>500</code>과 함께 <code>"message":"No property 'abc' found for type 'Post'"</code>가 나옵니다. 사용자의 실수인데 서버 고장(500)처럼 보이는 것은 잘못입니다. 05절에서 오류 응답을 정리한 뒤, <strong>09절 실습 문제 1</strong>에서 400으로 고칩니다.</p>
+<div class="box more">
+<p><strong>다른 방법 — Spring Data가 주는 <code>PagedModel</code></strong>: 4-3의 경고가 권한 방법입니다. <code>Page</code>를 그대로 돌려주되, <code>application.properties</code>에 <code>spring.data.web.pageable.serialization-mode=via-dto</code>를 넣으면(또는 <code>@EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO)</code>) 아래 모양으로 바뀌고 경고도 사라집니다. 이 교안을 만들 때 4-2의 코드에 이 한 줄만 넣어 확인한 결과입니다.</p>
+<pre><code class="language-text">{
+  &quot;content&quot;: [ ... ],
+  &quot;page&quot;: {
+    &quot;size&quot;: 3,
+    &quot;number&quot;: 1,
+    &quot;totalElements&quot;: 32,
+    &quot;totalPages&quot;: 11
+  }
+}
+</code></pre>
+<p>짧고 안정적이지만, 칸 이름과 모양을 <strong>라이브러리가</strong> 정하고 <code>last</code> 같은 칸은 없습니다. 이 과정은 응답 모양을 코드에서 바로 읽을 수 있고 칸을 직접 고를 수 있는 <strong><code>PostPageResponse</code> record</strong>를 씁니다. 팀 프로젝트에서 <code>PagedModel</code>을 쓰는 코드를 만나면 "Spring Data가 만든 페이지 DTO"라고 읽으면 됩니다.</p>
+<p>출처: <a href="https://docs.spring.io/spring-data/commons/reference/repositories/core-extensions.html#core.web.pageables">Spring Data Commons 공식 문서 — Web support (Pageable, PagedModel)</a></p>
+</div>
+<hr />
+<h2>10. 자주 하는 실수</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>증상</th>
+<th>원인</th>
+<th>고치기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Pageable</code>이나 <code>postRepository.findAll(pageable)</code>에 빨간 밑줄</td>
+<td><code>java.awt.print.Pageable</code>을 import했다</td>
+<td><code>org.springframework.data.domain.Pageable</code></td>
+</tr>
+<tr>
+<td><code>?page=1</code>을 보냈는데 둘째 쪽이 나온다</td>
+<td>0부터 센다</td>
+<td>첫 쪽은 <code>page=0</code> (7)</td>
+</tr>
+<tr>
+<td>기본 목록이 오래된 글부터 나온다</td>
+<td><code>@PageableDefault</code>에 <code>sort</code> · <code>direction</code>을 빠뜨렸다</td>
+<td><code>sort = "id", direction = Sort.Direction.DESC</code></td>
+</tr>
+<tr>
+<td>Run 창에 <code>Serializing PageImpl instances as-is is not supported</code></td>
+<td><code>Page</code>를 그대로 돌려준다</td>
+<td><code>PostPageResponse</code>로 바꿔 돌려준다 (5)</td>
+</tr>
+<tr>
+<td><code>?sort=created_at</code> → 500, <code>"No property 'created' found for type 'Post'; Did you mean 'createdAt'"</code></td>
+<td>정렬 칸은 DB 열 이름이 아니라 Java 필드 이름이다</td>
+<td><code>?sort=createdAt</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>Repository 메서드의 마지막 매개변수에 <code>Pageable</code>을, 반환 타입에 <code>Page&lt;Post&gt;</code>를 쓰면 <code>offset</code> · <code>fetch first</code>(limit) · <code>order by</code> · <code>count</code> SQL이 저절로 붙는다. <code>findAll(Pageable)</code>은 이미 있다.</li>
+<li>Controller의 <code>Pageable</code> 매개변수는 <code>?page=&amp;size=&amp;sort=</code>를 Spring이 채운다. 기본값은 <code>@PageableDefault(size = 10, sort = "id", direction = DESC)</code>.</li>
+<li><code>page</code>는 0부터 센다. 없는 쪽은 200과 빈 <code>content</code>.</li>
+<li><code>Page</code>를 그대로 내보내면 칸이 많고 모양이 보장되지 않는다는 경고가 나온다. <code>PostPageResponse</code> record로 칸을 골라 내보낸다.</li>
+<li><code>spring.data.web.pageable.max-page-size=50</code>으로 너무 큰 요청을 막는다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="03_영속성-컨텍스트-트랜잭션-변경-감지.html"><span class="lbl">← 이전 절</span>영속성 컨텍스트, 트랜잭션, 변경 감지</a><a class="nxt" href="05_입력-검증과-전역-예외-처리.html"><span class="lbl">다음 절 →</span>DTO 입력 검증(@Valid)과 전역 예외 처리</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="Pretendard, 'Malgun Gothic', sans-serif">
+<defs>
+  <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6b7b"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="560" fill="#ffffff"/>
+<text x="24" y="34" font-size="16" font-weight="800" fill="#1c1c1e">Node.js의 층 구조 — 내가 쓴 코드에서 운영체제까지</text>
+<text x="936" y="34" font-size="12" fill="#5b6b7b" text-anchor="end">위에서 아래로 내려가며 일을 맡기고, 끝나면 다시 올라온다</text>
+
+<!-- 1 JavaScript -->
+<rect x="250" y="58" width="460" height="68" rx="10" fill="#eef4ff" stroke="#1f6feb" stroke-width="2"/>
+<text x="270" y="86" font-size="15" font-weight="800" fill="#1f6feb">JavaScript</text>
+<text x="270" y="108" font-size="12" fill="#5b6b7b">내가 쓴 서버 코드 — 함수 · 변수 · 요청 처리 (server.ts)</text>
+<text x="730" y="86" font-size="12" fill="#1f6feb">콜 스택(일꾼 한 명)에서 실행된다</text>
+<text x="730" y="104" font-size="12" fill="#5b6b7b">이 절 2</text>
+<line x1="480" y1="126" x2="480" y2="152" stroke="#5b6b7b" stroke-width="2" marker-end="url(#g)"/>
+
+<!-- 2 V8 -->
+<rect x="250" y="154" width="460" height="68" rx="10" fill="#ebf8f0" stroke="#1a8f45" stroke-width="2"/>
+<text x="270" y="182" font-size="15" font-weight="800" fill="#1a8f45">V8</text>
+<text x="270" y="204" font-size="12" fill="#5b6b7b">JavaScript 실행 엔진 — 코드를 읽어 실행한다 (크롬에서 꺼내 온 것, 01절)</text>
+<line x1="480" y1="222" x2="480" y2="248" stroke="#5b6b7b" stroke-width="2" marker-end="url(#g)"/>
+
+<!-- 3 Node.js -->
+<rect x="250" y="250" width="460" height="68" rx="10" fill="#f3f4f6" stroke="#5b6b7b" stroke-width="2"/>
+<text x="270" y="278" font-size="15" font-weight="800" fill="#1c1c1e">Node.js</text>
+<text x="270" y="300" font-size="12" fill="#5b6b7b">JavaScript와 시스템 기능을 잇는다 — fs · http · setTimeout 같은 내장 모듈</text>
+<line x1="480" y1="318" x2="480" y2="344" stroke="#5b6b7b" stroke-width="2" marker-end="url(#g)"/>
+
+<!-- 4 libuv -->
+<rect x="250" y="346" width="460" height="86" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="270" y="374" font-size="15" font-weight="800" fill="#7c3aed">libuv</text>
+<text x="330" y="374" font-size="12" fill="#5b6b7b">비동기 I/O와 이벤트 루프를 구현한 C 라이브러리</text>
+<text x="270" y="398" font-size="12" fill="#1c1c1e">이벤트 루프 · I/O 관리 · 스레드 풀 · 타이머</text>
+<text x="270" y="418" font-size="12" fill="#5b6b7b">기다리는 일을 대신 맡고, 끝나면 콜백을 작업 큐에 올린다</text>
+<text x="730" y="374" font-size="12" font-weight="700" fill="#7c3aed">이 절의 주인공</text>
+<text x="730" y="392" font-size="12" fill="#5b6b7b">이벤트 루프 → 2 · 3</text>
+<text x="730" y="410" font-size="12" fill="#5b6b7b">스레드 풀 → 6</text>
+<line x1="480" y1="432" x2="480" y2="458" stroke="#5b6b7b" stroke-width="2" marker-end="url(#g)"/>
+
+<!-- 5 OS -->
+<rect x="250" y="460" width="460" height="68" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+<text x="270" y="488" font-size="15" font-weight="800" fill="#c2410c">운영체제 (Operating System)</text>
+<text x="270" y="510" font-size="12" fill="#5b6b7b">네트워크 · 파일 · 소켓 — 실제 읽기 · 쓰기가 일어나는 곳 (20장)</text>
+
+<!-- 왼쪽 보조 설명 -->
+<text x="40" y="92" font-size="12" fill="#5b6b7b">① 한 줄씩 실행하다가</text>
+<text x="40" y="110" font-size="12" fill="#5b6b7b">   기다리는 일을 만나면 ↓</text>
+<text x="40" y="386" font-size="12" fill="#5b6b7b">② 여기서 대신 기다리고</text>
+<text x="40" y="404" font-size="12" fill="#5b6b7b">   끝나면 콜백을 돌려준다 ↑</text>
+<text x="40" y="494" font-size="12" fill="#5b6b7b">③ 진짜 일은 여기서 한다</text>
+
+<line x1="24" y1="546" x2="936" y2="546" stroke="#e5e7eb" stroke-width="1"/>
+</svg>

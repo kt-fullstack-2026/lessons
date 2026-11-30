@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습문제와 힌트 — 기본 · 필수 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="09_정리와-체크리스트.html" data-next="../11_Spring-API-완성/01_이-장에서-배우는-것.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">10장 · Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</span><span class="meta">10 / 10</span><span class="nav-btns"><a class="btn" href="09_정리와-체크리스트.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="../11_Spring-API-완성/01_이-장에서-배우는-것.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>10장 · Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</b><a class="" href="01_이-장에서-배우는-것.html">같은 게시판 API를 Java와 Spring으로 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_Java-핵심-요약.html">Java 핵심 요약 — JavaScript와 비교하며</a><a class="" href="04_Spring-Boot-프로젝트-만들기와-DB-연결.html">Spring Boot 프로젝트 만들기와 PostgreSQL 연결</a><a class="" href="05_IoC-컨테이너와-의존성-주입.html">IoC 컨테이너와 의존성 주입 — new는 Spring이 한다</a><a class="" href="06_요청-흐름과-계층-Entity와-DTO.html">요청 흐름과 계층 — Controller · Service · Repository, Entity와 DTO</a><a class="" href="07_따라하기-게시판-CRUD-API.html">따라하기 — 게시판 CRUD API</a><a class="" href="08_응용-구현-댓글-기능.html">응용 구현 — 댓글 기능을 같은 구조로 붙이기</a><a class="" href="09_정리와-체크리스트.html">정리와 체크리스트</a><a class="cur" href="10_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수</a></div><div class="md"><p class="chapter-name">10장. Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</p><h1>실습문제와 힌트 — 기본 · 필수</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간</span><span><b>개념 지도</b>전체 그림</span></div><p>먼저 <strong>스스로 풀어 봅니다.</strong> 막히면 힌트를 하나씩 펼쳐 봅니다. 해답은 수업 시간에 함께 확인합니다. 문제 1은 기본, 문제 2 · 3은 <strong>필수</strong>입니다. 입문자도 문제 3까지는 꼭 마칩니다. 세 문제 모두 08절까지 마친 <code>C:\workspace\board-api</code>에서 풉니다. 코드를 고칠 때마다 <strong>Rerun</strong>을 누르는 것을 잊지 않습니다. <strong>11장은 세 문제의 코드를 모두 넣은 상태에서 시작하고, 13장에서 React 화면을 이 API에 연결하므로</strong>, 풀고 난 코드는 지우지 않고 그대로 둡니다. 다 풀지 못한 문제가 있으면 11장을 시작하기 전에 수업에서 함께 확인한 해답 코드로 맞춰 둡니다.</p>
+<div class="levels">
+<div class="level basic">
+<p>글 개수 API를 Controller → Service → Repository 순서로 하나 더 만든다.</p>
+</div>
+<div class="level must">
+<p>목록 API에 제목 검색(<code>?keyword=</code>)을 붙인다. 쿼리 문자열 받기 + 메서드 이름 규칙.</p>
+</div>
+<div class="level must">
+<p>댓글이 달린 글도 지워지게 고친다. 외래 키와 트랜잭션을 함께 생각한다. <strong>11장과 13장이 이 코드를 쓰므로 모두 풉니다.</strong></p>
+</div>
+</div>
+<p>문제를 풀기 전에 <code>posts.http</code> 맨 아래에 아래 두 요청을 더해 <strong>한 번씩</strong> 보내 둡니다. 아래 목표 결과와 힌트의 실행 결과는 08절까지 마친 상태(1번 글과 댓글 두 개)에 이 두 글을 더한 상태입니다.</p>
+<pre><code class="language-text">### 9. 글 쓰기 A
+POST {{base}}
+Content-Type: application/json
+
+{
+  &quot;title&quot;: &quot;React 복습&quot;,
+  &quot;content&quot;: &quot;props와 state&quot;
+}
+
+### 10. 글 쓰기 B
+POST {{base}}
+Content-Type: application/json
+
+{
+  &quot;title&quot;: &quot;Spring과 react 연결 준비&quot;,
+  &quot;content&quot;: &quot;13장&quot;
+}
+</code></pre>
+<hr />
+<h2>문제 1 (기본) — 글 개수 API</h2>
+<p><code>GET /api/posts/count</code>를 보내면 전체 글 개수를 돌려주는 API를 만듭니다.</p>
+<ul>
+<li>응답 모양은 <code>{ "count": 3 }</code>입니다. <code>record</code>로 DTO를 하나 만듭니다.</li>
+<li>개수는 <code>JpaRepository</code>가 이미 가진 메서드로 셉니다(07절 2의 표).</li>
+<li>07절처럼 Controller → Service → Repository를 지납니다.</li>
+</ul>
+<p>목표 결과</p>
+<pre><code class="language-text">GET http://localhost:8080/api/posts/count
+
+HTTP/1.1 200
+Content-Type: application/json
+
+{&quot;count&quot;:3}
+</code></pre>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li><strong>세 계층에 하나씩</strong> 더합니다. 응답 DTO(<code>record</code>) 하나 → <code>PostService</code>에 메서드 하나 → <code>PostController</code>에 메서드 하나입니다. Repository는 새로 만들 것이 없습니다.</li>
+<li><strong>쓸 것</strong>: 개수는 07절 2의 표에 있는 <code>postRepository.count()</code>로 셉니다. 이 메서드는 <code>long</code>을 돌려주므로 record 칸도 <code>long</code>으로 둡니다(<code>public record PostCountResponse(long count)</code>). 읽기만 하니 Service 메서드에는 <code>@Transactional(readOnly = true)</code>를 붙이고(06절 5), Controller에는 <code>@GetMapping("/count")</code>를 씁니다.</li>
+<li><strong>막히기 쉬운 곳</strong>: <code>/count</code>가 <code>/{id}</code>와 겹칠까 걱정되지만, Spring은 <strong>글자가 정해진 주소(<code>/count</code>)를 먼저</strong> 고르므로 괜찮습니다. 숫자 <code>3</code>만 돌려주지 말고 <code>{ "count": 3 }</code>처럼 <strong>객체로 감싸야</strong> 나중에 칸을 더해도 받는 쪽이 깨지지 않습니다(9장 10절의 <code>/api/stats</code>와 같은 생각).</li>
+<li><strong>확인하는 법</strong>: Rerun 후 <code>GET /api/posts/count</code>를 보내 목표 결과처럼 <code>200</code>, <code>{"count":3}</code>이 오는지 봅니다. Run 창에는 <code>Hibernate: select count(*) from posts p1_0</code> 한 줄이 찍힙니다.</li>
+</ol>
+</details>
+<hr />
+<h2>문제 2 (필수) — 제목 검색</h2>
+<p>9장 08절 7에서 설계한 검색을 만듭니다. <code>GET /api/posts?keyword=react</code>를 보내면 <strong>제목에 그 글자가 들어간</strong> 글만 최신 순으로 돌려줍니다.</p>
+<ul>
+<li>영어 대소문자는 가리지 않습니다(<code>react</code>로 "React 복습"도 찾는다).</li>
+<li><code>keyword</code>가 없거나 빈 글자면 지금처럼 <strong>전체 목록</strong>입니다.</li>
+<li>찾은 글이 없으면 404가 아니라 <strong>200과 <code>[]</code></strong>입니다(9장 08절 7).</li>
+</ul>
+<p>힌트</p>
+<ul>
+<li>주소의 <code>?keyword=...</code>는 05절에서 쓴 <code>@RequestParam</code>으로 받습니다. 없어도 되는 값이면 <code>required = false</code>를 붙입니다. 없으면 <code>null</code>이 들어옵니다.</li>
+<li>Repository 메서드 이름에 <code>Containing</code>(포함), <code>IgnoreCase</code>(대소문자 무시)를 쓸 수 있습니다.</li>
+</ul>
+<p>목표 결과</p>
+<pre><code class="language-text">GET http://localhost:8080/api/posts?keyword=react   → 200, 4번 &quot;Spring과 react 연결 준비&quot;, 3번 &quot;React 복습&quot;
+GET http://localhost:8080/api/posts?keyword=Docker  → 200, []
+GET http://localhost:8080/api/posts?keyword=        → 200, 전체 3개
+</code></pre>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li><strong>세 곳을 고칩니다.</strong> Repository에 검색 메서드 하나를 더하고, Service의 <code>findAll</code>이 <code>keyword</code>를 받게 바꾸고, Controller의 <code>findAll</code>이 주소의 <code>?keyword=</code>를 받게 바꿉니다.</li>
+<li><strong>메서드 이름 규칙</strong>: 07절 2의 <code>findAllByOrderByIdDesc</code>처럼 이름 조각을 이어 붙입니다. <code>findBy</code> + <code>Title</code> + <code>Containing</code> + <code>IgnoreCase</code> + <code>OrderByIdDesc</code>입니다. Controller에서는 <code>@RequestParam(required = false) String keyword</code>로 받고, 맨 위에 <code>RequestParam</code> import를 더합니다.</li>
+<li><strong>막히기 쉬운 곳</strong>: <code>keyword</code>가 없으면 <code>null</code>, <code>?keyword=</code>처럼 비어 있으면 빈 글자가 들어옵니다. Service에서 <code>keyword == null || keyword.isBlank()</code>이면 지금까지의 전체 목록(<code>findAllByOrderByIdDesc</code>)을, 아니면 검색 메서드를 부르도록 나눕니다. <code>isBlank()</code>는 8장 실습의 <code>trim() === ""</code>과 같은 검사입니다. 결과가 비어도 <code>[]</code>를 그대로 돌려주면 200이 됩니다(404로 바꾸지 않는다).</li>
+<li><strong>확인하는 법</strong>: 목표 결과의 세 요청을 보냅니다. <code>?keyword=react</code>는 4번 "Spring과 react 연결 준비", 3번 "React 복습" 순서로 두 개, <code>?keyword=Docker</code>는 <code>200</code>과 <code>[]</code>, <code>?keyword=</code>는 전체 3개입니다. Run 창의 SQL에 <code>where upper(p1_0.title) like upper(?) ... order by p1_0.id desc</code>가 보이면 이름 조각이 제대로 SQL이 된 것입니다.</li>
+</ol>
+</details>
+<hr />
+<h2>문제 3 (필수) — 댓글이 달린 글 지우기</h2>
+<div class="box core">
+<p><strong>이 문제가 필수인 이유</strong></p>
+<ul>
+<li><strong>뒤의 장이 이 코드를 그대로 씁니다.</strong> 11장은 이 문제까지 넣은 <code>board-api</code>에서 시작하고, 13장 06절에서는 React 화면의 [삭제] 버튼으로 댓글이 달린 글을 지웁니다. 이 문제를 건너뛰면 13장에서 삭제할 때 500 오류가 나서 교안과 결과가 달라집니다. 끝내 못 풀었으면 11장을 시작하기 전에 수업에서 함께 확인한 해답 코드로 맞춰 둡니다.</li>
+<li><strong>외래 키를 직접 겪어 봅니다.</strong> 댓글이 글을 가리키고 있으면 DB는 글을 먼저 지우지 못하게 막습니다. "가리키는 쪽을 먼저 지운다"는 순서는 테이블이 연결된 모든 서비스에서 만납니다.</li>
+<li><strong>트랜잭션이 왜 필요한지 손으로 확인합니다.</strong> 댓글 지우기와 글 지우기는 둘 다 되거나 둘 다 취소되어야 합니다. 11장 03절의 트랜잭션 설명이 이 문제를 다시 꺼내 씁니다.</li>
+</ul>
+</div>
+<p>08절 5에서 댓글이 달린 1번 글을 지우면 <strong>500</strong>이 났습니다. 글을 지우면 그 글의 댓글도 함께 지워지게 고칩니다.</p>
+<ul>
+<li>응답은 07절과 같이 <strong>204</strong>입니다.</li>
+<li>지운 뒤 <code>GET /api/posts/1/comments</code>는 404여야 합니다(글이 없으니).</li>
+<li>고치기 전에 생각해 봅니다. ① 왜 500이 났나? ② 댓글을 먼저 지울까, 글을 먼저 지울까? ③ 댓글은 지웠는데 글 지우기가 실패하면?</li>
+</ul>
+<p>목표 결과</p>
+<pre><code class="language-text">DELETE http://localhost:8080/api/posts/1            → 204
+GET http://localhost:8080/api/posts/1/comments      → 404, &quot;글을 찾을 수 없습니다&quot;
+GET http://localhost:8080/api/posts/count           → {&quot;count&quot;:2}
+</code></pre>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li><strong>먼저 생각하기</strong>: 08절 5의 오류 메시지 <code>is still referenced from table "comments"</code>를 다시 읽습니다. <code>comments.post_id</code>가 외래 키로 글을 가리키고 있어서 DB가 막은 것입니다. 그렇다면 <strong>가리키는 쪽과 가리켜지는 쪽 중 어느 것을 먼저</strong> 지워야 할지 정합니다.</li>
+<li><strong>쓸 것</strong>: <code>CommentRepository</code>에 "글 번호로 댓글 지우기" 메서드를 메서드 이름 규칙으로 더합니다(<code>void deleteByPostId(Long postId)</code>). <code>PostService</code>가 <code>CommentRepository</code>도 <strong>생성자로</strong> 받게 하고(08절의 <code>CommentService</code>가 Repository 두 개를 받은 것과 같다), <code>delete</code> 메서드 안에서 이 메서드를 부릅니다. "글을 지우면 댓글도 지운다"는 업무 규칙이므로 Service에서 하고, Controller는 고치지 않습니다.</li>
+<li><strong>막히기 쉬운 곳</strong>: 질문 ③의 답은 <code>@Transactional</code>에 있습니다. 댓글 지우기와 글 지우기가 <strong>한 <code>@Transactional</code> 메서드 안</strong>에 있어야, 뒤쪽이 실패할 때 앞쪽도 함께 취소됩니다(06절 5의 은행 이체). 글이 없으면 지금처럼 <code>getPost</code>에서 404가 나게 둡니다.</li>
+<li><strong>확인하는 법</strong>: <code>DELETE /api/posts/1</code>이 <code>204</code>이고, Run 창에서 <code>delete from comments where id=?</code>가 <code>delete from posts where id=?</code>보다 <strong>먼저</strong> 찍힙니다. 이어서 <code>GET /api/posts/1/comments</code>는 <code>404</code>(<code>"글을 찾을 수 없습니다"</code>), <code>GET /api/posts/count</code>는 <code>{"count":2}</code>입니다.</li>
+</ol>
+<p>11장은 이 문제까지 넣은 <code>board-api</code>에서 시작합니다. 11장을 시작하기 전에 수업에서 함께 확인한 해답 코드로 맞춰 둡니다.</p>
+</details></div></div><div class="pager"><a class="prv" href="09_정리와-체크리스트.html"><span class="lbl">← 이전 절</span>정리와 체크리스트</a><a class="nxt" href="../11_Spring-API-완성/01_이-장에서-배우는-것.html"><span class="lbl">다음 절 →</span>10장의 게시판 API를 쓸 수 있는 API로 다듬는다</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

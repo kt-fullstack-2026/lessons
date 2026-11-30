@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>묻지 않아도 바로 알려 주는 서버를 만든다 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="../11_Spring-API-완성/09_실습문제와-힌트.html" data-next="02_용어-정리.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">12장 · Node.js 실시간 서버 — WebSocket</span><span class="meta">1 / 8</span><span class="nav-btns"><a class="btn" href="../11_Spring-API-완성/09_실습문제와-힌트.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="02_용어-정리.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>12장 · Node.js 실시간 서버 — WebSocket</b><a class="cur" href="01_이-장에서-배우는-것.html">묻지 않아도 바로 알려 주는 서버를 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_HTTP와-WebSocket의-차이.html">HTTP와 WebSocket의 차이 — 묻고 답하기 vs 열어 둔 통로</a><a class="" href="04_Socket.IO로-채팅방-만들기.html">Socket.IO로 채팅방 서버 만들기</a><a class="" href="05_React-화면과-연결하기.html">React 화면과 연결하기</a><a class="" href="06_구조-예-Spring-API-서버와-Node.js-실시간-서버.html">구조 예 — Spring API 서버 + Node.js 실시간 서버를 함께 쓰기</a><a class="" href="07_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="08_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">12장. Node.js 실시간 서버 — WebSocket</p><h1>묻지 않아도 바로 알려 주는 서버를 만든다</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>20분</span><span><b>개념 지도</b>전체 그림</span></div><h2>한 줄 요약</h2>
+<p>지금까지 만든 서버(9장 <code>memo-api</code>, 10 · 11장 <code>board-api</code>)는 <strong>물어야 답하는</strong> 서버였습니다. 브라우저가 요청을 보내면 응답하고, 그것으로 끝입니다. 채팅은 다릅니다. 친구가 말을 하면 내가 묻지 않아도 <strong>내 화면에 바로</strong> 나와야 합니다. 이 장에서는 브라우저와 서버가 연결을 <strong>계속 열어 두고</strong> 양쪽에서 아무 때나 말을 보내는 <strong>WebSocket</strong>을 배우고, Node.js와 <strong>Socket.IO</strong>로 채팅방 서버를 만들어 React 화면에 연결합니다. 마지막으로 Spring API 서버와 Node.js 실시간 서버를 <strong>함께 쓰는 구조</strong>를 봅니다.</p>
+<blockquote>
+<p>9장의 TypeScript · Express와 8장의 React(useEffect, state)를 그대로 씁니다. 이 장에서 만드는 채팅 서버는 기본 프로젝트의 "실시간 채팅" 주제에 바로 쓰고, 16장에서 Spring API와 연결합니다.</p>
+</blockquote>
+<hr />
+<h2>1. 전체 그림</h2>
+<figure class="figure">
+<p><img alt="왼쪽에 브라우저 창 두 개(창 1 구르미, 창 2 지은)가 있고, 각 창에서 React chat-client가 돌아간다. 두 창은 초록 굵은 양방향 화살표(WebSocket, 계속 열린 연결, 03절)로 가운데 Node.js 실시간 서버 chat-server(localhost:4000)에 이어진다. 서버 안에는 Express(GET /, POST /api/notices 06절)와 Socket.IO 서버(04절)가 있고, Socket.IO 상자 안에 join · message 이벤트를 받고 io.to(room).emit으로 방에 보내는 코드와, 자유방(구르미, 지은)과 공부방(현우) 상자가 있다. 오른쪽 점선 상자는 06절에서 보는 함께 쓰는 서버로, Spring board-api(localhost:8080)와 PostgreSQL board_db, 그리고 16장에서 Spring이 글을 저장하면 chat-server에 알려 실시간 알림을 보낸다는 설명이 있다. 아래 띠에는 구르미가 보낸 말이 서버를 거쳐 자유방 모두에게 동시에 나온다는 흐름과 03~06절 순서가 있다" src="img/chat_overview.svg" /></p>
+<figcaption>브라우저와 서버 사이의 연결이 계속 열려 있어서, 서버가 받은 말을 같은 방 사람들에게 바로 보낼 수 있습니다.</figcaption>
+</figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>그림의 칸</th>
+<th>하는 일</th>
+<th>배우는 절</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WebSocket (초록 굵은 화살표)</td>
+<td>한 번 연결하면 끊을 때까지 열려 있는 <strong>양방향 통로</strong>. 서버도 먼저 보낼 수 있다</td>
+<td>03절</td>
+</tr>
+<tr>
+<td>Socket.IO 서버</td>
+<td>접속을 받고, 이벤트(<code>join</code> · <code>message</code>)를 주고받고, <strong>방</strong>마다 나눠 보낸다</td>
+<td>04절</td>
+</tr>
+<tr>
+<td>자유방 · 공부방</td>
+<td>같은 방에 들어간 사람끼리만 말이 오간다</td>
+<td>04절</td>
+</tr>
+<tr>
+<td>React chat-client</td>
+<td>연결을 <code>useEffect</code>에서 열고 닫으며, 받은 메시지를 state에 쌓아 그린다. 끊겼다 돌아오면 놓친 메시지를 REST로 채운다</td>
+<td>05절</td>
+</tr>
+<tr>
+<td>Spring board-api</td>
+<td>오래 남길 데이터를 저장하는 API 서버. 실시간 서버와 역할을 나눈다</td>
+<td>06절</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>2. 이 장이 이 과정에서 하는 역할</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>이 장에서 배우는 것</th>
+<th>나중에 다시 쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP와 WebSocket의 차이</td>
+<td>해커톤 1일차 아키텍처 그림(화살표에 HTTP/JSON · WebSocket을 적는다)</td>
+</tr>
+<tr>
+<td>Socket.IO 서버 · 이벤트 · 방</td>
+<td><strong>기본 프로젝트 "실시간 채팅" 주제</strong>, 16장 실시간 알림 모듈</td>
+</tr>
+<tr>
+<td>React에서 연결 열고 닫기(정리 함수)</td>
+<td>13장 상태 관리, 기본 프로젝트의 채팅 화면</td>
+</tr>
+<tr>
+<td>이벤트에 타입 붙이기(<code>ServerToClientEvents</code> 등)</td>
+<td>16장에서 Spring과 주고받을 데이터 모양 정하기</td>
+</tr>
+<tr>
+<td>Spring + Node 함께 쓰는 구조</td>
+<td><strong>16장 모듈 연동</strong>(Spring → Node 호출, Docker Compose로 함께 띄우기), 27장 MSA</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>3. 이 장에서 손으로 익힐 것과 나중에 찾아볼 것</h2>
+<div class="box impl">
+<p><strong>손으로 익힐 것</strong>: <code>http.createServer(app)</code> + <code>new Server(httpServer)</code>, <code>io.on("connection")</code> · <code>socket.on("disconnect")</code>, <code>socket.emit</code> · <code>socket.on</code>, <code>socket.join(room)</code> · <code>io.to(room).emit</code>, <code>socket.data</code>, 이벤트 타입 interface 네 개, <code>socket.io-client</code>의 <code>io(주소)</code>, 테스트용 클라이언트 스크립트를 <code>node</code>로 실행하기, React에서 <code>socket.connect()</code> · <code>socket.off()</code> · <code>socket.disconnect()</code>를 <code>useEffect</code>와 정리 함수에 넣기, Socket.IO 서버의 <code>cors</code> 설정, 다시 연결된 뒤 REST(<code>GET /api/rooms/:room/messages</code>)로 최근 메시지를 받아 <code>id</code>로 겹침을 거르고 시각으로 정렬하기</p>
+</div>
+<div class="box more">
+<p><strong>필요할 때 찾아볼 것</strong>: 응답 확인(acknowledgement, <code>emitWithAck</code>), 네임스페이스(<code>io.of("/admin")</code>), 서버 여러 대로 늘릴 때의 Redis 어댑터, 끊긴 동안의 메시지를 되살리는 Connection State Recovery, 로그인한 사용자만 접속시키기(18장 JWT), Socket.IO 없이 쓰는 <code>ws</code> 패키지, Spring의 WebSocket(STOMP). 필요해지면 <a href="https://socket.io/docs/v4/">Socket.IO 공식 문서</a>에서 찾아봅니다.</p>
+</div>
+<div class="box core">
+<p><strong>이 장에서 가장 자주 쓰는 모양은 아래 코드입니다.</strong> 받고(<code>on</code>), 방에 넣고(<code>join</code>), 방 전체에 보냅니다(<code>io.to(room).emit</code>).</p>
+<pre><code class="language-ts">io.on(&quot;connection&quot;, (socket) =&gt; {                 // 누군가 접속하면
+  socket.on(&quot;join&quot;, (room, nickname) =&gt; {         // &quot;방에 들어갈게요&quot;를 받으면
+    socket.join(room);                            // 그 방에 넣고
+    io.to(room).emit(&quot;message&quot;, createMessage(room, &quot;&quot;, `${nickname}님이 들어왔습니다`, &quot;system&quot;)); // 방 모두에게
+  });
+
+  socket.on(&quot;message&quot;, (text) =&gt; {                // &quot;이 말을 보내 주세요&quot;를 받으면
+    const { room, nickname } = socket.data;
+    io.to(room).emit(&quot;message&quot;, createMessage(room, nickname, text.trim(), &quot;chat&quot;));  // 같은 방 모두에게
+  });
+});
+</code></pre>
+</div>
+<hr />
+<h2>4. 실습 방법</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>절</th>
+<th>폴더</th>
+<th>실행 방법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>03절</td>
+<td>—</td>
+<td>그림과 표로 원리를 본다. 04절 서버로 실제 결과를 확인한다</td>
+</tr>
+<tr>
+<td>04절</td>
+<td><code>C:\workspace\chat-server</code> (새로 만든다)</td>
+<td>터미널 1: <code>npm run dev</code>로 서버를 켜 둔다. 터미널 2: <code>node test-chat.ts</code>처럼 <strong>테스트 클라이언트</strong>를 실행해 결과를 본다</td>
+</tr>
+<tr>
+<td>05절</td>
+<td><code>chat-server</code> + <code>C:\workspace\chat-client</code> (새로 만든다)</td>
+<td>VS Code 창 두 개에서 서버 두 개를 켜고(9장 11절과 같다), <strong>브라우저 창 두 개</strong>로 채팅한다. 시험용 버튼으로 연결을 끊었다 붙여 놓친 메시지를 채운다</td>
+</tr>
+<tr>
+<td>06절</td>
+<td><code>chat-server</code></td>
+<td>구조를 그림으로 보고, REST Client로 공지 요청을 하나 보내 본다(선택)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>이 장의 포트 번호</strong>: 채팅 서버는 <strong>4000번</strong>을 씁니다. 3000번은 9장 <code>memo-api</code>, 8080번은 Spring <code>board-api</code>, 5173번은 React(Vite)가 쓰고 있어서 겹치지 않게 골랐습니다. 06절 그림처럼 여러 서버를 함께 띄울 때 포트가 서로 달라야 합니다.</p>
+</div>
+<p>준비물은 모두 지난 장에서 설치했습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>준비물</th>
+<th>확인하는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js 24</td>
+<td>VS Code 터미널에서 <code>node -v</code> → <code>v24.</code>로 시작하면 된다 (9장 03절)</td>
+</tr>
+<tr>
+<td>VS Code 확장 REST Client</td>
+<td>9장 07절에서 설치. 06절에서 쓴다</td>
+</tr>
+<tr>
+<td>브라우저</td>
+<td>05절에서 <strong>창을 두 개</strong> 띄운다. 같은 브라우저에서 <code>Ctrl + N</code>으로 새 창을 열면 된다</td>
+</tr>
+</tbody>
+</table></div></div></div><div class="pager"><a class="prv" href="../11_Spring-API-완성/09_실습문제와-힌트.html"><span class="lbl">← 이전 절</span>실습문제와 힌트 — 기본 · 필수</a><a class="nxt" href="02_용어-정리.html"><span class="lbl">다음 절 →</span>용어 정리</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

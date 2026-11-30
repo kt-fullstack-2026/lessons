@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swagger(springdoc-openapi)로 API 문서 만들기 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="05_입력-검증과-전역-예외-처리.html" data-next="07_Spring-테스트-맛보기.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">11장 · Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</span><span class="meta">6 / 9</span><span class="nav-btns"><a class="btn" href="05_입력-검증과-전역-예외-처리.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="07_Spring-테스트-맛보기.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>11장 · Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</b><a class="" href="01_이-장에서-배우는-것.html">10장의 게시판 API를 쓸 수 있는 API로 다듬는다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_영속성-컨텍스트-트랜잭션-변경-감지.html">영속성 컨텍스트, 트랜잭션, 변경 감지</a><a class="" href="04_페이징과-정렬.html">페이징과 정렬 — 목록을 쪽으로 나눠 보내기</a><a class="" href="05_입력-검증과-전역-예외-처리.html">DTO 입력 검증(@Valid)과 전역 예외 처리</a><a class="cur" href="06_Swagger로-API-문서-만들기.html">Swagger(springdoc-openapi)로 API 문서 만들기</a><a class="" href="07_Spring-테스트-맛보기.html">Spring 테스트 맛보기 — @SpringBootTest로 API 하나 확인</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수</a></div><div class="md"><p class="chapter-name">11장. Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</p><h1>Swagger(springdoc-openapi)로 API 문서 만들기</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간</span><span><b>개념 지도</b>06 Swagger</span></div><h2>한 줄 요약</h2>
+<p>13장에서 React 화면을 붙이려면 "어떤 주소에, 무엇을 보내면, 무엇이 오는지"를 정리한 <strong>API 문서</strong>가 필요합니다. 손으로 쓰면 코드와 금방 어긋납니다. <strong>springdoc-openapi</strong> 의존성 한 줄을 더하면 Spring이 Controller와 DTO를 읽어 <strong>OpenAPI 문서</strong>(<code>/v3/api-docs</code>)와 브라우저 화면 <strong>Swagger UI</strong>(<code>/swagger-ui/index.html</code>)를 저절로 만듭니다. Swagger UI에서는 요청을 직접 보내 볼 수도 있습니다. 설명 문장은 <code>@Tag</code> · <code>@Operation</code> 두 이름표로 붙입니다.</p>
+<hr />
+<h2>1. API 문서가 왜 필요한가</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>문서 없이</th>
+<th>Swagger UI가 있으면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>프런트엔드 개발자가 "목록 주소가 뭐예요? page는 0부터예요?"를 매번 묻는다</td>
+<td>주소 · 매개변수 · 기본값이 화면에 있다</td>
+</tr>
+<tr>
+<td>응답 칸 이름을 코드를 열어 찾는다</td>
+<td><code>PostPageResponse</code>의 칸이 그대로 보인다</td>
+</tr>
+<tr>
+<td>위키에 써 둔 문서가 코드와 어긋난다</td>
+<td>코드에서 <strong>만들기 때문에</strong> 늘 코드와 같다</td>
+</tr>
+<tr>
+<td>요청을 보내 보려면 <code>.http</code>를 써야 한다</td>
+<td>화면의 <strong>Try it out</strong>으로 바로 보낸다</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>OpenAPI</strong>는 API를 설명하는 JSON 형식의 이름이고, <strong>Swagger UI</strong>는 그 JSON을 읽어 보여 주는 화면입니다. springdoc-openapi는 둘을 모두 만들어 줍니다.</p>
+<hr />
+<h2>2. 버전 고르기</h2>
+<p>springdoc-openapi는 <strong>Spring Boot의 큰 버전에 맞춰</strong> 버전이 갈립니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Spring Boot</th>
+<th>springdoc-openapi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.x</td>
+<td>2.x</td>
+</tr>
+<tr>
+<td>4.x (이 과정 4.1.1)</td>
+<td><strong>3.x</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>이 과정은 <strong>3.1.1</strong>을 씁니다. 이 교안을 쓸 때(2026-10 기준) 3.x 가운데 가장 최신이고(지금은 더 높은 버전이 있을 수 있습니다), 그 빌드 설정(Maven Central의 <code>springdoc-openapi-3.1.1.pom</code>)의 부모가 <code>spring-boot-starter-parent</code> <strong>4.1.0</strong>입니다. 즉 우리와 같은 Spring Boot 4.1 계열로 만들어 시험한 버전입니다. 3.1.1에는 함께 들어 있는 Swagger UI의 보안 수정도 들어 있습니다.</p>
+<div class="box core">
+<p><strong>2.x를 쓰면 서버가 켜지지 않습니다.</strong> 검색하면 Spring Boot 3용 2.x 예제가 아직 많이 보입니다(교재도 3.x 기준입니다). 이 교안을 만들 때 <code>2.9.1</code>을 넣어 보았더니 서버가 아래 오류로 멈췄습니다. 2.x는 Spring Boot 3용이라, Boot 4에서 다른 패키지로 옮겨진 클래스를 옛 자리에서 찾기 때문입니다.</p>
+<pre><code class="language-text">... ERROR ... o.s.boot.SpringApplication               : Application run failed
+...
+Caused by: java.lang.ClassNotFoundException: org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties
+</code></pre>
+</div>
+<p>출처: <a href="https://github.com/springdoc/springdoc-openapi">springdoc-openapi GitHub — README(Versioning) · CHANGELOG</a> (큰 버전은 Spring Boot의 큰 버전과 함께 올린다, 3.0.0에서 Spring Boot 4.0.0으로, 3.1.0에서 Spring Boot 4.1.0으로 올림), <a href="https://repo.maven.apache.org/maven2/org/springdoc/springdoc-openapi/3.1.1/springdoc-openapi-3.1.1.pom">Maven Central — springdoc-openapi 3.1.1 POM</a> (부모 <code>spring-boot-starter-parent</code> 4.1.0)</p>
+<hr />
+<h2>3. 의존성 더하기</h2>
+<ol>
+<li><code>build.gradle</code>의 <code>dependencies</code>에 한 줄을 더합니다. 이번에는 Spring Boot가 버전을 정해 주지 않으므로 <strong>버전을 직접</strong> 씁니다.</li>
+</ol>
+<pre><code class="language-groovy">dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1'
+    runtimeOnly 'org.postgresql:postgresql'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+</code></pre>
+<ol>
+<li><strong>코끼리 버튼</strong>(Load Gradle Changes)을 누르고 끝날 때까지 기다립니다.</li>
+<li><strong>Rerun</strong>으로 서버를 다시 켭니다.</li>
+</ol>
+<p>실행 결과 (Run 창, 끝부분)</p>
+<pre><code class="language-text">... INFO ... : Tomcat started on port 8080 (http) with context path '/'
+... INFO ... : Started BoardApiApplication in 3.835 seconds (process running for 4.167)
+... WARN ... o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+... WARN ... o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+</code></pre>
+<p>두 WARN 줄은 오류가 아닙니다. "문서 화면이 기본으로 켜져 있으니, <strong>실제 서비스(production)에서는 끄라</strong>"는 안내입니다. 8에서 다시 봅니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>의존성 이름 조각</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>springdoc-openapi-starter</code></td>
+<td>Spring Boot용 시작 묶음</td>
+</tr>
+<tr>
+<td><code>webmvc</code></td>
+<td>우리가 쓰는 Spring Web(Spring MVC)용</td>
+</tr>
+<tr>
+<td><code>ui</code></td>
+<td>Swagger UI 화면까지 포함 (<code>api</code>만 쓰면 JSON 문서만)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>4. Swagger UI 열기</h2>
+<p>브라우저 주소창에 아래를 넣습니다.</p>
+<pre><code class="language-text">http://localhost:8080/swagger-ui/index.html
+</code></pre>
+<p><code>http://localhost:8080/swagger-ui.html</code>을 넣어도 위 주소로 옮겨 갑니다.</p>
+<figure class="figure">
+<p><img alt="Swagger UI 화면. 맨 위 검은 띠에 Swagger 로고와 /v3/api-docs 입력 칸, 그 아래 OpenAPI definition v0 OAS 3.1 제목, Servers 선택 칸 http://localhost:8080. 게시글 묶음 아래 GET /api/posts/{id} 글 하나 보기, PUT /api/posts/{id} 글 고치기, DELETE /api/posts/{id} 글 지우기, GET /api/posts 글 목록, POST /api/posts 글 쓰기, GET /api/posts/count 글 개수가 색깔 띠로 있고, 댓글 묶음 아래 GET과 POST /api/posts/{postId}/comments가 있다" src="img/swagger_list.png" /></p>
+<figcaption>7의 설명 이름표까지 붙인 뒤의 화면입니다. 이름표를 붙이기 전에는 묶음 이름이 <code>post-controller</code> · <code>comment-controller</code>로 보이고 요약 문장이 없습니다.</figcaption>
+</figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>화면의 부분</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>색깔 띠 하나</td>
+<td>API 하나. 색은 메서드(GET 파랑, POST 초록, PUT 주황, DELETE 빨강)</td>
+</tr>
+<tr>
+<td>묶음 제목 (<code>게시글</code>, <code>댓글</code>)</td>
+<td>Controller 하나. 7의 <code>@Tag</code>로 이름을 붙인다</td>
+</tr>
+<tr>
+<td>띠를 누르면</td>
+<td>매개변수 · 요청 본문 · 응답 모양이 펼쳐진다</td>
+</tr>
+<tr>
+<td>맨 아래 <strong>Schemas</strong></td>
+<td>DTO record들(<code>PostRequest</code>, <code>PostPageResponse</code> 등)의 칸 목록</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>5. 문서의 정체 — <code>/v3/api-docs</code></h2>
+<p>Swagger UI가 읽는 문서는 JSON입니다. 주소창에 <code>http://localhost:8080/v3/api-docs</code>를 넣어 봅니다.</p>
+<p>화면 결과 (앞부분)</p>
+<pre><code class="language-text">{&quot;openapi&quot;:&quot;3.1.0&quot;,&quot;info&quot;:{&quot;title&quot;:&quot;OpenAPI definition&quot;,&quot;version&quot;:&quot;v0&quot;},&quot;servers&quot;:[{&quot;url&quot;:&quot;http://localhost:8080&quot;,&quot;description&quot;:&quot;Generated server url&quot;}],&quot;tags&quot;:[{&quot;name&quot;:&quot;게시글&quot;,&quot;description&quot;:&quot;글 쓰기 · 목록 · 보기 · 고치기 · 지우기&quot;},{&quot;name&quot;:&quot;댓글&quot;,&quot;description&quot;:&quot;글 하나에 달린 댓글&quot;}],&quot;paths&quot;:{&quot;/api/posts/{id}&quot;:{&quot;get&quot;:{&quot;tags&quot;:[&quot;게시글&quot;],&quot;summary&quot;:&quot;글 하나 보기&quot;,&quot;operationId&quot;:&quot;findById&quot;,&quot;parameters&quot;:[{&quot;name&quot;:&quot;id&quot;,&quot;in&quot;:&quot;path&quot;,&quot;required&quot;:true,&quot;schema&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;format&quot;:&quot;int64&quot;}}], ...
+</code></pre>
+<p>사람이 읽기는 어렵지만 <strong>프로그램이 읽기 좋은</strong> 형식입니다. 이 JSON 하나로 Swagger UI 말고도 다른 문서 도구나 API 시험 도구에 API 목록을 그대로 가져갈 수 있습니다. <code>PostRequest</code>의 검증 이름표도 문서에 들어갑니다. 예를 들어 <code>title</code>에는 <code>"maxLength": 100</code>이 붙고, <code>title</code> · <code>content</code>는 꼭 보내야 하는 칸(<code>required</code>)으로 적힙니다.</p>
+<hr />
+<h2>6. Try it out — 화면에서 요청 보내기</h2>
+<ol>
+<li><strong>GET /api/posts 글 목록</strong> 띠를 누릅니다.</li>
+<li>오른쪽 <strong>Try it out</strong> 버튼을 누릅니다. 입력 칸이 열립니다.</li>
+<li><code>size</code> 칸에 <code>2</code>를 넣고 <strong>Execute</strong>를 누릅니다.</li>
+</ol>
+<figure class="figure">
+<p><img alt="GET /api/posts 글 목록을 펼친 화면. 설명 문장 최신 글부터 10개씩 나눠 보여 준다. keyword가 있으면 제목으로 찾는다. Parameters에 keyword, page(기본 0, Zero-based page index), size(2를 넣음), sort(id,DESC)가 따로 있다. Execute 버튼 아래 Curl, Request URL http://localhost:8080/api/posts?page=0&amp;size=2&amp;sort=id%2CDESC, Server response의 Code 200과 Response body에 content 두 개(34번 연습 글 30, 33번 연습 글 29), page 0, size 2, totalElements 32, totalPages 16, last false가 보인다" src="img/swagger_try.png" /></p>
+<figcaption>Request URL에서 Swagger UI가 실제로 보낸 주소를, Response body에서 04절에서 만든 <code>PostPageResponse</code> 모양을 확인합니다.</figcaption>
+</figure>
+<p><strong>Request URL</strong>이 <code>.http</code> 파일에 쓰던 주소와 같은 모양입니다. Swagger UI는 이 화면에서 요청을 만들어 보내 줄 뿐, 하는 일은 <code>.http</code> 파일과 같습니다. <strong>POST /api/posts</strong>에서 <code>title</code>을 <code>""</code>로 보내 보면 05절의 <code>400</code>과 <code>errors</code>가 그대로 보입니다.</p>
+<div class="box core">
+<p><strong>Swagger UI는 화면 확인용, <code>.http</code>는 반복 확인용입니다.</strong> Swagger UI는 처음 보는 API를 둘러보고 한두 번 보내 볼 때 편합니다. 같은 요청을 여러 번, 순서대로 보내야 할 때는 파일로 남는 <code>.http</code>가 편합니다. 둘 다 씁니다.</p>
+</div>
+<hr />
+<h2>7. 설명 붙이기 — <code>@Tag</code> · <code>@Operation</code></h2>
+<p>아무것도 붙이지 않아도 문서는 만들어집니다. 하지만 묶음 이름이 <code>post-controller</code>이고 요약 문장이 없습니다. 이름표 두 개로 사람이 읽을 설명을 붙입니다. <code>PostController.java</code>를 아래처럼 고칩니다(바뀐 곳: 클래스 위 <code>@Tag</code>, 메서드마다 <code>@Operation</code>, <code>Pageable</code> 앞 <code>@ParameterObject</code>, <code>import</code> 세 줄).</p>
+<pre><code class="language-java">package com.example.board.post;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@Tag(name = &quot;게시글&quot;, description = &quot;글 쓰기 · 목록 · 보기 · 고치기 · 지우기&quot;)
+@RestController
+@RequestMapping(&quot;/api/posts&quot;)
+public class PostController {
+
+    private final PostService postService;
+
+    public PostController(PostService postService) {
+        this.postService = postService;
+    }
+
+    @Operation(summary = &quot;글 쓰기&quot;)
+    @PostMapping
+    public ResponseEntity&lt;PostResponse&gt; create(@Valid @RequestBody PostRequest request) {
+        PostResponse response = postService.create(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @Operation(summary = &quot;글 목록&quot;, description = &quot;최신 글부터 10개씩 나눠 보여 준다. keyword가 있으면 제목으로 찾는다.&quot;)
+    @GetMapping
+    public PostPageResponse findAll(
+            @RequestParam(required = false) String keyword,
+            @ParameterObject @PageableDefault(size = 10, sort = &quot;id&quot;, direction = Sort.Direction.DESC) Pageable pageable) {
+        return postService.findAll(keyword, pageable);
+    }
+
+    @Operation(summary = &quot;글 개수&quot;)
+    @GetMapping(&quot;/count&quot;)
+    public PostCountResponse count() {
+        return postService.count();
+    }
+
+    @Operation(summary = &quot;글 하나 보기&quot;)
+    @GetMapping(&quot;/{id}&quot;)
+    public PostResponse findById(@PathVariable Long id) {
+        return postService.findById(id);
+    }
+
+    @Operation(summary = &quot;글 고치기&quot;)
+    @PutMapping(&quot;/{id}&quot;)
+    public PostResponse update(@PathVariable Long id, @Valid @RequestBody PostRequest request) {
+        return postService.update(id, request);
+    }
+
+    @Operation(summary = &quot;글 지우기&quot;, description = &quot;글에 달린 댓글도 함께 지운다.&quot;)
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; delete(@PathVariable Long id) {
+        postService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>이름표</th>
+<th>붙이는 곳</th>
+<th>화면에서</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@Tag(name = "게시글", description = "...")</code></td>
+<td>Controller 클래스</td>
+<td>묶음 제목과 설명</td>
+</tr>
+<tr>
+<td><code>@Operation(summary = "글 목록")</code></td>
+<td>메서드</td>
+<td>띠 오른쪽의 짧은 설명</td>
+</tr>
+<tr>
+<td><code>@Operation(..., description = "...")</code></td>
+<td>메서드</td>
+<td>띠를 펼쳤을 때의 긴 설명</td>
+</tr>
+<tr>
+<td><code>@ParameterObject</code></td>
+<td><code>Pageable</code> 매개변수</td>
+<td><code>page</code> · <code>size</code> · <code>sort</code>를 <strong>세 칸으로 나눠</strong> 보여 주고, 기본값(0, 10, <code>id,DESC</code>)을 채워 둔다</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>@ParameterObject</code>를 빼면 문서에 <code>pageable</code>이라는 <strong>칸 하나</strong>가 생기고, 그 안에 <code>page</code> · <code>size</code> · <code>sort</code>를 JSON으로 적게 되어 있습니다. 실제 주소는 <code>?page=0&amp;size=10</code>처럼 따로따로 받으므로, 문서도 따로 보여 주게 이 이름표를 붙입니다.</p>
+<p><code>CommentController.java</code>에도 붙입니다(<code>import</code>는 <code>Operation</code>, <code>Tag</code> 두 줄).</p>
+<pre><code class="language-java">@Tag(name = &quot;댓글&quot;, description = &quot;글 하나에 달린 댓글&quot;)
+@RestController
+@RequestMapping(&quot;/api/posts/{postId}/comments&quot;)
+public class CommentController {
+</code></pre>
+<pre><code class="language-java">    @Operation(summary = &quot;댓글 쓰기&quot;)
+    @PostMapping
+</code></pre>
+<pre><code class="language-java">    @Operation(summary = &quot;댓글 목록&quot;, description = &quot;쓴 순서대로 보여 준다.&quot;)
+    @GetMapping
+</code></pre>
+<p>Rerun한 뒤 Swagger UI를 새로고침(<code>F5</code>)하면 4의 그림처럼 바뀝니다.</p>
+<div class="box more">
+<p><strong>문서에 보이는 응답 코드</strong>: 글 쓰기는 실제로 201을 돌려주지만 Swagger UI의 Responses에는 <code>200</code>으로 보입니다. springdoc이 <code>ResponseEntity</code>의 상태 코드까지는 코드만 보고 알 수 없기 때문입니다. 응답 코드 · 오류 응답 예시까지 문서에 적으려면 <code>@ApiResponse</code> 이름표를 씁니다. 팀 프로젝트에서 필요해지면 찾아봅니다. 이 과정은 <code>@Tag</code> · <code>@Operation</code>까지만 씁니다.</p>
+</div>
+<hr />
+<h2>8. 실제 서비스에서는 끈다</h2>
+<p>3의 WARN 줄이 말한 대로, 문서 화면은 <strong>누구에게나 API 목록을 보여 줍니다.</strong> 실제 서비스 서버에서는 아래 두 설정으로 끕니다.</p>
+<pre><code class="language-properties">springdoc.api-docs.enabled=false
+springdoc.swagger-ui.enabled=false
+</code></pre>
+<p>공부하는 지금은 켜 둡니다. 개발용 · 운영용 설정을 나눠 운영에서만 끄는 방법(프로파일)은 <strong>15장</strong>에서 배웁니다.</p>
+<hr />
+<h2>9. 자주 하는 실수</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>증상</th>
+<th>원인</th>
+<th>고치기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/swagger-ui/index.html</code>이 404(<code>No static resource swagger-ui/index.html.</code>)</td>
+<td>의존성을 더하고 코끼리 버튼이나 Rerun을 하지 않았다</td>
+<td>3의 2 · 3</td>
+</tr>
+<tr>
+<td>서버가 <code>ClassNotFoundException: org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties</code>로 멈춘다</td>
+<td>springdoc 2.x(Spring Boot 3용)를 넣었다</td>
+<td><code>3.1.1</code> (2)</td>
+</tr>
+<tr>
+<td><code>@Tag</code> · <code>@Operation</code>에 빨간 밑줄</td>
+<td>의존성을 읽지 않았거나 다른 패키지를 골랐다</td>
+<td><code>io.swagger.v3.oas.annotations</code></td>
+</tr>
+<tr>
+<td>이름표를 고쳤는데 화면이 그대로다</td>
+<td>서버를 다시 켜지 않았거나 브라우저를 새로고침하지 않았다</td>
+<td>Rerun 후 <code>F5</code></td>
+</tr>
+<tr>
+<td>목록의 Try it out에서 <code>pageable</code>에 JSON을 적게 되어 있다</td>
+<td><code>@ParameterObject</code>를 빠뜨렸다</td>
+<td><code>Pageable</code> 앞에 붙인다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>springdoc-openapi는 Controller와 DTO를 읽어 OpenAPI 문서(<code>/v3/api-docs</code>)와 Swagger UI(<code>/swagger-ui/index.html</code>)를 만든다. 문서가 코드에서 나오므로 늘 코드와 같다.</li>
+<li>Spring Boot 4.x에는 springdoc 3.x. 이 과정은 <code>org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1</code>. 2.x는 Boot 3용이라 서버가 켜지지 않는다.</li>
+<li><code>@Tag</code>는 Controller 묶음 이름, <code>@Operation</code>은 API 하나의 설명, <code>@ParameterObject</code>는 <code>Pageable</code>을 page · size · sort 세 칸으로 보여 준다.</li>
+<li>Swagger UI의 Try it out은 <code>.http</code>와 같은 요청을 화면에서 보낸다. 둘러볼 때는 Swagger UI, 반복할 때는 <code>.http</code>.</li>
+<li>실제 서비스에서는 <code>springdoc.api-docs.enabled=false</code>, <code>springdoc.swagger-ui.enabled=false</code>로 끈다(15장 프로파일).</li>
+</ul></div></div><div class="pager"><a class="prv" href="05_입력-검증과-전역-예외-처리.html"><span class="lbl">← 이전 절</span>DTO 입력 검증(@Valid)과 전역 예외 처리</a><a class="nxt" href="07_Spring-테스트-맛보기.html"><span class="lbl">다음 절 →</span>Spring 테스트 맛보기 — @SpringBootTest로 API 하나 확인</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

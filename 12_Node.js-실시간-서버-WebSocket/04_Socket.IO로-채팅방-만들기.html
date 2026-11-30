@@ -1,0 +1,947 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Socket.IO로 채팅방 서버 만들기 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="03_HTTP와-WebSocket의-차이.html" data-next="05_React-화면과-연결하기.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">12장 · Node.js 실시간 서버 — WebSocket</span><span class="meta">4 / 8</span><span class="nav-btns"><a class="btn" href="03_HTTP와-WebSocket의-차이.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="05_React-화면과-연결하기.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>12장 · Node.js 실시간 서버 — WebSocket</b><a class="" href="01_이-장에서-배우는-것.html">묻지 않아도 바로 알려 주는 서버를 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_HTTP와-WebSocket의-차이.html">HTTP와 WebSocket의 차이 — 묻고 답하기 vs 열어 둔 통로</a><a class="cur" href="04_Socket.IO로-채팅방-만들기.html">Socket.IO로 채팅방 서버 만들기</a><a class="" href="05_React-화면과-연결하기.html">React 화면과 연결하기</a><a class="" href="06_구조-예-Spring-API-서버와-Node.js-실시간-서버.html">구조 예 — Spring API 서버 + Node.js 실시간 서버를 함께 쓰기</a><a class="" href="07_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="08_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">12장. Node.js 실시간 서버 — WebSocket</p><h1>Socket.IO로 채팅방 서버 만들기</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>3시간</span><span><b>개념 지도</b>Socket.IO 서버 (04절)</span></div><h2>한 줄 요약</h2>
+<p>새 프로젝트 <code>chat-server</code>에 Express와 <strong>Socket.IO</strong>를 붙여 채팅 서버를 만듭니다. 누군가 접속하면 <code>io.on("connection")</code>이 실행되고, 그 접속(<code>socket</code>)과 <strong>이벤트</strong>를 주고받습니다(<code>emit</code> 보내기, <code>on</code> 받기). 사람을 <strong>방</strong>에 넣고(<code>socket.join</code>) 그 방에만 보내면(<code>io.to(room).emit</code>) 채팅방이 됩니다. React 화면은 05절에서 만들고, 이 절에서는 Node.js로 실행하는 <strong>테스트 클라이언트</strong>로 확인합니다.</p>
+<blockquote>
+<p>이 절은 Socket.IO <strong>4.8.4</strong>, Express <strong>5.3.0</strong>, TypeScript <strong>7.0.2</strong>, Node.js <strong>24.22.0</strong>에서 실행한 결과입니다. TypeScript 설정과 실행 방법은 9장 05절과 같습니다.</p>
+</blockquote>
+<hr />
+<h2>1. 프로젝트 만들기</h2>
+<p>9장 07절의 <code>memo-api</code>와 같은 순서입니다.</p>
+<ol>
+<li>Windows 탐색기에서 <code>C:\workspace\chat-server</code> 폴더를 만들고, VS Code <strong>File → Open Folder</strong>로 엽니다.</li>
+<li>VS Code 터미널(<code>Ctrl + `</code>)에서 <code>package.json</code>을 만듭니다.</li>
+</ol>
+<pre><code class="language-text">npm init -y
+</code></pre>
+<p>실행 결과 (앞부분)</p>
+<pre><code class="language-text">Wrote to C:\workspace\chat-server\package.json:
+
+{
+  &quot;name&quot;: &quot;chat-server&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+</code></pre>
+<ol>
+<li><code>package.json</code>을 열어 <code>"type"</code>을 <code>"module"</code>로, <code>"scripts"</code>를 아래처럼 바꿉니다. 9장과 같습니다.</li>
+</ol>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;chat-server&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;description&quot;: &quot;&quot;,
+  &quot;main&quot;: &quot;index.js&quot;,
+  &quot;scripts&quot;: {
+    &quot;dev&quot;: &quot;node --watch src/server.ts&quot;,
+    &quot;check&quot;: &quot;tsc&quot;
+  },
+  &quot;keywords&quot;: [],
+  &quot;author&quot;: &quot;&quot;,
+  &quot;license&quot;: &quot;ISC&quot;,
+  &quot;type&quot;: &quot;module&quot;
+}
+</code></pre>
+<ol>
+<li>패키지를 설치합니다. 서버가 실행될 때 필요한 <code>express</code>와 <code>socket.io</code>는 그냥, 개발할 때만 필요한 것은 <code>-D</code>로 설치합니다.</li>
+</ol>
+<pre><code class="language-text">npm install express socket.io
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">added 86 packages, and audited 87 packages in 1s
+
+found 0 vulnerabilities
+</code></pre>
+<pre><code class="language-text">npm install -D typescript @types/node@24 @types/express socket.io-client
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">added 14 packages, changed 2 packages, and audited 101 packages in 2s
+
+found 0 vulnerabilities
+</code></pre>
+<p>(중간의 <code>... packages are looking for funding</code> 안내는 줄였습니다. 숫자와 시간은 설치한 때에 따라 다릅니다.)</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>패키지</th>
+<th>하는 일</th>
+<th>왜 <code>-D</code>인가 / 아닌가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>express</code></td>
+<td>HTTP 요청 처리 (9장)</td>
+<td>서버가 실행될 때 필요</td>
+</tr>
+<tr>
+<td><code>socket.io</code></td>
+<td>Socket.IO <strong>서버</strong>. 타입 설명이 패키지 안에 들어 있어서 <code>@types/socket.io</code>는 필요 없다</td>
+<td>서버가 실행될 때 필요</td>
+</tr>
+<tr>
+<td><code>typescript</code> · <code>@types/node@24</code> · <code>@types/express</code></td>
+<td>타입 검사(9장 05절)</td>
+<td>개발할 때만</td>
+</tr>
+<tr>
+<td><code>socket.io-client</code></td>
+<td>Socket.IO <strong>클라이언트</strong>. 이 절에서는 서버를 시험하는 스크립트(3 · 6)에만 쓴다</td>
+<td>서버 프로그램 자체는 쓰지 않으니 개발할 때만. 05절 React 프로젝트에는 따로 설치한다</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li><strong>새 파일</strong> 버튼으로 <code>tsconfig.json</code>을 만들고, 9장 05절 3의 내용을 <strong>그대로</strong> 붙여 넣습니다.</li>
+<li><strong>새 파일</strong> 버튼으로 <code>.gitignore</code>를 만들고 <code>node_modules/</code> 한 줄을 씁니다.</li>
+<li><strong>새 폴더</strong> 버튼으로 <code>src</code> 폴더를 만듭니다.</li>
+</ol>
+<hr />
+<h2>2. 첫 Socket.IO 서버 — 접속과 끊김</h2>
+<p><code>src</code> 안에 <code>server.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">import express from &quot;express&quot;;
+import { createServer } from &quot;node:http&quot;;
+import { Server } from &quot;socket.io&quot;;
+
+const app = express();
+const httpServer = createServer(app);   // Express를 품은 HTTP 서버
+const io = new Server(httpServer);      // 같은 HTTP 서버에 Socket.IO를 붙인다
+const PORT = 4000;
+
+app.get(&quot;/&quot;, (req, res) =&gt; {
+  res.send(&quot;채팅 서버가 동작 중입니다&quot;);
+});
+
+io.on(&quot;connection&quot;, (socket) =&gt; {
+  console.log(`접속: ${socket.id} (처음 방식: ${socket.conn.transport.name})`);
+
+  socket.conn.once(&quot;upgrade&quot;, () =&gt; {
+    console.log(`방식 바뀜: ${socket.id} → ${socket.conn.transport.name}`);
+  });
+
+  socket.on(&quot;disconnect&quot;, (reason) =&gt; {
+    console.log(`접속 끊김: ${socket.id} (${reason})`);
+  });
+});
+
+httpServer.listen(PORT, () =&gt; {
+  console.log(`채팅 서버 실행 중: http://localhost:${PORT}`);
+});
+</code></pre>
+<pre><code class="language-text">npm run dev
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">&gt; chat-server@1.0.0 dev
+&gt; node --watch src/server.ts
+
+채팅 서버 실행 중: http://localhost:4000
+</code></pre>
+<p>브라우저 주소창에 <code>http://localhost:4000</code>을 입력하면 <code>채팅 서버가 동작 중입니다</code>가 보입니다. 9장처럼 Express가 답했습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>createServer(app)</code></td>
+<td>Node.js에 들어 있는 <code>node:http</code>로 <strong>HTTP 서버</strong>를 직접 만들고, 요청 처리는 Express 앱(<code>app</code>)에 맡긴다</td>
+</tr>
+<tr>
+<td><code>new Server(httpServer)</code></td>
+<td>같은 HTTP 서버에 <strong>Socket.IO를 붙인다</strong>. 이제 4000번 포트 하나로 HTTP 요청과 WebSocket 연결을 함께 받는다(03절 3)</td>
+</tr>
+<tr>
+<td><code>httpServer.listen(PORT, 콜백)</code></td>
+<td>9장의 <code>app.listen</code> 대신 <strong><code>httpServer</code></strong>로 연다</td>
+</tr>
+<tr>
+<td><code>io.on("connection", (socket) =&gt; { ... })</code></td>
+<td>누군가 <strong>접속할 때마다</strong> 실행된다. <code>socket</code>은 그 접속 하나</td>
+</tr>
+<tr>
+<td><code>socket.id</code></td>
+<td>접속마다 붙는 임시 이름표</td>
+</tr>
+<tr>
+<td><code>socket.conn.transport.name</code></td>
+<td>지금 쓰는 연결 방식. <code>polling</code> 또는 <code>websocket</code> (3에서 확인)</td>
+</tr>
+<tr>
+<td><code>socket.on("disconnect", (reason) =&gt; { ... })</code></td>
+<td>그 접속이 <strong>끊기면</strong> 실행된다. <code>reason</code>에 끊긴 이유가 온다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong><code>app.listen()</code>이 아니라 <code>httpServer.listen()</code>으로 엽니다.</strong> <code>app.listen()</code>은 Express가 <strong>새 HTTP 서버를 따로</strong> 만들어 엽니다. 그러면 Socket.IO가 붙은 <code>httpServer</code>는 열리지 않아, 브라우저 주소창의 Express는 되는데 채팅 접속만 안 되는 이상한 상태가 됩니다. Socket.IO 공식 문서도 이 점을 주의하라고 적어 둡니다.</p>
+</div>
+<blockquote>
+<p>브라우저 주소창에 <code>http://localhost:4000/socket.io/</code>를 입력하면 <code>{"code":0,"message":"Transport unknown"}</code>이 보입니다. <code>/socket.io/</code> 주소는 Socket.IO가 맡고 있고, 주소창의 평범한 요청은 Socket.IO 클라이언트의 요청이 아니라서 거절했다는 뜻입니다. 서버가 잘 붙었다는 확인으로 충분합니다.</p>
+</blockquote>
+<p>출처: <a href="https://socket.io/docs/v4/server-initialization/">Socket.IO 문서 — Server initialization (With Express)</a></p>
+<hr />
+<h2>3. 테스트 클라이언트로 접속해 보기</h2>
+<p>브라우저 화면(React)은 05절에서 만듭니다. 그 전에 서버가 맞게 동작하는지 <strong>Node.js로 실행하는 작은 클라이언트</strong>로 확인합니다. 9장에서 REST Client로 API를 확인한 것과 같은 역할입니다.</p>
+<p>먼저 서버에 이벤트 하나를 더합니다. <code>server.ts</code>의 <code>io.on("connection", ...)</code> 안, <code>socket.conn.once(...)</code> 아래에 씁니다.</p>
+<pre><code class="language-ts">  socket.on(&quot;hello&quot;, (name) =&gt; {
+    console.log(`hello 받음: ${name}`);
+    socket.emit(&quot;welcome&quot;, `${name}님, 환영합니다`);
+  });
+</code></pre>
+<p>프로젝트 폴더 맨 위(<code>chat-server</code>)에 <strong>새 파일</strong> <code>test-client.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">import { io } from &quot;socket.io-client&quot;;
+
+const socket = io(&quot;http://localhost:4000&quot;);
+
+socket.on(&quot;connect&quot;, () =&gt; {
+  console.log(`서버에 연결됨: ${socket.id}`);
+  socket.emit(&quot;hello&quot;, &quot;구르미&quot;);
+});
+
+socket.on(&quot;welcome&quot;, (message) =&gt; {
+  console.log(`서버가 보낸 말: ${message}`);
+  socket.disconnect();
+});
+
+socket.on(&quot;disconnect&quot;, (reason) =&gt; {
+  console.log(`연결 끊김: ${reason}`);
+});
+</code></pre>
+<p>서버는 첫 번째 터미널에서 켜져 있어야 합니다. <strong>터미널을 하나 더</strong> 엽니다. 터미널 패널 오른쪽 위의 <strong><code>+</code></strong> 버튼(New Terminal)을 누르면 두 번째 터미널이 생기고, 패널 오른쪽 목록에서 두 터미널을 오갈 수 있습니다. 두 번째 터미널에서 실행합니다.</p>
+<pre><code class="language-text">node test-client.ts
+</code></pre>
+<p>실행 결과 (두 번째 터미널 — 클라이언트)</p>
+<pre><code class="language-text">서버에 연결됨: f1vu3mdUadYMpSBvAAAA
+서버가 보낸 말: 구르미님, 환영합니다
+연결 끊김: io client disconnect
+</code></pre>
+<p>실행 결과 (첫 번째 터미널 — 서버)</p>
+<pre><code class="language-text">접속: f1vu3mdUadYMpSBvAAAA (처음 방식: polling)
+hello 받음: 구르미
+방식 바뀜: f1vu3mdUadYMpSBvAAAA → websocket
+접속 끊김: f1vu3mdUadYMpSBvAAAA (client namespace disconnect)
+</code></pre>
+<p><code>socket.id</code>는 실행할 때마다 다릅니다. 두 터미널의 기록을 순서대로 맞춰 보면 이렇습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>순서</th>
+<th>클라이언트 (<code>test-client.ts</code>)</th>
+<th>서버 (<code>server.ts</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>io("http://localhost:4000")</code>로 접속</td>
+<td><code>connection</code> 실행. 처음 방식은 <code>polling</code>(HTTP 롱 폴링)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>connect</code> 실행 → <code>emit("hello", "구르미")</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>3</td>
+<td>—</td>
+<td><code>on("hello")</code> 실행 → <code>emit("welcome", ...)</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>on("welcome")</code> 실행 → <code>disconnect()</code></td>
+<td>그 사이 연결이 <code>websocket</code>으로 바뀜(upgrade)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>disconnect</code> 실행 (<code>io client disconnect</code>)</td>
+<td><code>disconnect</code> 실행 (<code>client namespace disconnect</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>보내는 쪽</th>
+<th>받는 쪽</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>socket.emit("이벤트이름", 값)</code></td>
+<td><code>socket.on("이벤트이름", (값) =&gt; { ... })</code></td>
+</tr>
+<tr>
+<td>클라이언트: <code>socket.emit("hello", "구르미")</code></td>
+<td>서버: <code>socket.on("hello", (name) =&gt; { ... })</code> → <code>name</code>은 <code>"구르미"</code></td>
+</tr>
+<tr>
+<td>서버: <code>socket.emit("welcome", "구르미님, 환영합니다")</code></td>
+<td>클라이언트: <code>socket.on("welcome", (message) =&gt; { ... })</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>emit</code>으로 이름을 붙여 보내고, <code>on</code>으로 같은 이름을 기다립니다. <strong>서버와 클라이언트가 쓰는 방법이 똑같습니다.</strong></p>
+<ul>
+<li><strong>이벤트 이름은 양쪽이 정한 약속입니다.</strong> <code>"hello"</code>라고 보냈는데 서버가 <code>"helo"</code>를 기다리면 아무 일도 일어나지 않고 <strong>오류도 나지 않습니다.</strong> 5에서 TypeScript로 이 실수를 막습니다.</li>
+<li><code>connect</code> · <code>disconnect</code>는 Socket.IO가 미리 정해 둔 이벤트입니다. 내 이벤트 이름으로 쓰면 안 됩니다.</li>
+<li>6장의 <code>button.addEventListener("click", 함수)</code>와 같은 생각입니다. "이런 일이 생기면 이 함수를 실행해 줘"를 등록해 둡니다.</li>
+<li><code>polling</code> → <code>websocket</code>은 03절 5에서 본 Socket.IO의 연결 방식입니다. 어디서나 되는 HTTP 롱 폴링으로 먼저 붙고, WebSocket이 되면 바꿉니다.</li>
+</ul>
+<h3>3-1. 연결이 계속 열려 있다는 것</h3>
+<p><code>test-client.ts</code>에서 <code>socket.disconnect();</code> 줄을 지우고 저장한 뒤 다시 실행합니다.</p>
+<pre><code class="language-text">node test-client.ts
+</code></pre>
+<p>이번에는 <strong>프로그램이 끝나지 않습니다.</strong> 연결이 열려 있는 동안 Node.js는 서버가 보낼 말을 기다리며 계속 돕니다. 9장의 서버가 끝나지 않고 요청을 기다리던 것과 같습니다.</p>
+<p>이 상태에서 <strong>첫 번째 터미널</strong>(서버)을 클릭해 <code>Ctrl + C</code>로 서버를 끄고, <code>npm run dev</code>로 다시 켜 보세요. 그다음 두 번째 터미널을 봅니다.</p>
+<p>실행 결과 (두 번째 터미널 — 클라이언트)</p>
+<pre><code class="language-text">서버에 연결됨: L75mFMMq9CyqH4rdAAAA
+서버가 보낸 말: 구르미님, 환영합니다
+연결 끊김: transport close
+서버에 연결됨: lzHmH6aeEaZdx7GKAAAA
+서버가 보낸 말: 구르미님, 환영합니다
+</code></pre>
+<p>서버가 꺼지자 <code>transport close</code>(통로가 닫힘)로 끊겼고, 서버가 다시 켜지자 클라이언트가 <strong>알아서 다시 연결</strong>했습니다. 아무 코드도 쓰지 않았는데 다시 붙은 것이 Socket.IO의 <strong>자동 재연결</strong>입니다. <code>socket.id</code>가 바뀐 것도 눈여겨봅니다. 서버에게는 <strong>새 접속</strong>입니다.</p>
+<p>두 번째 터미널에서 <code>Ctrl + C</code>로 클라이언트를 끄면 서버 터미널에 <code>접속 끊김: ... (transport close)</code>가 찍힙니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>끊긴 이유 (<code>reason</code>)</th>
+<th>뜻</th>
+<th>자동 재연결</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>io client disconnect</code> (클라이언트 쪽) / <code>client namespace disconnect</code> (서버 쪽)</td>
+<td>클라이언트가 <code>socket.disconnect()</code>로 <strong>스스로</strong> 끊었다</td>
+<td>하지 않는다</td>
+</tr>
+<tr>
+<td><code>transport close</code></td>
+<td>통로가 닫혔다. 서버가 꺼졌거나, 브라우저 창을 닫았거나, 네트워크가 끊겼다</td>
+<td>클라이언트 쪽이면 한다</td>
+</tr>
+<tr>
+<td><code>ping timeout</code></td>
+<td>일정 시간 동안 "살아 있다"는 신호가 오가지 않았다</td>
+<td>한다</td>
+</tr>
+</tbody>
+</table></div>
+<p>확인했으면 <code>socket.disconnect();</code> 줄을 되돌려 놓습니다.</p>
+<p>출처: <a href="https://socket.io/docs/v4/server-socket-instance/">Socket.IO 문서 — The Socket instance (server-side) · disconnect</a>, <a href="https://socket.io/docs/v4/client-socket-instance/">Socket.IO 문서 — The Socket instance (client-side) · disconnect</a></p>
+<hr />
+<h2>4. 채팅의 약속 정하기 — 메시지 모양과 이벤트 타입</h2>
+<p>본격적으로 채팅을 만들기 전에 <strong>무엇을 주고받을지</strong> 먼저 정합니다. 9장에서 <code>Memo</code> interface를 먼저 정한 것과 같습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>누가 → 누구</th>
+<th>이벤트 이름</th>
+<th>보내는 값</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>클라이언트 → 서버</td>
+<td><code>join</code></td>
+<td>방 이름, 닉네임</td>
+<td>"이 이름으로 이 방에 들어갈게요"</td>
+</tr>
+<tr>
+<td>클라이언트 → 서버</td>
+<td><code>message</code></td>
+<td>글자</td>
+<td>"이 말을 방에 보내 주세요"</td>
+</tr>
+<tr>
+<td>서버 → 클라이언트</td>
+<td><code>message</code></td>
+<td>메시지 객체(<code>ChatMessage</code>)</td>
+<td>"이 방에 이런 말이 올라왔어요"</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>src</code> 안에 <code>types.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">// 채팅 메시지 한 개의 모양
+export interface ChatMessage {
+  id: string;
+  room: string;
+  nickname: string;
+  text: string;
+  type: &quot;chat&quot; | &quot;system&quot;;   // 사람이 쓴 말 | 입장 · 퇴장 안내
+  createdAt: string;
+}
+
+// 서버 → 클라이언트로 보내는 이벤트
+export interface ServerToClientEvents {
+  message: (message: ChatMessage) =&gt; void;
+}
+
+// 클라이언트 → 서버로 보내는 이벤트
+export interface ClientToServerEvents {
+  join: (room: string, nickname: string) =&gt; void;
+  message: (text: string) =&gt; void;
+}
+
+// 서버끼리 주고받는 이벤트 (이 장에서는 쓰지 않는다)
+export interface InterServerEvents {}
+
+// 접속 한 개마다 서버가 기억할 값 (socket.data)
+export interface SocketData {
+  room: string;
+  nickname: string;
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>이름</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ChatMessage</code></td>
+<td>서버가 보내는 메시지 한 개의 모양. 9장 <code>Memo</code>처럼 <code>id</code>와 <code>createdAt</code>(시각 글자)은 <strong>서버가 정한다</strong></td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>9장 04절의 <strong>리터럴 유니온</strong>. <code>"chat"</code>(사람이 쓴 말) 또는 <code>"system"</code>("구르미님이 들어왔습니다" 같은 안내) 둘 중 하나만 된다</td>
+</tr>
+<tr>
+<td><code>ServerToClientEvents</code></td>
+<td>서버가 <strong>보내는</strong> 이벤트 목록. 속성 이름 = 이벤트 이름, 함수 모양 = 보내는 값</td>
+</tr>
+<tr>
+<td><code>ClientToServerEvents</code></td>
+<td>클라이언트가 보내서 서버가 <strong>받는</strong> 이벤트 목록</td>
+</tr>
+<tr>
+<td><code>InterServerEvents</code></td>
+<td>서버를 여러 대 띄울 때 서버끼리 쓰는 이벤트. 비워 둔다</td>
+</tr>
+<tr>
+<td><code>SocketData</code></td>
+<td><code>socket.data</code>에 담아 둘 값의 모양</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>message: (message: ChatMessage) =&gt; void</code>는 "<code>message</code>라는 이벤트는 <code>ChatMessage</code> 하나를 들고 간다"는 뜻입니다. 함수 모양으로 적는 이유는 받는 쪽이 <code>socket.on("message", (message) =&gt; { ... })</code>처럼 <strong>함수로 받기</strong> 때문입니다. <code>void</code>는 "돌려주는 값이 없다"는 뜻입니다.</p>
+<div class="box core">
+<p><strong>메시지 모양을 정할 때 16장을 생각해 둡니다.</strong> <code>id</code>, <code>room</code>, <code>nickname</code>, <code>text</code>, <code>createdAt</code>은 나중에 채팅 기록을 DB에 저장하게 되면 테이블의 열이 될 이름들입니다. 처음부터 9장 · 11장의 API 응답처럼 <strong><code>id</code>와 시각을 함께</strong> 보내 두면, 저장하는 곳이 Spring으로 바뀌어도 화면 코드는 그대로 쓸 수 있습니다.</p>
+</div>
+<p>출처: <a href="https://socket.io/docs/v4/typescript/">Socket.IO 문서 — TypeScript</a></p>
+<hr />
+<h2>5. 채팅방 서버 — 방에 들어가고, 방에 보내기</h2>
+<p><code>src/server.ts</code>를 <strong>통째로</strong> 아래로 바꿉니다. 3의 <code>hello</code> 이벤트는 이제 쓰지 않습니다. <code>test-client.ts</code>도 더 이상 쓰지 않으니 탐색기에서 지웁니다.</p>
+<pre><code class="language-ts">import express from &quot;express&quot;;
+import { createServer } from &quot;node:http&quot;;
+import { randomUUID } from &quot;node:crypto&quot;;
+import { Server } from &quot;socket.io&quot;;
+import type {
+  ChatMessage,
+  ClientToServerEvents,
+  InterServerEvents,
+  ServerToClientEvents,
+  SocketData,
+} from &quot;./types.ts&quot;;
+
+const app = express();
+const httpServer = createServer(app);
+const io = new Server&lt;ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData&gt;(httpServer);
+const PORT = 4000;
+
+// 메시지 객체 하나를 만든다
+function createMessage(room: string, nickname: string, text: string, type: ChatMessage[&quot;type&quot;]): ChatMessage {
+  return {
+    id: randomUUID(),
+    room,
+    nickname,
+    text,
+    type,
+    createdAt: new Date().toISOString(),
+  };
+}
+
+app.get(&quot;/&quot;, (req, res) =&gt; {
+  res.send(&quot;채팅 서버가 동작 중입니다&quot;);
+});
+
+io.on(&quot;connection&quot;, (socket) =&gt; {
+  console.log(`접속: ${socket.id}`);
+
+  // ① 방에 들어가기
+  socket.on(&quot;join&quot;, (room, nickname) =&gt; {
+    const oldRoom = socket.data.room;
+    if (oldRoom) {
+      socket.leave(oldRoom);   // 있던 방에서 나간다
+      io.to(oldRoom).emit(&quot;message&quot;, createMessage(oldRoom, &quot;&quot;, `${socket.data.nickname}님이 나갔습니다`, &quot;system&quot;));
+    }
+
+    socket.join(room);
+    socket.data.room = room;
+    socket.data.nickname = nickname;
+    console.log(`입장: ${nickname} → ${room}`);
+    io.to(room).emit(&quot;message&quot;, createMessage(room, &quot;&quot;, `${nickname}님이 들어왔습니다`, &quot;system&quot;));
+  });
+
+  // ② 채팅 메시지
+  socket.on(&quot;message&quot;, (text) =&gt; {
+    const { room, nickname } = socket.data;
+    if (!room || text.trim() === &quot;&quot;) {
+      return;
+    }
+    io.to(room).emit(&quot;message&quot;, createMessage(room, nickname, text.trim(), &quot;chat&quot;));
+  });
+
+  // ③ 연결이 끊기면 같은 방에 알린다
+  socket.on(&quot;disconnect&quot;, (reason) =&gt; {
+    console.log(`접속 끊김: ${socket.id} (${reason})`);
+    const { room, nickname } = socket.data;
+    if (room) {
+      io.to(room).emit(&quot;message&quot;, createMessage(room, &quot;&quot;, `${nickname}님이 나갔습니다`, &quot;system&quot;));
+    }
+  });
+});
+
+httpServer.listen(PORT, () =&gt; {
+  console.log(`채팅 서버 실행 중: http://localhost:${PORT}`);
+});
+</code></pre>
+<h3>5-1. 타입을 붙인 서버</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new Server&lt;ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData&gt;(...)</code></td>
+<td>9장 04절의 <strong>제네릭</strong>. 4에서 정한 약속 네 개를 서버에 알려 준다. <strong>순서</strong>가 정해져 있다(받는 것, 보내는 것, 서버끼리, data)</td>
+</tr>
+<tr>
+<td><code>socket.on("join", (room, nickname) =&gt; ...)</code></td>
+<td>타입 덕분에 <code>room</code>과 <code>nickname</code>이 <code>string</code>으로 <strong>추론</strong>된다. VS Code에서 마우스를 올려 확인한다</td>
+</tr>
+<tr>
+<td><code>import type { ... } from "./types.ts"</code></td>
+<td>타입만 가져오므로 <code>import type</code>, 경로는 <code>.ts</code>까지(9장 05절 6)</td>
+</tr>
+<tr>
+<td><code>randomUUID()</code></td>
+<td>Node.js에 들어 있는 <code>node:crypto</code>의 함수. 겹치지 않는 긴 글자 번호를 만든다. 메시지 <code>id</code>로 쓴다</td>
+</tr>
+<tr>
+<td><code>ChatMessage["type"]</code></td>
+<td><code>ChatMessage</code>의 <code>type</code> 칸의 타입. 곧 <code>"chat"</code> 또는 <code>"system"</code></td>
+</tr>
+<tr>
+<td><code>new Date().toISOString()</code></td>
+<td>지금 시각을 <code>"2026-10-17T09:47:12.345Z"</code> 모양 글자로(8장 08절)</td>
+</tr>
+</tbody>
+</table></div>
+<p>타입이 하는 일을 확인해 봅니다. ② 의 마지막 줄에서 이벤트 이름을 일부러 <code>"mesage"</code>(s 하나 빠짐)로 바꾸고 <code>npx tsc</code>를 실행합니다.</p>
+<p>실행 결과</p>
+<pre><code class="language-text">src/server.ts:58:22 - error TS2345: Argument of type '&quot;mesage&quot;' is not assignable to parameter of type '&quot;message&quot;'.
+
+58     io.to(room).emit(&quot;mesage&quot;, createMessage(room, nickname, text.trim(), &quot;chat&quot;));
+                        ~~~~~~~~
+
+
+Found 1 error in src/server.ts:58
+</code></pre>
+<p><code>ServerToClientEvents</code>에 없는 이름이라고 알려 줍니다. 타입을 붙이지 않았다면 이 코드는 <strong>아무 오류 없이 실행되고</strong>, 클라이언트는 <code>"message"</code>를 기다리니 <strong>메시지가 그냥 안 옵니다.</strong> 원인을 찾기 가장 어려운 실수를 타입이 미리 막아 줍니다. 확인했으면 <code>"message"</code>로 되돌립니다.</p>
+<h3>5-2. 방에 넣고, 방에 보내기</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>socket.join(room)</code></td>
+<td>이 접속을 <code>room</code> 방에 넣는다. 방이 없으면 새로 생긴다</td>
+</tr>
+<tr>
+<td><code>socket.leave(oldRoom)</code></td>
+<td>있던 방에서 뺀다. 방을 옮길 때 쓴다</td>
+</tr>
+<tr>
+<td><code>io.to(room).emit("message", ...)</code></td>
+<td><strong>그 방에 있는 모든 접속</strong>에 보낸다. 보낸 사람 자신도 받는다</td>
+</tr>
+<tr>
+<td><code>socket.data.room</code> · <code>socket.data.nickname</code></td>
+<td>이 접속이 어느 방에 누구로 들어왔는지 <strong>기억해 둔다</strong>. <code>message</code>를 받을 때 꺼내 쓴다</td>
+</tr>
+<tr>
+<td><code>const { room, nickname } = socket.data;</code></td>
+<td>5장의 구조 분해로 두 값을 꺼낸다</td>
+</tr>
+<tr>
+<td><code>!room</code>이면 <code>return</code></td>
+<td>아직 방에 안 들어온 접속이 보낸 말은 무시한다</td>
+</tr>
+<tr>
+<td><code>createMessage(room, "", "...님이 들어왔습니다", "system")</code></td>
+<td>안내 메시지. 말한 사람이 없으므로 <code>nickname</code>은 빈 글자 <code>""</code></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>비유하면 <strong>방은 단체 대화방의 이름표</strong>입니다. 서버는 "자유방" 이름표가 붙은 사람들에게만 확성기를 대고 말합니다(<code>io.to("자유").emit</code>). 이름표는 서버만 가지고 있고, 클라이언트는 자기가 어느 방에 있는지 서버에게 물어볼 수 없습니다. 그래서 <code>socket.data.room</code>에 따로 적어 둡니다.</p>
+</blockquote>
+<div class="box core">
+<p><strong>연결이 끊기면 그 접속은 들어가 있던 방에서 저절로 빠집니다.</strong> 그래서 ③ <code>disconnect</code>에서는 <code>socket.leave</code>를 부를 필요가 없습니다. 다만 "누가 나갔다"는 안내는 우리가 보내야 합니다. 이때 접속은 이미 방에서 빠졌으므로 <code>io.to(room)</code>으로 <strong>남은 사람들에게</strong> 보냅니다. 방 이름은 <code>socket.data.room</code>에 적어 둔 것을 씁니다.</p>
+</div>
+<p>저장하면 서버가 다시 켜집니다. <code>npx tsc</code>로 오류가 없는지 확인합니다. 아무것도 나오지 않으면 통과입니다.</p>
+<p>출처: <a href="https://socket.io/docs/v4/rooms/">Socket.IO 문서 — Rooms</a></p>
+<hr />
+<h2>6. 세 사람이 접속한 것처럼 시험하기</h2>
+<p>브라우저 창 세 개 대신, 접속 세 개를 만드는 스크립트로 시험합니다. 프로젝트 폴더 맨 위에 <code>test-chat.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">import { io } from &quot;socket.io-client&quot;;
+import type { Socket } from &quot;socket.io-client&quot;;
+import type { ClientToServerEvents, ServerToClientEvents } from &quot;./src/types.ts&quot;;
+
+type ChatSocket = Socket&lt;ServerToClientEvents, ClientToServerEvents&gt;;
+
+// 접속 하나를 만들고, 받은 메시지를 &quot;[이름 화면]&quot;과 함께 찍는다
+function connect(name: string): ChatSocket {
+  const socket: ChatSocket = io(&quot;http://localhost:4000&quot;);
+  socket.on(&quot;message&quot;, (message) =&gt; {
+    if (message.type === &quot;system&quot;) {
+      console.log(`[${name} 화면] (${message.room}방) ${message.text}`);
+    } else {
+      console.log(`[${name} 화면] (${message.room}방) ${message.nickname}: ${message.text}`);
+    }
+  });
+  return socket;
+}
+
+function wait(ms: number) {
+  return new Promise((resolve) =&gt; setTimeout(resolve, ms));
+}
+
+const goorm = connect(&quot;구르미&quot;);
+const jieun = connect(&quot;지은&quot;);
+const hyunwoo = connect(&quot;현우&quot;);
+await wait(500);
+
+goorm.emit(&quot;join&quot;, &quot;자유&quot;, &quot;구르미&quot;);
+await wait(200);
+jieun.emit(&quot;join&quot;, &quot;자유&quot;, &quot;지은&quot;);
+await wait(200);
+hyunwoo.emit(&quot;join&quot;, &quot;공부&quot;, &quot;현우&quot;);
+await wait(200);
+
+goorm.emit(&quot;message&quot;, &quot;안녕하세요!&quot;);
+await wait(200);
+hyunwoo.emit(&quot;message&quot;, &quot;공부방에는 저 혼자인가요?&quot;);
+await wait(200);
+
+jieun.disconnect();
+await wait(200);
+
+goorm.disconnect();
+hyunwoo.disconnect();
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Socket&lt;ServerToClientEvents, ClientToServerEvents&gt;</code></td>
+<td>클라이언트 쪽 타입. 서버와 <strong>순서가 반대</strong>다(받는 것이 <code>ServerToClientEvents</code>). 공식 문서도 "types are reversed"라고 적어 둔다</td>
+</tr>
+<tr>
+<td><code>"./src/types.ts"</code></td>
+<td>서버와 <strong>같은 타입 파일</strong>을 쓴다. 한쪽 약속을 바꾸면 다른 쪽에서 바로 오류가 보인다</td>
+</tr>
+<tr>
+<td><code>wait(ms)</code></td>
+<td>7장 실습에서 만든 기다리기 함수. 서버가 처리할 시간을 조금씩 준다</td>
+</tr>
+<tr>
+<td>맨 바깥의 <code>await</code></td>
+<td>모듈 파일 맨 바깥에서는 <code>async</code> 없이 <code>await</code>를 쓸 수 있다(9장 10절)</td>
+</tr>
+</tbody>
+</table></div>
+<p>두 번째 터미널에서 실행합니다.</p>
+<pre><code class="language-text">node test-chat.ts
+</code></pre>
+<p>실행 결과 (두 번째 터미널)</p>
+<pre><code class="language-text">[구르미 화면] (자유방) 구르미님이 들어왔습니다
+[구르미 화면] (자유방) 지은님이 들어왔습니다
+[지은 화면] (자유방) 지은님이 들어왔습니다
+[현우 화면] (공부방) 현우님이 들어왔습니다
+[구르미 화면] (자유방) 구르미: 안녕하세요!
+[지은 화면] (자유방) 구르미: 안녕하세요!
+[현우 화면] (공부방) 현우: 공부방에는 저 혼자인가요?
+[구르미 화면] (자유방) 지은님이 나갔습니다
+</code></pre>
+<p>실행 결과 (첫 번째 터미널 — 서버)</p>
+<pre><code class="language-text">접속: C0yQeMPDV6mRzvXGAAAB
+접속: Fggw0eVGvgIF8PYaAAAC
+접속: ugnJQ30XzSNVJEAfAAAD
+입장: 구르미 → 자유
+입장: 지은 → 자유
+입장: 현우 → 공부
+접속 끊김: Fggw0eVGvgIF8PYaAAAC (client namespace disconnect)
+접속 끊김: C0yQeMPDV6mRzvXGAAAB (client namespace disconnect)
+접속 끊김: ugnJQ30XzSNVJEAfAAAD (client namespace disconnect)
+</code></pre>
+<p><strong>실행하기 전에 짐작해 보고</strong>, 결과와 맞춰 봅니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>결과 줄</th>
+<th>왜 이렇게 나왔나</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>구르미 화면에 <code>지은님이 들어왔습니다</code>가 있다</td>
+<td>지은이 <code>join</code>하자 서버가 <strong>자유방 모두</strong>(구르미 · 지은)에게 보냈다</td>
+</tr>
+<tr>
+<td>지은 화면에는 <code>구르미님이 들어왔습니다</code>가 없다</td>
+<td>그 안내는 지은이 들어오기 <strong>전에</strong> 보낸 것이다. 지난 메시지는 다시 오지 않는다(05절 10에서 지난 채팅을 다시 받는 법을 본다)</td>
+</tr>
+<tr>
+<td>현우 화면에는 자유방 말이 하나도 없다</td>
+<td>현우는 <strong>공부방</strong>에만 있다. <code>io.to("자유")</code>는 자유방에만 보낸다</td>
+</tr>
+<tr>
+<td>구르미 · 지은 화면에 <code>구르미: 안녕하세요!</code>가 둘 다 있다</td>
+<td><code>io.to(room)</code>은 보낸 사람 자신에게도 보낸다</td>
+</tr>
+<tr>
+<td><code>지은님이 나갔습니다</code>는 구르미 화면에만 있다</td>
+<td>지은은 이미 끊겼고, 남은 자유방 사람은 구르미뿐이다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>7. 누구에게 보낼까 — emit 대상 정리</h2>
+<p>Socket.IO는 받을 사람을 고르는 방법이 여러 가지입니다. 채팅에서 자주 쓰는 다섯 가지입니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>받는 사람</th>
+<th>채팅에서 쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>socket.emit(...)</code></td>
+<td>이 접속 <strong>한 명</strong>에게만</td>
+<td>나에게만 알려 주기 (예: 들어온 사람에게만 "환영합니다")</td>
+</tr>
+<tr>
+<td><code>io.emit(...)</code></td>
+<td>서버에 접속한 <strong>모두</strong>에게</td>
+<td>전체 공지 (06절)</td>
+</tr>
+<tr>
+<td><code>socket.broadcast.emit(...)</code></td>
+<td><strong>나만 빼고</strong> 모두에게</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>io.to(room).emit(...)</code></td>
+<td>그 방의 <strong>모두</strong>에게 (나 포함)</td>
+<td>채팅 메시지, 입장 · 퇴장 안내</td>
+</tr>
+<tr>
+<td><code>socket.to(room).emit(...)</code></td>
+<td>그 방에서 <strong>나만 빼고</strong></td>
+<td>"구르미님이 입력 중..." (08절 문제 3)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong><code>io</code>로 시작하면 "모두", <code>socket</code>으로 시작하면 "나를 기준으로".</strong> <code>io.to(room)</code>은 나를 포함하고, <code>socket.to(room)</code>은 나를 뺍니다. 채팅 메시지를 <code>socket.to(room)</code>으로 보내면 내가 보낸 말이 <strong>내 화면에는 안 나옵니다.</strong> 이 과정의 채팅은 서버가 정한 <code>id</code> · 시각이 붙은 메시지를 모두가 똑같이 받도록 <code>io.to(room)</code>으로 보냅니다.</p>
+</div>
+<p>출처: <a href="https://socket.io/docs/v4/emit-cheatsheet/">Socket.IO 문서 — Emit cheatsheet</a>, <a href="https://socket.io/docs/v4/broadcasting-events/">Socket.IO 문서 — Broadcasting events</a></p>
+<hr />
+<h2>8. 들어온 값은 서버에서 확인한다</h2>
+<p>타입은 <strong>내가 쓴 코드</strong>의 실수를 막아 줍니다. 그런데 서버에 접속하는 것은 내 코드만이 아닙니다. 타입을 모르는 프로그램이 이상한 값을 보내면 어떻게 될까요? <code>test-bad.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">import { io } from &quot;socket.io-client&quot;;
+
+// 일부러 이상한 값을 보내는 접속 (이벤트 타입을 붙이지 않았다)
+const socket = io(&quot;http://localhost:4000&quot;);
+socket.emit(&quot;join&quot;, &quot;자유&quot;, &quot;장난꾸러기&quot;);
+socket.emit(&quot;message&quot;, 12345);   // 글자가 아니라 숫자를 보낸다
+
+setTimeout(() =&gt; socket.disconnect(), 1000);
+</code></pre>
+<pre><code class="language-text">node test-bad.ts
+</code></pre>
+<p>실행 결과 (첫 번째 터미널 — 서버, 중요한 부분만)</p>
+<pre><code class="language-text">접속: 10sJJmJEIrNzJWztAAAA
+입장: 장난꾸러기 → 자유
+file:///C:/workspace/chat-server/src/server.ts:55
+    if (!room || text.trim() === &quot;&quot;) {
+                      ^
+
+TypeError: text.trim is not a function
+    at Socket.&lt;anonymous&gt; (file:///C:/workspace/chat-server/src/server.ts:55:23)
+
+Node.js v24.22.0
+Failed running 'src/server.ts'. Waiting for file changes before restarting...
+</code></pre>
+<p><strong>서버가 통째로 멈췄습니다.</strong> 숫자 <code>12345</code>에는 <code>trim()</code>이 없어서 오류가 났고, 이 오류를 받아 주는 곳이 없어 Node.js 프로그램이 끝났습니다. 이 순간 접속해 있던 <strong>모든 사람의 채팅이 끊깁니다.</strong> 9장 Express 5는 핸들러의 오류를 에러 처리 미들웨어로 넘겨 주었지만, Socket.IO의 <code>socket.on</code> 안에서 난 오류는 그렇지 않습니다.</p>
+<p><code>socket.on("message", (text) =&gt; ...)</code>의 <code>text</code>가 <code>string</code>이라는 것은 <strong>우리의 약속일 뿐</strong>이고, 실행할 때 Node.js는 타입을 지우고 실행하므로(9장 05절) 아무것도 검사하지 않습니다. 9장 10절의 <code>req.body</code>처럼, 밖에서 들어온 값은 <strong><code>typeof</code>로 직접 확인</strong>합니다. <code>server.ts</code>의 ①과 ②를 아래처럼 고칩니다.</p>
+<pre><code class="language-ts">  // ① 방에 들어가기
+  socket.on(&quot;join&quot;, (room, nickname) =&gt; {
+    if (typeof room !== &quot;string&quot; || typeof nickname !== &quot;string&quot; || room === &quot;&quot; || nickname.trim() === &quot;&quot;) {
+      return;   // 이상한 값은 무시한다
+    }
+
+    const oldRoom = socket.data.room;
+    if (oldRoom) {
+      socket.leave(oldRoom);   // 있던 방에서 나간다
+      io.to(oldRoom).emit(&quot;message&quot;, createMessage(oldRoom, &quot;&quot;, `${socket.data.nickname}님이 나갔습니다`, &quot;system&quot;));
+    }
+
+    socket.join(room);
+    socket.data.room = room;
+    socket.data.nickname = nickname.trim();
+    console.log(`입장: ${socket.data.nickname} → ${room}`);
+    io.to(room).emit(&quot;message&quot;, createMessage(room, &quot;&quot;, `${socket.data.nickname}님이 들어왔습니다`, &quot;system&quot;));
+  });
+
+  // ② 채팅 메시지
+  socket.on(&quot;message&quot;, (text) =&gt; {
+    const { room, nickname } = socket.data;
+    if (!room || typeof text !== &quot;string&quot; || text.trim() === &quot;&quot;) {
+      return;   // 방에 안 들어갔거나, 글자가 아니거나, 빈칸이면 무시
+    }
+    io.to(room).emit(&quot;message&quot;, createMessage(room, nickname, text.trim(), &quot;chat&quot;));
+  });
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>바뀐 곳</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>join</code>의 맨 앞 <code>if (typeof ... ) return;</code></td>
+<td>방 이름 · 닉네임이 글자가 아니거나 비었으면 무시한다</td>
+</tr>
+<tr>
+<td><code>socket.data.nickname = nickname.trim();</code></td>
+<td>앞뒤 빈칸을 지운 닉네임을 기억하고, 안내 문장에도 그것을 쓴다</td>
+</tr>
+<tr>
+<td><code>message</code>의 <code>typeof text !== "string"</code></td>
+<td>글자가 아니면 <code>trim()</code>을 부르기 <strong>전에</strong> 돌아간다. "또는" 연산자는 앞 조건이 참이면 거기서 결과가 정해져 뒤 조건은 실행하지 않는다</td>
+</tr>
+</tbody>
+</table></div>
+<p>저장하면 서버가 다시 켜집니다(<code>Waiting for file changes</code>였던 서버도 파일을 저장하면 다시 켜집니다). <code>node test-bad.ts</code>를 다시 실행합니다.</p>
+<p>실행 결과 (첫 번째 터미널 — 서버)</p>
+<pre><code class="language-text">접속: 9yvg_IUPv-KddL97AAAA
+입장: 장난꾸러기 → 자유
+접속 끊김: 9yvg_IUPv-KddL97AAAA (client namespace disconnect)
+</code></pre>
+<p>이상한 메시지는 조용히 무시되고 서버는 그대로 돕니다. <code>node test-chat.ts</code>를 다시 실행해 6과 같은 결과가 나오는지도 확인합니다.</p>
+<div class="box core">
+<p><strong>타입은 내 코드를 지키고, <code>typeof</code> 검사는 서버를 지킵니다.</strong> Socket.IO 공식 문서도 TypeScript 타입이 "입력값 검증을 대신하지 않는다(never trust user input)"고 적어 둡니다. 클라이언트가 보내는 모든 이벤트의 값은 서버에서 한 번 확인합니다.</p>
+</div>
+<hr />
+<h2>9. 일반 WebSocket으로 접속하면?</h2>
+<p>03절 5에서 "Socket.IO 서버에는 일반 WebSocket으로 접속할 수 없다"고 했습니다. 직접 확인합니다. Node.js 24에는 브라우저와 같은 <code>WebSocket</code>이 들어 있어서 설치 없이 쓸 수 있습니다. <code>ws-test.ts</code>를 만듭니다.</p>
+<pre><code class="language-ts">// Node.js 24에 들어 있는 WebSocket(브라우저와 같은 것)으로 접속해 본다
+const ws = new WebSocket(&quot;ws://localhost:4000&quot;);
+
+ws.addEventListener(&quot;open&quot;, () =&gt; {
+  console.log(&quot;연결됨&quot;);
+  ws.send(&quot;안녕하세요&quot;);
+});
+
+ws.addEventListener(&quot;message&quot;, (event) =&gt; {
+  console.log(`받음: ${event.data}`);
+});
+
+ws.addEventListener(&quot;error&quot;, () =&gt; {
+  console.log(&quot;오류: 연결하지 못했습니다&quot;);
+});
+
+ws.addEventListener(&quot;close&quot;, (event) =&gt; {
+  console.log(`닫힘: ${event.code}`);
+});
+</code></pre>
+<pre><code class="language-text">node ws-test.ts
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">오류: 연결하지 못했습니다
+닫힘: 1006
+</code></pre>
+<p>연결조차 되지 않았습니다. 닫힘 코드는 Node.js 버전에 따라 <code>1002</code>로 나오기도 합니다. 둘 다 "정상적으로 닫힌 것이 아니다"라는 뜻입니다. 이번에는 첫 줄의 주소를 Socket.IO가 쓰는 주소로 바꿔 봅니다. 03절 3의 요청 주소와 같습니다.</p>
+<pre><code class="language-ts">const ws = new WebSocket(&quot;ws://localhost:4000/socket.io/?EIO=4&amp;transport=websocket&quot;);
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">연결됨
+받음: 0{&quot;sid&quot;:&quot;ky4mYgpXyx_TLgFgAAAE&quot;,&quot;upgrades&quot;:[],&quot;pingInterval&quot;:25000,&quot;pingTimeout&quot;:20000,&quot;maxPayload&quot;:1000000}
+닫힘: 1005
+</code></pre>
+<p>이번에는 WebSocket 통로까지는 열렸습니다. 그런데 서버가 보낸 첫 메시지가 <code>0{...}</code>처럼 앞에 <strong>숫자 표시</strong>가 붙은 Socket.IO만의 모양이고, 우리가 보낸 평범한 글자 <code>안녕하세요</code>는 그 약속에 맞지 않아 서버가 <strong>연결을 끊었습니다.</strong> 서버 터미널에도 <code>접속:</code> 줄이 찍히지 않습니다. Socket.IO의 <code>connection</code>은 Socket.IO 약속대로 인사한 클라이언트에게만 일어나기 때문입니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>주소</th>
+<th>결과</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ws://localhost:4000</code></td>
+<td>연결 실패 (<code>1006</code> 또는 <code>1002</code>)</td>
+<td>Socket.IO는 <code>/socket.io/</code> 주소에서만 WebSocket을 받는다</td>
+</tr>
+<tr>
+<td><code>ws://localhost:4000/socket.io/?EIO=4&amp;transport=websocket</code></td>
+<td>열렸다가 끊김 (<code>1005</code>)</td>
+<td>통로는 WebSocket이지만, 주고받는 글자의 약속이 Socket.IO만의 것이다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>Socket.IO 서버의 상대는 <code>socket.io-client</code>입니다.</strong> 브라우저(05절 React)든 Node.js(이 절의 테스트)든 <code>socket.io-client</code>로 접속합니다. 반대로 "WebSocket 서버 주소"만 알려 주는 외부 서비스에 접속할 때는 <code>socket.io-client</code>가 아니라 <code>new WebSocket(...)</code>을 씁니다.</p>
+</div>
+<p>확인했으면 <code>ws-test.ts</code>와 <code>test-bad.ts</code>를 지웁니다. <code>test-chat.ts</code>는 남겨 두고 서버를 고칠 때마다 다시 실행해 봅니다.</p>
+<p>출처: <a href="https://socket.io/docs/v4/">Socket.IO 문서 — Introduction (What Socket.IO is not)</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API">MDN — WebSocket API</a></p>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>Express 앱을 <code>createServer(app)</code>으로 HTTP 서버에 넣고, 그 서버에 <code>new Server(httpServer)</code>로 Socket.IO를 붙인다. 열 때는 <code>httpServer.listen(4000)</code>.</li>
+<li><code>io.on("connection", (socket) =&gt; { ... })</code>은 접속마다 실행된다. <code>socket.on("disconnect", (reason) =&gt; ...)</code>로 끊김을 안다.</li>
+<li><code>emit("이름", 값)</code>으로 보내고 <code>on("이름", (값) =&gt; ...)</code>으로 받는다. 서버와 클라이언트가 같은 방법을 쓴다.</li>
+<li><code>socket.join(room)</code>으로 방에 넣고 <code>io.to(room).emit(...)</code>으로 그 방 모두에게 보낸다. 누가 어느 방인지는 <code>socket.data</code>에 적어 둔다.</li>
+<li>이벤트 약속은 <code>ServerToClientEvents</code> · <code>ClientToServerEvents</code> interface로 정하고 <code>new Server&lt;...&gt;</code>에 넘긴다. 이벤트 이름 오타를 <code>tsc</code>가 잡는다.</li>
+<li>타입은 실행할 때 검사되지 않는다. 클라이언트가 보낸 값은 <code>typeof</code>로 확인한다. <code>socket.on</code> 안의 오류는 서버 전체를 멈춘다.</li>
+<li>서버 확인은 <code>socket.io-client</code>로 만든 테스트 스크립트를 <code>node 파일.ts</code>로 실행해서 한다. 일반 WebSocket으로는 Socket.IO 서버와 이야기할 수 없다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="03_HTTP와-WebSocket의-차이.html"><span class="lbl">← 이전 절</span>HTTP와 WebSocket의 차이 — 묻고 답하기 vs 열어 둔 통로</a><a class="nxt" href="05_React-화면과-연결하기.html"><span class="lbl">다음 절 →</span>React 화면과 연결하기</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

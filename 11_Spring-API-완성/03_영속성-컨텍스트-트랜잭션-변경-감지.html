@@ -1,0 +1,336 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영속성 컨텍스트, 트랜잭션, 변경 감지 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="02_용어-정리.html" data-next="04_페이징과-정렬.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">11장 · Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</span><span class="meta">3 / 9</span><span class="nav-btns"><a class="btn" href="02_용어-정리.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="04_페이징과-정렬.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>11장 · Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</b><a class="" href="01_이-장에서-배우는-것.html">10장의 게시판 API를 쓸 수 있는 API로 다듬는다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="cur" href="03_영속성-컨텍스트-트랜잭션-변경-감지.html">영속성 컨텍스트, 트랜잭션, 변경 감지</a><a class="" href="04_페이징과-정렬.html">페이징과 정렬 — 목록을 쪽으로 나눠 보내기</a><a class="" href="05_입력-검증과-전역-예외-처리.html">DTO 입력 검증(@Valid)과 전역 예외 처리</a><a class="" href="06_Swagger로-API-문서-만들기.html">Swagger(springdoc-openapi)로 API 문서 만들기</a><a class="" href="07_Spring-테스트-맛보기.html">Spring 테스트 맛보기 — @SpringBootTest로 API 하나 확인</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수</a></div><div class="md"><p class="chapter-name">11장. Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</p><h1>영속성 컨텍스트, 트랜잭션, 변경 감지</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 30분</span><span><b>개념 지도</b>03 영속성 컨텍스트</span></div><h2>한 줄 요약</h2>
+<p>10장 07절의 글 수정 코드에는 <code>save()</code>가 없는데도 DB가 바뀌었습니다. 그 이유가 <strong>영속성 컨텍스트</strong>입니다. JPA는 트랜잭션 동안 찾은 Entity를 보관함에 넣고 <strong>처음 값을 복사</strong>해 둡니다. 트랜잭션이 끝날 때 처음 값과 지금 값을 비교해 <strong>바뀐 것만 <code>UPDATE</code></strong>를 보냅니다(변경 감지). 이 절에서는 <code>PostService</code>에 출력 줄을 잠깐 넣고 실행 기록을 읽어, 이 일이 <strong>언제</strong> 일어나는지 직접 확인합니다.</p>
+<blockquote>
+<p>10장 06절 6에서 "변경 감지가 어떻게 동작하는지(영속성 컨텍스트)는 11장 03절에서 자세히 봅니다"라고 한 내용입니다. 수정 코드는 10장 그대로 변경 감지를 씁니다. 이 절에서는 <strong>코드를 바꾸지 않고 원리를 확인</strong>하고, 실험이 끝나면 되돌립니다.</p>
+</blockquote>
+<hr />
+<h2>1. 그림으로 먼저 보기</h2>
+<figure class="figure">
+<p><img alt="초록 점선 상자 트랜잭션 안에 네 단계가 왼쪽에서 오른쪽으로 있다. ① 시작: 메서드에 들어가면 트랜잭션과 보관함이 함께 열린다. ② 찾기: getPost(3)이 DB에서 읽어 보관함에 넣고 처음 값도 복사한다. 파란 화살표 select가 오른쪽 PostgreSQL로 간다. ③ 값 바꾸기: post.update가 객체의 값만 바꾸고 SQL은 없다. ④ 끝 commit: 처음 값과 지금 값을 비교해 다르면 UPDATE를 보내고 확정한다. 아래 보라 상자 영속성 컨텍스트에는 단계별 보관함 모습이 있다. ①은 비어 있고, ②는 Post 3번 지금 값 React 복습, 처음 값 React 복습, ③은 지금 값이 주황 글씨 React 복습 (고침)으로 바뀌고 처음 값은 그대로, ④는 비교 결과 다르다면 UPDATE, 같다면 SQL 없음, 그리고 보관함은 닫힌다. ④에서 주황 화살표 update가 DB로 간다. 맨 아래 검은 상자는 Run 창 기록으로, update 시작, select SQL, 찾았다, 값을 바꿨다, 마지막에 update SQL이 메서드가 끝난 뒤에 찍힌다" src="img/persistence_context.svg" /></p>
+<figcaption>SQL은 두 번 나갑니다. ②에서 읽을 때 한 번, ④에서 트랜잭션이 끝날 때 한 번. ③에서 값을 바꾸는 순간에는 아무 SQL도 나가지 않습니다.</figcaption>
+</figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>보관함(영속성 컨텍스트)에서 일어나는 일</th>
+<th>SQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 시작</td>
+<td><code>@Transactional</code> 메서드에 들어가면 트랜잭션과 보관함이 열린다</td>
+<td>—</td>
+</tr>
+<tr>
+<td>② 찾기</td>
+<td><code>findById(3)</code>이 DB에서 읽은 <code>Post</code>를 보관함에 넣고, <strong>처음 값을 복사</strong>해 둔다(스냅숏)</td>
+<td><code>select</code></td>
+</tr>
+<tr>
+<td>③ 바꾸기</td>
+<td><code>post.update(...)</code>는 <strong>자바 객체의 값만</strong> 바꾼다</td>
+<td>없음</td>
+</tr>
+<tr>
+<td>④ 끝</td>
+<td>메서드가 끝나면 처음 값과 지금 값을 비교한다. 다르면 <code>UPDATE</code>를 보내고(flush) 확정한다(commit)</td>
+<td><code>update</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>비유하면 이렇습니다. 도서관 열람실(트랜잭션)에 들어가 책(Entity)을 빌리면, 사서가 <strong>빌려 갈 때의 모습을 사진으로</strong> 찍어 둡니다. 나갈 때 사서가 사진과 지금 책을 비교해, 밑줄이 그어져 있으면 그 내용을 장부(DB)에 옮겨 적습니다. 나는 "장부에 적어 주세요"라고 말할 필요가 없습니다.</p>
+<hr />
+<h2>2. 실험 준비 — <code>context.http</code></h2>
+<p><code>board-api</code>를 IntelliJ로 열고, 맨 위 <code>board-api</code>를 오른쪽 클릭 → <strong>New → File</strong> → <code>context.http</code>를 만듭니다. 번호 <code>3</code>은 내 DB에 있는 글 번호로 바꿉니다.</p>
+<pre><code class="language-text">@base = http://localhost:8080/api/posts
+
+### 1. 고치기
+PUT {{base}}/3
+Content-Type: application/json
+
+{
+  &quot;title&quot;: &quot;React 복습 (고침)&quot;,
+  &quot;content&quot;: &quot;props와 state, 그리고 useEffect&quot;
+}
+
+### 2. 같은 값으로 한 번 더 고치기
+PUT {{base}}/3
+Content-Type: application/json
+
+{
+  &quot;title&quot;: &quot;React 복습 (고침)&quot;,
+  &quot;content&quot;: &quot;props와 state, 그리고 useEffect&quot;
+}
+
+### 3. 하나 보기
+GET {{base}}/3
+</code></pre>
+<hr />
+<h2>3. 실험하기</h2>
+<h3>3-1. <code>UPDATE</code>는 언제 나가나</h3>
+<p><code>PostService.java</code>의 <code>update</code> 메서드에 출력 줄 세 개를 <strong>잠깐</strong> 넣습니다. 10장 05절에서 객체를 만든 때를 출력으로 확인한 것과 같은 방법입니다.</p>
+<pre><code class="language-java">    @Transactional
+    public PostResponse update(Long id, PostRequest request) {
+        System.out.println(&quot;① update 시작&quot;);
+        Post post = getPost(id);
+        System.out.println(&quot;② 찾았다: &quot; + post.getTitle());
+        post.update(request.title(), request.content());
+        System.out.println(&quot;③ 값을 바꿨다: &quot; + post.getTitle());
+        return PostResponse.from(post);
+    }
+</code></pre>
+<p><strong>실행하기 전에 짐작해 보세요.</strong> <code>update posts set ...</code> SQL은 ①, ②, ③ 중 어느 줄 다음에 찍힐까요?</p>
+<p>Rerun으로 서버를 다시 켜고, <code>context.http</code>의 <strong>1. 고치기</strong>를 보냅니다.</p>
+<p>실행 결과 (응답)</p>
+<pre><code class="language-text">HTTP/1.1 200
+Content-Type: application/json
+
+{
+  &quot;id&quot;: 3,
+  &quot;title&quot;: &quot;React 복습 (고침)&quot;,
+  &quot;content&quot;: &quot;props와 state, 그리고 useEffect&quot;,
+  &quot;createdAt&quot;: &quot;2026-10-18T10:52:49&quot;
+}
+</code></pre>
+<p>실행 결과 (Run 창)</p>
+<pre><code class="language-text">① update 시작
+Hibernate: select p1_0.id,p1_0.content,p1_0.created_at,p1_0.title from posts p1_0 where p1_0.id=?
+② 찾았다: React 복습
+③ 값을 바꿨다: React 복습 (고침)
+Hibernate: update posts set content=?,created_at=?,title=? where id=?
+</code></pre>
+<ul>
+<li><code>select</code>는 <code>getPost(id)</code>를 부른 <strong>바로 그때</strong> 나갔습니다(①과 ② 사이).</li>
+<li><code>post.update(...)</code>를 부른 뒤에도 SQL이 없습니다. ③ 줄이 찍힐 때 바뀐 것은 <strong>자바 객체뿐</strong>입니다.</li>
+<li><code>update</code>는 ③ 다음, 즉 <strong>메서드가 끝난 뒤</strong>에 나갔습니다. 트랜잭션이 끝나면서 처음 값과 비교한 것입니다.</li>
+</ul>
+<h3>3-2. 같은 값으로 고치면</h3>
+<p>이번에는 <strong>2. 같은 값으로 한 번 더 고치기</strong>를 보냅니다. 1번과 본문이 똑같습니다.</p>
+<p>실행 결과 (Run 창)</p>
+<pre><code class="language-text">① update 시작
+Hibernate: select p1_0.id,p1_0.content,p1_0.created_at,p1_0.title from posts p1_0 where p1_0.id=?
+② 찾았다: React 복습 (고침)
+③ 값을 바꿨다: React 복습 (고침)
+</code></pre>
+<p>응답은 200 그대로인데 <strong><code>update</code>가 없습니다.</strong> 처음 값과 지금 값이 같으니 보낼 것이 없기 때문입니다. 변경 감지는 "고치는 메서드를 불렀는가"가 아니라 <strong>"값이 실제로 달라졌는가"</strong>를 봅니다.</p>
+<h3>3-3. 같은 글을 두 번 찾으면</h3>
+<p><code>findById</code> 메서드를 아래처럼 <strong>잠깐</strong> 바꿉니다. 같은 번호의 글을 두 번 찾고, 두 변수가 <strong>같은 객체</strong>인지 <code>==</code>로 비교합니다(10장 03절: <code>==</code>는 같은 객체인지 비교한다).</p>
+<pre><code class="language-java">    @Transactional(readOnly = true)
+    public PostResponse findById(Long id) {
+        Post first = getPost(id);
+        Post second = getPost(id);
+        System.out.println(&quot;같은 객체인가? &quot; + (first == second));
+        return PostResponse.from(first);
+    }
+</code></pre>
+<p>Rerun한 뒤 <strong>3. 하나 보기</strong>를 보냅니다.</p>
+<p>실행 결과 (Run 창)</p>
+<pre><code class="language-text">Hibernate: select p1_0.id,p1_0.content,p1_0.created_at,p1_0.title from posts p1_0 where p1_0.id=?
+같은 객체인가? true
+</code></pre>
+<p><code>getPost</code>를 두 번 불렀는데 <strong><code>select</code>는 한 번</strong>입니다. 두 번째는 DB에 가지 않고 보관함에서 꺼냈습니다. 그래서 두 변수가 가리키는 객체도 <strong>하나</strong>입니다. 이 보관함 속 목록을 <strong>1차 캐시</strong>라고 부릅니다. 같은 트랜잭션 안에서 같은 글은 늘 같은 객체이므로, 한쪽에서 값을 바꾸면 다른 쪽에서도 바뀐 값이 보입니다.</p>
+<h3>3-4. <code>readOnly = true</code>로 바꾸면</h3>
+<p><code>update</code> 메서드의 이름표를 <strong>잠깐</strong> <code>@Transactional(readOnly = true)</code>로 바꾸고 Rerun합니다. <code>context.http</code> 1번의 제목 · 내용을 아래처럼 바꿔 보냅니다.</p>
+<pre><code class="language-text">{
+  &quot;title&quot;: &quot;읽기 전용에서 고친 제목&quot;,
+  &quot;content&quot;: &quot;바뀔까?&quot;
+}
+</code></pre>
+<p>실행 결과 (응답)</p>
+<pre><code class="language-text">HTTP/1.1 200
+Content-Type: application/json
+
+{
+  &quot;id&quot;: 3,
+  &quot;title&quot;: &quot;읽기 전용에서 고친 제목&quot;,
+  &quot;content&quot;: &quot;바뀔까?&quot;,
+  &quot;createdAt&quot;: &quot;2026-10-18T10:52:49&quot;
+}
+</code></pre>
+<p>실행 결과 (Run 창)</p>
+<pre><code class="language-text">① update 시작
+Hibernate: select p1_0.id,p1_0.content,p1_0.created_at,p1_0.title from posts p1_0 where p1_0.id=?
+② 찾았다: React 복습 (고침)
+③ 값을 바꿨다: 읽기 전용에서 고친 제목
+</code></pre>
+<p>응답에는 바뀐 제목이 나왔지만 <code>update</code>가 없습니다. <strong>3. 하나 보기</strong>를 보내면 DB의 제목은 그대로입니다.</p>
+<pre><code class="language-text">HTTP/1.1 200
+Content-Type: application/json
+
+{
+  &quot;id&quot;: 3,
+  &quot;title&quot;: &quot;React 복습 (고침)&quot;,
+  &quot;content&quot;: &quot;props와 state, 그리고 useEffect&quot;,
+  &quot;createdAt&quot;: &quot;2026-10-18T10:52:49&quot;
+}
+</code></pre>
+<p><code>readOnly = true</code>는 "이 트랜잭션은 읽기만 한다"는 약속입니다. 그래서 JPA는 끝날 때 <strong>비교 자체를 하지 않습니다.</strong> 10장 06절 6에서 <code>@Transactional</code>을 아예 지웠을 때와 결과가 같습니다. 객체만 바뀌고 DB는 그대로입니다.</p>
+<div class="box core">
+<p><strong>응답이 맞다고 DB도 맞는 것은 아닙니다.</strong> 3-4의 응답은 바뀐 제목을 보여 줬지만 DB는 바뀌지 않았습니다. 응답은 <strong>자바 객체</strong>로 만들기 때문입니다. 수정 기능을 확인할 때는 고친 뒤 <strong>다시 조회</strong>하거나 Run 창에 <code>update</code>가 찍혔는지 봅니다.</p>
+</div>
+<h3>3-5. 중간에 예외가 나면</h3>
+<p><code>update</code> 메서드의 이름표를 <code>@Transactional</code>로 되돌리고, 값을 바꾼 <strong>다음 줄</strong>에 일부러 예외를 던지는 코드를 <strong>잠깐</strong> 넣습니다.</p>
+<pre><code class="language-java">        System.out.println(&quot;③ 값을 바꿨다: &quot; + post.getTitle());
+        if (request.title().contains(&quot;롤백&quot;)) {
+            throw new IllegalStateException(&quot;일부러 낸 오류&quot;);
+        }
+        return PostResponse.from(post);
+</code></pre>
+<p>Rerun하고, 1번 요청의 제목을 <code>"롤백 시험"</code>으로 바꿔 보냅니다.</p>
+<p>실행 결과 (응답)</p>
+<pre><code class="language-text">HTTP/1.1 500
+Content-Type: application/json
+
+{
+  &quot;timestamp&quot;: &quot;2026-10-18T01:54:07.877Z&quot;,
+  &quot;status&quot;: 500,
+  &quot;error&quot;: &quot;Internal Server Error&quot;,
+  &quot;message&quot;: &quot;일부러 낸 오류&quot;,
+  &quot;path&quot;: &quot;/api/posts/3&quot;
+}
+</code></pre>
+<p>실행 결과 (Run 창, 일부)</p>
+<pre><code class="language-text">① update 시작
+Hibernate: select p1_0.id,p1_0.content,p1_0.created_at,p1_0.title from posts p1_0 where p1_0.id=?
+② 찾았다: React 복습 (고침)
+③ 값을 바꿨다: 롤백 시험
+... ERROR ... threw exception [Request processing failed: java.lang.IllegalStateException: 일부러 낸 오류] with root cause
+</code></pre>
+<p>객체의 제목은 <code>"롤백 시험"</code>으로 바뀌었지만 <code>update</code>가 <strong>나가지 않았습니다.</strong> 예외가 메서드 밖으로 나가면 트랜잭션은 확정(commit) 대신 <strong>취소(rollback)</strong>되고, 보관함의 변경도 함께 버려집니다. 다시 조회하면 제목은 <code>"React 복습 (고침)"</code> 그대로입니다. 10장 10절 문제 3(댓글을 지웠는데 글 지우기가 실패하면 댓글 지우기도 취소)과 같은 원리입니다.</p>
+<div class="box more">
+<p><strong>모든 예외가 롤백되지는 않습니다</strong>: Spring의 <code>@Transactional</code>은 기본으로 <strong><code>RuntimeException</code>(과 <code>Error</code>)이 나면 롤백</strong>하고, <code>try</code>·<code>catch</code>를 강제하는 예외(checked exception, 예: <code>IOException</code>)는 롤백하지 <strong>않습니다.</strong> 이 과정에서 만드는 예외(05절 <code>PostNotFoundException</code>)는 모두 <code>RuntimeException</code>을 이어받으므로 롤백됩니다. 바꾸려면 <code>@Transactional(rollbackFor = ...)</code>을 씁니다.</p>
+<p>출처: <a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html">Spring Framework 공식 문서 — Using @Transactional</a></p>
+</div>
+<h3>3-6. 실험 코드 되돌리기</h3>
+<p>실험이 끝났으면 <code>PostService</code>의 <code>findById</code>와 <code>update</code>를 10장 모양으로 <strong>되돌립니다.</strong> 출력 줄과 <code>"롤백"</code> 검사를 지우고, 이름표를 확인합니다.</p>
+<pre><code class="language-java">    @Transactional(readOnly = true)
+    public PostResponse findById(Long id) {
+        Post post = getPost(id);
+        return PostResponse.from(post);
+    }
+
+    @Transactional
+    public PostResponse update(Long id, PostRequest request) {
+        Post post = getPost(id);
+        post.update(request.title(), request.content());
+        return PostResponse.from(post);
+    }
+</code></pre>
+<hr />
+<h2>4. 그래서 <code>save()</code>는 언제 쓰나</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>하는 일</th>
+<th>쓰는 코드</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>새 글 만들기</td>
+<td><code>postRepository.save(new Post(...))</code></td>
+<td><code>new</code>로 만든 객체는 보관함에 <strong>없다.</strong> <code>save()</code>로 넣어야 <code>INSERT</code>가 나간다</td>
+</tr>
+<tr>
+<td>글 고치기</td>
+<td><code>getPost(id)</code> → <code>post.update(...)</code></td>
+<td>찾은 객체는 이미 보관함에 있다. 값만 바꾸면 변경 감지가 <code>UPDATE</code></td>
+</tr>
+<tr>
+<td>글 지우기</td>
+<td><code>postRepository.delete(post)</code></td>
+<td>"지운다"는 값의 변화가 아니라서 직접 알려 준다</td>
+</tr>
+<tr>
+<td>읽기</td>
+<td><code>@Transactional(readOnly = true)</code></td>
+<td>비교할 일이 없다고 알려 준다</td>
+</tr>
+</tbody>
+</table></div>
+<p>고치는 메서드에 <code>postRepository.save(post)</code>를 한 줄 더 써도 결과는 같습니다. 이 교안을 만들 때 <code>post.update(...)</code> 다음에 <code>save(post)</code>를 넣고 실행해 보았는데, 그때도 <code>update</code> SQL은 <code>save()</code>를 부른 순간이 아니라 <strong>메서드가 끝난 뒤에 한 번</strong> 나갔습니다. 쓸모없는 줄이므로 이 과정은 쓰지 않습니다.</p>
+<hr />
+<h2>5. 보관함은 트랜잭션이 끝나면 닫힌다</h2>
+<p>영속성 컨텍스트는 <strong>트랜잭션과 함께 열리고 함께 닫힙니다.</strong> 10장 04절에서 <code>spring.jpa.open-in-view=false</code>로 둔 것도 "DB 일은 Service의 트랜잭션 안에서 끝낸다"는 뜻이었습니다. 그래서 아래 두 가지가 정해집니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>언제</th>
+<th>어떻게 되나</th>
+<th>10장에서 본 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>트랜잭션 <strong>안</strong></td>
+<td>Entity를 바꾸면 변경 감지, <code>LAZY</code> 관계(<code>comment.getPost()</code>의 내용)도 그때 읽을 수 있다</td>
+<td>07절 수정, 08절 댓글</td>
+</tr>
+<tr>
+<td>트랜잭션 <strong>밖</strong> (Controller, JSON으로 바꾸는 중)</td>
+<td>보관함이 닫혀 있다. 값을 바꿔도 DB에 안 가고, 아직 안 읽은 <code>LAZY</code> 관계를 읽으려 하면 오류</td>
+<td>08절의 <code>Could not initialize proxy ... - no session</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>Entity → DTO 변환을 Service 안에서 하는 이유가 여기 있습니다.</strong> <code>PostResponse.from(post)</code>를 Service(트랜잭션 안)에서 하면 필요한 값을 모두 읽은 <strong>DTO</strong>만 밖으로 나갑니다. 보관함이 닫힌 뒤에 Entity를 만지면 생기는 문제를 처음부터 피합니다.</p>
+</div>
+<p>출처: <a href="https://docs.hibernate.org/orm/7.4/userguide/html_single/Hibernate_User_Guide.html#pc">Hibernate ORM 7.4 User Guide — Persistence Context</a> (관리되는 Entity의 변경은 영속성 컨텍스트가 flush될 때 자동으로 감지되어 저장된다)</p>
+<hr />
+<h2>6. 자주 하는 실수</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>증상</th>
+<th>원인</th>
+<th>고치기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>수정 응답은 바뀌었는데 다시 조회하면 그대로다</td>
+<td><code>update</code>에 <code>@Transactional</code>이 없거나 <code>readOnly = true</code>다</td>
+<td>쓰기 메서드는 <code>@Transactional</code> (3-4)</td>
+</tr>
+<tr>
+<td>수정 중 예외가 났는데 일부만 저장된 것 같다</td>
+<td>— (일부만 저장되지 않는다)</td>
+<td><code>RuntimeException</code>이면 메서드 전체가 롤백된다 (3-5)</td>
+</tr>
+<tr>
+<td><code>@Transactional(readOnly = true)</code>의 <code>readOnly</code>에 빨간 밑줄</td>
+<td><code>import</code>를 <code>jakarta.transaction.Transactional</code>로 골랐다. 이쪽에는 <code>readOnly</code>가 없다</td>
+<td><code>org.springframework.transaction.annotation.Transactional</code>을 고른다(10장 07절)</td>
+</tr>
+<tr>
+<td>같은 값으로 고쳤는데 <code>update</code>가 안 찍혀서 고장인 줄 알았다</td>
+<td>값이 같으면 보낼 것이 없다</td>
+<td>정상이다 (3-2)</td>
+</tr>
+<tr>
+<td>실험 출력이 계속 찍힌다</td>
+<td>3-6에서 되돌리지 않았다</td>
+<td><code>System.out.println</code> 줄을 지운다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>영속성 컨텍스트는 트랜잭션 동안 찾은 Entity와 그 처음 값(스냅숏)을 기억하는 보관함이다. 트랜잭션과 함께 열리고 닫힌다.</li>
+<li>값을 바꾸는 순간에는 SQL이 없다. 트랜잭션이 끝날 때 처음 값과 비교해 달라진 것만 <code>UPDATE</code>한다(변경 감지). 같은 값이면 SQL도 없다.</li>
+<li>같은 트랜잭션에서 같은 번호를 다시 찾으면 DB에 가지 않고 같은 객체를 돌려준다(1차 캐시).</li>
+<li><code>readOnly = true</code>는 비교를 하지 않는다. <code>RuntimeException</code>이 나면 롤백되어 변경이 버려진다.</li>
+<li>새로 만들 때만 <code>save()</code>, 고칠 때는 값만 바꾼다. Entity → DTO 변환은 트랜잭션 안(Service)에서 한다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="02_용어-정리.html"><span class="lbl">← 이전 절</span>용어 정리</a><a class="nxt" href="04_페이징과-정렬.html"><span class="lbl">다음 절 →</span>페이징과 정렬 — 목록을 쪽으로 나눠 보내기</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

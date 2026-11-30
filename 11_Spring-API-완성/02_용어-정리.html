@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>용어 정리 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="01_이-장에서-배우는-것.html" data-next="03_영속성-컨텍스트-트랜잭션-변경-감지.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">11장 · Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</span><span class="meta">2 / 9</span><span class="nav-btns"><a class="btn" href="01_이-장에서-배우는-것.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="03_영속성-컨텍스트-트랜잭션-변경-감지.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>11장 · Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</b><a class="" href="01_이-장에서-배우는-것.html">10장의 게시판 API를 쓸 수 있는 API로 다듬는다</a><a class="cur" href="02_용어-정리.html">용어 정리</a><a class="" href="03_영속성-컨텍스트-트랜잭션-변경-감지.html">영속성 컨텍스트, 트랜잭션, 변경 감지</a><a class="" href="04_페이징과-정렬.html">페이징과 정렬 — 목록을 쪽으로 나눠 보내기</a><a class="" href="05_입력-검증과-전역-예외-처리.html">DTO 입력 검증(@Valid)과 전역 예외 처리</a><a class="" href="06_Swagger로-API-문서-만들기.html">Swagger(springdoc-openapi)로 API 문서 만들기</a><a class="" href="07_Spring-테스트-맛보기.html">Spring 테스트 맛보기 — @SpringBootTest로 API 하나 확인</a><a class="" href="08_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="09_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수</a></div><div class="md"><p class="chapter-name">11장. Spring API 완성 — JPA · 페이징 · 검증 · 예외 처리 · Swagger</p><h1>용어 정리</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>40분</span><span><b>개념 지도</b>전체 그림</span></div><h2>1. JPA와 트랜잭션에 관한 말</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>persistence context</strong> (영속성 컨텍스트)</td>
+<td>트랜잭션 동안 JPA가 찾은 Entity를 <strong>기억해 두는 보관함</strong>. "영속"은 "오래 남는다(DB에 저장된다)"는 뜻</td>
+<td>03절 그림의 보라 상자</td>
+</tr>
+<tr>
+<td><strong>managed Entity</strong> (관리되는 Entity)</td>
+<td>보관함에 들어 있어서 JPA가 <strong>값이 바뀌는지 지켜보는</strong> Entity</td>
+<td><code>findById</code>로 찾은 <code>Post</code></td>
+</tr>
+<tr>
+<td><strong>first-level cache</strong> (1차 캐시)</td>
+<td>보관함 안의 Entity 목록. 같은 트랜잭션에서 같은 번호를 다시 찾으면 <strong>DB에 가지 않고</strong> 여기서 꺼낸다</td>
+<td>03절 3-3, <code>select</code>가 한 번만 나간다</td>
+</tr>
+<tr>
+<td><strong>snapshot</strong></td>
+<td>Entity를 처음 읽었을 때의 값을 <strong>복사해 둔 것</strong>. 나중에 지금 값과 비교한다</td>
+<td>03절 그림의 "처음 값"</td>
+</tr>
+<tr>
+<td><strong>dirty checking</strong> (변경 감지)</td>
+<td>트랜잭션이 끝날 때 스냅숏과 지금 값을 비교해, <strong>바뀐 Entity만</strong> <code>UPDATE</code>를 보내는 일</td>
+<td>10장부터 수정에 <code>save()</code>가 없다</td>
+</tr>
+<tr>
+<td><strong>flush</strong></td>
+<td>보관함에 쌓인 변경을 SQL로 <strong>DB에 보내는</strong> 일. 보통 트랜잭션이 끝날 때 저절로 한다</td>
+<td><code>update posts set ...</code>이 나가는 순간</td>
+</tr>
+<tr>
+<td><strong>commit</strong></td>
+<td>트랜잭션을 <strong>확정</strong>하는 일. 확정한 뒤에는 되돌릴 수 없다</td>
+<td>메서드가 예외 없이 끝났을 때</td>
+</tr>
+<tr>
+<td><strong>rollback</strong></td>
+<td>트랜잭션을 <strong>모두 취소</strong>하는 일</td>
+<td><code>RuntimeException</code>이 메서드 밖으로 나갔을 때</td>
+</tr>
+<tr>
+<td><strong>읽기 전용 트랜잭션</strong></td>
+<td><code>@Transactional(readOnly = true)</code>. 읽기만 하므로 변경 감지를 하지 않는다</td>
+<td>목록 · 하나 보기</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>2. 페이징에 관한 말</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>paging</strong></td>
+<td>목록을 <strong>쪽(page)으로 나눠</strong> 한 번에 일부만 보내는 것</td>
+<td>게시판 1쪽, 2쪽, …</td>
+</tr>
+<tr>
+<td><strong>페이지 번호</strong> <code>page</code></td>
+<td>몇째 쪽인지. Spring은 <strong>0부터</strong> 센다</td>
+<td><code>?page=0</code>이 첫 쪽</td>
+</tr>
+<tr>
+<td><strong>페이지 크기</strong> <code>size</code></td>
+<td>한 쪽에 몇 개를 담는지</td>
+<td><code>?size=10</code></td>
+</tr>
+<tr>
+<td><strong>정렬</strong> <code>sort</code></td>
+<td>무엇을 기준으로 어떤 방향으로 늘어놓는지. <code>칸이름,asc</code> 또는 <code>칸이름,desc</code></td>
+<td><code>?sort=id,desc</code> (최신 글부터)</td>
+</tr>
+<tr>
+<td><strong><code>Pageable</code></strong></td>
+<td>page · size · sort 세 값을 담은 <strong>요청 상자</strong>. Spring이 주소의 <code>?page=&amp;size=&amp;sort=</code>를 읽어 만들어 준다</td>
+<td>Controller 매개변수</td>
+</tr>
+<tr>
+<td><strong><code>Page&lt;T&gt;</code></strong></td>
+<td>한 쪽의 내용(<code>content</code>)과 함께 전체 개수 · 전체 쪽 수를 담은 <strong>결과 상자</strong></td>
+<td><code>Page&lt;Post&gt;</code></td>
+</tr>
+<tr>
+<td><strong><code>totalElements</code></strong> · <strong><code>totalPages</code></strong></td>
+<td>전체 글 수 · 전체 쪽 수. 전체 글 수를 알려고 JPA가 <code>count</code> SQL을 한 번 더 보낸다</td>
+<td>32개, 4쪽</td>
+</tr>
+<tr>
+<td><strong>offset</strong></td>
+<td>앞에서부터 <strong>건너뛸 개수</strong>. <code>page × size</code></td>
+<td>둘째 쪽(page=1), size=3 → 3개 건너뛴다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>3. 검증과 예외에 관한 말</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>validation</strong> (입력 검증)</td>
+<td>요청으로 들어온 값이 <strong>규칙에 맞는지</strong> 서버가 확인하는 것</td>
+<td>제목이 비었는지, 100자를 넘는지</td>
+</tr>
+<tr>
+<td><strong>Bean Validation</strong></td>
+<td>Java의 검증 <strong>규칙(표준)</strong>. 이름표로 규칙을 적는다. 실제로 검사하는 구현체는 <strong>Hibernate Validator</strong></td>
+<td><code>@NotBlank</code>, <code>@Size</code></td>
+</tr>
+<tr>
+<td><strong><code>@NotBlank</code></strong></td>
+<td><code>null</code>, 빈 글자 <code>""</code>, 공백만 있는 글자 <code>"   "</code>를 <strong>모두 막는다</strong></td>
+<td>제목 · 내용</td>
+</tr>
+<tr>
+<td><strong><code>@Size(max = 100)</code></strong></td>
+<td>글자 수가 100을 넘으면 막는다</td>
+<td>제목</td>
+</tr>
+<tr>
+<td><strong><code>@Valid</code></strong></td>
+<td>"이 매개변수를 검사하라"는 이름표. 붙이지 않으면 규칙을 적어도 <strong>검사하지 않는다</strong></td>
+<td><code>@Valid @RequestBody PostRequest request</code></td>
+</tr>
+<tr>
+<td><strong><code>MethodArgumentNotValidException</code></strong></td>
+<td><code>@Valid</code> 검사에 걸렸을 때 Spring이 던지는 예외</td>
+<td>400의 원인</td>
+</tr>
+<tr>
+<td><strong>사용자 정의 예외</strong></td>
+<td>우리가 이름을 지어 만든 예외 클래스. <code>RuntimeException</code>을 이어받는다</td>
+<td><code>PostNotFoundException</code></td>
+</tr>
+<tr>
+<td><strong>전역 예외 처리</strong></td>
+<td>여러 Controller에서 생긴 예외를 <strong>한 클래스에서</strong> 받아 응답으로 바꾸는 것</td>
+<td><code>GlobalExceptionHandler</code></td>
+</tr>
+<tr>
+<td><strong><code>@RestControllerAdvice</code></strong></td>
+<td>"이 클래스는 모든 Controller의 예외를 맡는다"는 이름표</td>
+<td>05절</td>
+</tr>
+<tr>
+<td><strong><code>@ExceptionHandler</code></strong></td>
+<td>"이 메서드는 이 종류의 예외를 받는다"는 이름표</td>
+<td><code>@ExceptionHandler(PostNotFoundException.class)</code></td>
+</tr>
+<tr>
+<td><strong><code>ErrorResponse</code></strong></td>
+<td>이 과정에서 정한 <strong>오류 응답 모양</strong>. <code>status</code> · <code>message</code> · <code>errors</code> 세 칸</td>
+<td><code>{"status":404,"message":"...","errors":{}}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>검증은 왜 서버에서도 할까요?</strong> 13장 React 화면에서도 "제목을 입력하세요"를 검사할 수 있습니다. 하지만 요청은 화면만 보내는 것이 아닙니다. <code>.http</code> 파일, 다른 프로그램, 나쁜 의도를 가진 사람도 보낼 수 있습니다. 화면 검사는 <strong>사용자를 돕는 것</strong>이고, 서버 검사는 <strong>데이터를 지키는 것</strong>입니다. 둘 다 합니다.</p>
+<hr />
+<h2>4. 문서와 테스트에 관한 말</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OpenAPI</strong></td>
+<td>REST API를 설명하는 <strong>문서 형식(표준)</strong>. 주소 · 메서드 · 요청 · 응답 모양을 JSON으로 적는다</td>
+<td><code>/v3/api-docs</code></td>
+</tr>
+<tr>
+<td><strong>Swagger UI</strong></td>
+<td>OpenAPI 문서를 읽어 <strong>브라우저 화면</strong>으로 보여 주고, 그 화면에서 요청도 보내 보게 하는 도구</td>
+<td><code>/swagger-ui/index.html</code></td>
+</tr>
+<tr>
+<td><strong>springdoc-openapi</strong></td>
+<td>Spring 코드(Controller · DTO)를 읽어 OpenAPI 문서와 Swagger UI를 <strong>자동으로</strong> 만들어 주는 라이브러리</td>
+<td>06절 의존성</td>
+</tr>
+<tr>
+<td><strong><code>@SpringBootTest</code></strong></td>
+<td>테스트할 때 <strong>Spring 애플리케이션 전체</strong>를 띄우는 이름표</td>
+<td>07절</td>
+</tr>
+<tr>
+<td><strong><code>MockMvc</code></strong></td>
+<td>서버를 8080번에 실제로 켜지 않고, <strong>가짜 요청</strong>을 Controller에 보내 응답을 확인하는 도구</td>
+<td><code>mockMvc.perform(get("/api/posts"))</code></td>
+</tr>
+<tr>
+<td><strong>assertion</strong> (단언)</td>
+<td>"결과가 이래야 한다"는 확인. 틀리면 테스트가 <strong>실패</strong>한다</td>
+<td><code>.andExpect(status().isOk())</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>영속성 컨텍스트는 트랜잭션 동안 Entity를 기억하는 보관함이다. 처음 값(스냅숏)과 지금 값을 비교해 바뀐 것만 <code>UPDATE</code>하는 것이 변경 감지다.</li>
+<li>페이징은 <code>page</code>(0부터) · <code>size</code> · <code>sort</code>로 요청하고, <code>Page</code>가 내용과 전체 개수를 함께 돌려준다.</li>
+<li>검증 규칙은 DTO에 이름표(<code>@NotBlank</code>, <code>@Size</code>)로 적고, Controller 매개변수의 <code>@Valid</code>가 검사를 켠다.</li>
+<li>예외는 던지기만 하고, 응답 모양은 <code>@RestControllerAdvice</code> 한 클래스에서 <code>ErrorResponse</code>로 정한다.</li>
+<li>springdoc-openapi는 코드를 읽어 OpenAPI 문서(<code>/v3/api-docs</code>)와 Swagger UI 화면을 만든다.</li>
+<li><code>@SpringBootTest</code> + <code>MockMvc</code>는 요청을 코드로 보내 응답을 확인한다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="01_이-장에서-배우는-것.html"><span class="lbl">← 이전 절</span>10장의 게시판 API를 쓸 수 있는 API로 다듬는다</a><a class="nxt" href="03_영속성-컨텍스트-트랜잭션-변경-감지.html"><span class="lbl">다음 절 →</span>영속성 컨텍스트, 트랜잭션, 변경 감지</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

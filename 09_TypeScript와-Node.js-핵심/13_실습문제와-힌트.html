@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습문제와 힌트 — 기본 · 필수 · 도전 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="12_정리와-체크리스트.html" data-next="../10_Spring-핵심/01_이-장에서-배우는-것.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">9장 · TypeScript와 Node.js 핵심</span><span class="meta">13 / 13</span><span class="nav-btns"><a class="btn" href="12_정리와-체크리스트.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="../10_Spring-핵심/01_이-장에서-배우는-것.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>9장 · TypeScript와 Node.js 핵심</b><a class="" href="01_이-장에서-배우는-것.html">서버를 직접 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_TypeScript가-필요한-이유-기본-타입과-타입-추론.html">TypeScript가 필요한 이유, 기본 타입과 타입 추론</a><a class="" href="04_interface-type-유니온-제네릭.html">interface · type, 유니온, 제네릭</a><a class="" href="05_TypeScript-프로젝트-설정과-실행.html">TypeScript 프로젝트 설정과 실행</a><a class="" href="06_이벤트-루프와-논블로킹-IO.html">이벤트 루프와 논블로킹 I/O 동작 원리</a><a class="" href="07_Express-라우터-핸들러-미들웨어.html">Express(TypeScript) — 라우터 · 핸들러 · 미들웨어</a><a class="" href="08_REST-규칙.html">REST 규칙 — URL, 메서드, 상태 코드, JSON</a><a class="" href="09_SQL-핵심.html">SQL 핵심</a><a class="" href="10_따라하기-메모-REST-CRUD.html">따라하기 — 메모 REST CRUD (PostgreSQL 연결)</a><a class="" href="11_React-메모장과-연결하기.html">React 메모장과 연결하기 (CORS 첫 만남)</a><a class="" href="12_정리와-체크리스트.html">정리와 체크리스트</a><a class="cur" href="13_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수 · 도전</a></div><div class="md"><p class="chapter-name">9장. TypeScript와 Node.js 핵심</p><h1>실습문제와 힌트 — 기본 · 필수 · 도전</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 10분</span><span><b>개념 지도</b>전체 그림</span></div><p>먼저 <strong>스스로 풀어 봅니다.</strong> 막히면 힌트를 하나씩 펼쳐 봅니다. 해답은 수업 시간에 함께 확인합니다. 입문자는 기본 → 필수, 이수자는 필수 → 도전을 목표로 합니다. 문제 1은 <code>C:\workspace\ts-basic</code>, 문제 2 · 4는 <code>C:\workspace\memo-api</code>, 문제 3은 <code>memo-api</code>와 <code>react-memo</code>를 함께 켜고 풉니다.</p>
+<div class="levels">
+<div class="level basic">
+<p><code>npx tsc</code>로 타입 오류 세 개를 찾아 고치고, 이벤트 루프 순서를 맞힌다.</p>
+</div>
+<div class="level must">
+<p>메모 목록 API에 <code>?keyword=</code> 검색을 더한다(쿼리 문자열 + SQL <code>ILIKE</code> + <code>$1</code>). 정렬 기준 <code>?sort=</code>를 허용 목록으로 받는다.</p>
+</div>
+<div class="level challenge">
+<p>React 메모장에 "수정" 버튼을 붙여 <code>PUT</code>으로 제목을 고친다(props 전달 + fetch + 예비 요청).</p>
+</div>
+</div>
+<hr />
+<h2>문제 1 (기본) — 타입 오류 고치기, 실행 순서 맞히기</h2>
+<h3>1-A. 장바구니 합계</h3>
+<p><code>12-quiz1.ts</code>를 만들고 아래를 그대로 씁니다.</p>
+<pre><code class="language-ts">interface Product {
+  name: string;
+  price: number;
+}
+
+type Grade = &quot;basic&quot; | &quot;vip&quot;;
+
+function discountRate(grade: Grade): number {
+  return grade === &quot;vip&quot; ? 0.1 : 0;
+}
+
+function totalPrice(items: Product[], grade: Grade): number {
+  const sum = items.reduce((acc, item) =&gt; acc + item.price, 0);
+  return sum - sum * discountRate(grade);
+}
+
+const cart: Product[] = [
+  { name: &quot;키보드&quot;, price: &quot;45000&quot; },
+  { name: &quot;마우스&quot;, price: 25000, color: &quot;black&quot; },
+];
+
+console.log(totalPrice(cart, &quot;VIP&quot;));
+</code></pre>
+<ol>
+<li><code>node 12-quiz1.ts</code>로 먼저 실행해 보고, 결과가 왜 이상한지 설명하세요.</li>
+<li><code>npx tsc</code>로 오류를 모두 찾고, 세 곳을 고치세요. (VIP 회원 기준으로 고칩니다)</li>
+<li>고친 뒤의 실행 결과를 적으세요.</li>
+</ol>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>1번은 <code>reduce</code>가 처음 <code>0</code>에 무엇을 더하는지 따라가 봅니다. 숫자에 글자를 <code>+</code>하면 어떻게 되는지가 열쇠입니다(03절 2의 <code>addTax("1000")</code>과 같은 일). Node.js는 타입을 지우고 실행할 뿐이라 이상한 값도 그대로 찍습니다.</li>
+<li>2번은 <code>npx tsc</code>가 알려 주는 <strong>줄 번호</strong>와 오류 문장을 하나씩 읽습니다. <code>price</code>의 타입, <code>Product</code>에 적힌 속성(04절 1), <code>Grade</code>에 들어갈 수 있는 값(04절 3)을 각각 견주어 봅니다.</li>
+<li>막히기 쉬운 곳: 유니온 <code>"basic" | "vip"</code>는 글자 하나하나까지 같아야 합니다. 대문자도 다른 값입니다. <code>Product</code>에 없는 속성은 지우거나, 꼭 필요하면 <code>interface</code>에 선택 속성(04절 2의 <code>?</code>)으로 더합니다.</li>
+<li>확인하는 법: 1번에서 고치기 전 실행 결과는 <code>4500025000</code>입니다. 다 고치면 <code>npx tsc</code>가 오류 없이 끝나고, <code>node 12-quiz1.ts</code>의 결과는 <code>63000</code>입니다. (45000 + 25000) × 0.9를 계산해 맞는지 봅니다.</li>
+</ol>
+</details>
+<h3>1-B. 실행 순서</h3>
+<p><code>12-quiz2.ts</code>를 실행하기 <strong>전에</strong> 출력 순서를 종이에 적어 보세요.</p>
+<pre><code class="language-ts">async function run() {
+  console.log(&quot;2&quot;);
+  await null;
+  console.log(&quot;4&quot;);
+}
+
+console.log(&quot;1&quot;);
+setTimeout(() =&gt; console.log(&quot;6&quot;), 0);
+run();
+Promise.resolve().then(() =&gt; console.log(&quot;5&quot;));
+console.log(&quot;3&quot;);
+</code></pre>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>먼저 각 줄을 "지금 바로 실행되는 동기 코드"와 "나중으로 미뤄지는 콜백"으로 나눠 봅니다.</li>
+<li>06절 3의 규칙 두 줄(동기 먼저, 그다음 Promise, 그다음 타이머)을 씁니다. <code>then</code> 콜백은 마이크로태스크 큐, <code>setTimeout</code> 콜백은 작업 큐에 줄을 섭니다.</li>
+<li>막히기 쉬운 곳: <code>run()</code>은 부르자마자 <strong>첫 <code>await</code>를 만나기 전까지</strong> 바로 실행됩니다. <code>await</code> 다음 줄은 마이크로태스크로 미뤄집니다. <code>await null</code>처럼 Promise가 아닌 값을 기다려도 이 규칙은 같습니다. <code>run()</code>과 <code>Promise.resolve().then(...)</code> 중 어느 쪽이 먼저 줄을 섰는지 따져 봅니다.</li>
+<li>확인하는 법: <code>node 12-quiz2.ts</code>로 실행해 종이에 적은 순서와 견주어 봅니다. 틀린 줄이 있으면 그 줄이 어느 큐에 섰는지 다시 따라가 봅니다.</li>
+</ol>
+</details>
+<hr />
+<h2>문제 2 (필수) — 메모 검색 API</h2>
+<p><code>GET /api/memos</code>에 쿼리 문자열 <code>keyword</code>를 받게 바꾸세요(08절 2).</p>
+<ul>
+<li><code>keyword</code>가 있으면 <strong>제목이나 내용</strong>에 그 글자가 들어간 메모만, 최신 순으로 돌려줍니다. 영어는 대소문자를 가리지 않습니다.</li>
+<li><code>keyword</code>가 없거나 빈칸뿐이면 지금처럼 전체 목록입니다.</li>
+<li>결과가 없으면 <code>200</code>과 빈 배열 <code>[]</code>입니다.</li>
+</ul>
+<p>힌트: PostgreSQL의 <code>ILIKE</code>는 대소문자를 가리지 않는 글자 찾기이고, <code>'%복습%'</code>의 <code>%</code>는 "앞뒤에 아무 글자나"라는 뜻입니다. 값은 반드시 <code>$1</code>로 넘깁니다.</p>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>바꿀 곳은 <code>src/routes/memos.ts</code>의 목록 핸들러(<code>router.get("/", ...)</code>) 하나입니다. "<code>keyword</code>가 있을 때"와 "없을 때"로 나눠 SQL을 두 가지로 준비합니다.</li>
+<li>값은 <code>req.query.keyword</code>로 읽습니다. 타입이 유니온이므로 <code>typeof</code>로 글자인지 좁힌 뒤 씁니다(04절 3 · 4). 빈칸뿐인지는 <code>trim()</code>으로 확인합니다. SQL은 10절 5처럼 <code>pool.query</code>에 <code>$1</code> 자리와 값 배열을 따로 넘기고, 결과는 지금처럼 <code>toMemo</code>로 바꿔 돌려줍니다.</li>
+<li>막히기 쉬운 곳: <code>%</code>는 SQL 글자 안에 쓰지 않고, <strong>넘기는 값 쪽에</strong> 붙입니다(<code>____</code>에 앞뒤로 <code>%</code>를 붙인 keyword). SQL에 keyword를 직접 이어 붙이면 SQL 인젝션 위험이 있습니다(10절 5). <code>ILIKE</code>와 <code>%</code>의 뜻은 09절 6에 있습니다. 제목과 내용 두 곳에 <code>$1</code>을 두 번 써도 값은 하나만 넘깁니다. 최신 순(<code>ORDER BY id DESC</code>)도 잊지 않습니다.</li>
+<li>확인하는 법: 11절을 마친 상태(메모 4번 <code>React에서 쓴 메모</code>, 1번 <code>React 복습</code>)에서 브라우저로 열면 아래처럼 나옵니다. 여러분의 데이터에 따라 다릅니다.</li>
+</ol>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>주소</th>
+<th>화면 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/api/memos?keyword=복습</code></td>
+<td><code>[{"id":1,"title":"React 복습",...}]</code></td>
+</tr>
+<tr>
+<td><code>/api/memos?keyword=react</code></td>
+<td><code>[{"id":4,"title":"React에서 쓴 메모",...},{"id":1,"title":"React 복습",...}]</code></td>
+</tr>
+<tr>
+<td><code>/api/memos?keyword=없는말</code></td>
+<td><code>[]</code></td>
+</tr>
+<tr>
+<td><code>/api/memos?keyword=</code></td>
+<td>전체 목록</td>
+</tr>
+</tbody>
+</table></div>
+<p>(화면 결과의 <code>...</code>는 <code>content</code> · <code>createdAt</code>을 줄인 것입니다.)</p>
+<p>터미널에는 이렇게 찍힙니다.</p>
+<pre><code>    GET /api/memos?keyword=%EB%B3%B5%EC%8A%B5 200
+    GET /api/memos?keyword=react 200
+    GET /api/memos?keyword=%EC%97%86%EB%8A%94%EB%A7%90 200
+    GET /api/memos?keyword= 200
+</code></pre>
+<p><code>%EB%B3%B5...</code>는 한글 <code>복습</code>을 주소에 쓸 수 있게 바꾼 모양(URL 인코딩, 7장 05절의 <code>encodeURIComponent</code>)입니다. <code>req.query.keyword</code>에는 Express가 다시 <code>복습</code>으로 풀어서 넣어 줍니다.</p>
+</details>
+<hr />
+<h2>문제 3 (도전) — React 메모장에 "수정" 붙이기</h2>
+<p>11절의 메모장에 <strong>수정</strong> 버튼을 더하세요.</p>
+<ol>
+<li>각 메모의 <strong>삭제</strong> 버튼 앞에 <strong>수정</strong> 버튼을 둡니다.</li>
+<li>누르면 <code>window.prompt("새 제목을 입력하세요", 지금 제목)</code>으로 새 제목을 받습니다. 취소하거나 빈칸이면 아무 일도 하지 않습니다.</li>
+<li><code>PUT /api/memos/:id</code>로 <code>{ title, content }</code>를 보내고(내용은 그대로), 서버가 돌려준 메모로 화면을 바꿉니다.</li>
+<li>새로고침해도 고친 제목이 남아야 합니다.</li>
+</ol>
+<p>힌트: <code>App</code> → <code>MemoList</code> → <code>MemoItem</code>으로 <code>onEdit</code> 함수를 props로 내려 줍니다(8장 04절). 화면의 메모를 바꿀 때는 <code>memos.map</code>으로 같은 <code>id</code>만 바꿔 끼웁니다.</p>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>순서를 정합니다. 버튼(<code>MemoItem</code>) → 함수 전달(<code>MemoList</code>) → 실제 요청과 state 바꾸기(<code>App</code>). 함수 본문은 11절 2의 <code>deleteMemo</code>와 거의 같은 모양이므로, 그것을 보며 <code>editMemo(memo)</code>를 만듭니다.</li>
+<li><code>MemoItem</code>은 <code>onEdit</code>을 props로 받아 수정 버튼의 <code>onClick</code>에서 지금 메모를 넘깁니다(8장 04절). 요청은 <code>fetch</code>에 <code>method: "PUT"</code>, <code>Content-Type</code> 헤더, <code>JSON.stringify</code>한 본문을 넣습니다(11절의 만들기 요청과 같은 모양). 주소는 <code>`${API_URL}/${memo.id}`</code>입니다.</li>
+<li>막히기 쉬운 곳: <code>window.prompt</code>는 취소하면 <code>null</code>을 돌려줍니다. 그래서 <code>null</code>인지 먼저 보고, 그다음 빈칸인지 봅니다. 화면을 바꿀 때는 state를 직접 고치지 않고, <code>memos.map</code>으로 같은 <code>id</code>만 서버가 준 메모로 바꿔 끼운 <strong>새 배열</strong>을 넣습니다(8장 05절). <code>response.ok</code>가 아니면 <code>setError</code>로 알리는 것도 <code>deleteMemo</code>와 같습니다. 서버의 <code>cors</code>는 기본으로 PUT을 허락하므로 서버는 고칠 것이 없습니다.</li>
+<li>확인하는 법: <code>React 복습</code>의 <strong>수정</strong>을 누르고 <code>React 복습 (수정함)</code>을 입력한 뒤 새로고침하면 화면이 이렇게 보입니다.<pre><code>메모 2개
+React에서 쓴 메모              수정 삭제
+서버를 거쳐 DB에 저장된다
+2026-10-16
+React 복습 (수정함)            수정 삭제
+props와 state 차이 정리하기
+2026-10-16
+</code></pre>
+</li>
+</ol>
+<p>memo-api 터미널에는 예비 요청(OPTIONS)이 먼저, 그다음 PUT이 찍힙니다.</p>
+<pre><code>    OPTIONS /api/memos/1 204
+    PUT /api/memos/1 200
+</code></pre>
+</details>
+<hr />
+<h2>문제 4 (필수) — 정렬 기준을 주소로 받기 (허용 목록)</h2>
+<p><code>GET /api/memos</code>에 쿼리 문자열 <code>sort</code>를 받게 바꾸세요. 10절 5의 "더 알아보기" 상자를 먼저 읽습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>주소</th>
+<th>정렬</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/api/memos</code> 또는 <code>?sort=newest</code></td>
+<td>최신 순(<code>id</code> 큰 것부터). 지금과 같다</td>
+</tr>
+<tr>
+<td><code>?sort=oldest</code></td>
+<td>오래된 순(<code>id</code> 작은 것부터)</td>
+</tr>
+<tr>
+<td><code>?sort=title</code></td>
+<td>제목 가나다 · ABC 순. 제목이 같으면 최신 순</td>
+</tr>
+<tr>
+<td>그 밖의 값(<code>?sort=views</code> 등)</td>
+<td><code>400</code>과 <code>{"message":"sort는 newest, oldest, title 중 하나입니다"}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>문제 2를 풀었다면 그 코드에서 이어서 해도 됩니다. 이 문제에서는 검색과 정렬을 함께 쓰는 경우는 따지지 않습니다.</p>
+<details>
+<summary>힌트 보기</summary>
+<ol>
+<li>방향: 주소로 받은 글자를 SQL에 <strong>그대로 넣지 않습니다.</strong> "주소에 올 수 있는 값 → SQL에 넣을 글자"를 짝지은 객체를 서버 코드 맨 위에 만들어 두고, 받은 값은 그 객체에서 고르는 열쇠로만 씁니다.</li>
+<li>볼 곳: 10절 5의 "더 알아보기" 상자(허용 목록), 문제 2의 <code>req.query</code> 타입 좁히기(04절 3 · 4), 09절 7의 <code>ORDER BY</code> 표(열 두 개로 줄 세우기). 객체의 타입은 <code>Record&lt;string, string&gt;</code>으로 적으면 아무 글자로나 꺼낼 수 있습니다. SQL은 <code>`SELECT * FROM memos ORDER BY ${____}`</code>처럼 <strong>목록에서 꺼낸 글자만</strong> 이어 붙입니다.</li>
+<li><strong>함정</strong>: "목록에 있는가"를 <code>sort in 목록</code>으로 검사하면 <code>?sort=constructor</code>가 통과합니다. 모든 객체가 물려받는 숨은 속성까지 <code>in</code>이 찾기 때문입니다. 그러면 SQL에 이상한 글자가 들어가 500이 납니다. <strong>객체가 직접 가진</strong> 속성인지 보는 <code>Object.hasOwn(목록, sort)</code>을 씁니다. <code>?sort=a&amp;sort=b</code>처럼 두 번 보내면 배열이 오는 것도 잊지 않습니다. <code>$1</code>로 정렬 열을 넘기는 방법은 오류 없이 정렬만 안 되므로 쓰지 않습니다.</li>
+<li>확인하는 법: 먼저 <code>memos.http</code>로 제목 <code>API 정리</code>인 메모를 하나 만듭니다. 그다음 브라우저로 엽니다(11절을 마친 상태 기준, <code>...</code>는 나머지 칸).</li>
+</ol>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>주소</th>
+<th>화면 결과 (제목 순서)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/api/memos</code></td>
+<td><code>API 정리</code>, <code>React에서 쓴 메모</code>, <code>React 복습</code></td>
+</tr>
+<tr>
+<td><code>/api/memos?sort=oldest</code></td>
+<td><code>React 복습</code>, <code>React에서 쓴 메모</code>, <code>API 정리</code></td>
+</tr>
+<tr>
+<td><code>/api/memos?sort=title</code></td>
+<td><code>API 정리</code>, <code>React 복습</code>, <code>React에서 쓴 메모</code></td>
+</tr>
+<tr>
+<td><code>/api/memos?sort=views</code></td>
+<td><code>{"message":"sort는 newest, oldest, title 중 하나입니다"}</code></td>
+</tr>
+<tr>
+<td><code>/api/memos?sort=constructor</code></td>
+<td>위와 같은 400 (500이면 3의 함정)</td>
+</tr>
+</tbody>
+</table></div>
+</details></div></div><div class="pager"><a class="prv" href="12_정리와-체크리스트.html"><span class="lbl">← 이전 절</span>정리와 체크리스트</a><a class="nxt" href="../10_Spring-핵심/01_이-장에서-배우는-것.html"><span class="lbl">다음 절 →</span>같은 게시판 API를 Java와 Spring으로 만든다</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>
