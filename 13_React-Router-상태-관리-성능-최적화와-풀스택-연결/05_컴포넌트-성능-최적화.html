@@ -1,0 +1,651 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>컴포넌트 성능 최적화 — 세어 보고, 덜 그리고, 나눠 받기 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="04_상태-관리-기초-끌어올리기와-Context.html" data-next="06_Spring-게시판-API에-React-화면-붙이기.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">13장 · React Router · 상태 관리 · 성능 최적화와 풀스택 연결, 체크포인트</span><span class="meta">5 / 8</span><span class="nav-btns"><a class="btn" href="04_상태-관리-기초-끌어올리기와-Context.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="06_Spring-게시판-API에-React-화면-붙이기.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>13장 · React Router · 상태 관리 · 성능 최적화와 풀스택 연결, 체크포인트</b><a class="" href="01_이-장에서-배우는-것.html">화면을 나누고, 덜 그리고, Spring API에 붙인다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_React-Router로-화면-나누기.html">React Router로 화면 나누기 — 주소마다 다른 화면</a><a class="" href="04_상태-관리-기초-끌어올리기와-Context.html">상태 관리 기초 — 끌어올리기, Context, useRef</a><a class="cur" href="05_컴포넌트-성능-최적화.html">컴포넌트 성능 최적화 — 세어 보고, 덜 그리고, 나눠 받기</a><a class="" href="06_Spring-게시판-API에-React-화면-붙이기.html">Spring 게시판 API에 React 화면 붙이기</a><a class="" href="07_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="08_체크포인트.html">체크포인트 — 보지 않고 게시판 화면 만들기</a></div><div class="md"><p class="chapter-name">13장. React Router · 상태 관리 · 성능 최적화와 풀스택 연결, 체크포인트</p><h1>컴포넌트 성능 최적화 — 세어 보고, 덜 그리고, 나눠 받기</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>2시간</span><span><b>개념 지도</b>성능 최적화 (05절)</span></div><h2>한 줄 요약</h2>
+<p>state가 바뀌면 그 컴포넌트와 <strong>모든 자식</strong>이 다시 실행됩니다. 검색 입력칸에 한 글자만 쳐도 글 목록 열 줄이 모두 다시 그려집니다. 이 절에서는 먼저 컴포넌트가 몇 번 그려지는지 <strong>VS Code 터미널에서 세어 보고</strong>, <code>memo</code> · <code>useMemo</code> · <code>useCallback</code>을 하나씩 붙이며 줄 수가 <strong>26 → 26 → 4 → 2</strong>로 줄어드는 것을 확인합니다. 마지막으로 <code>lazy</code> · <code>Suspense</code>로 화면 코드를 나눠 받고, <code>npm run build</code> 결과에서 나뉜 파일을 봅니다.</p>
+<blockquote>
+<p>04절까지 만든 <code>board-client</code>를 이어서 고칩니다. 이 절에서 붙인 목록 화면의 검색 · 쪽 나누기는 06절에서 서버의 페이징으로 바뀌지만, <code>memo</code>로 감싼 <code>PostList</code> · <code>Pagination</code>과 <code>lazy</code>는 그대로 남습니다.</p>
+</blockquote>
+<hr />
+<h2>1. 다시 렌더링이란</h2>
+<p>8장에서 state가 바뀌면 화면이 바뀌는 것을 보았습니다. 이때 React가 하는 일은 두 단계입니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>하는 일</th>
+<th>이 절에서 부르는 말</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 컴포넌트 함수 다시 실행</td>
+<td>state가 바뀐 컴포넌트 함수를 다시 부르고, 그 안에서 그리는 <strong>자식 컴포넌트 함수도 모두</strong> 다시 부른다</td>
+<td><strong>다시 렌더링</strong> (re-render)</td>
+</tr>
+<tr>
+<td>② 화면 고치기</td>
+<td>새로 만든 JSX와 이전 JSX를 비교해, <strong>달라진 곳만</strong> 실제 화면(DOM)에 고친다</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>②는 React가 알아서 아끼므로, 실제 화면은 바뀐 글자만 바뀝니다. 이 절에서 줄이는 것은 ①, <strong>함수를 실행하는 횟수</strong>입니다. 함수가 가벼우면 수십 번 실행해도 사람이 느끼지 못합니다. 그래서 순서를 지킵니다.</p>
+<div class="box core">
+<p><strong>먼저 세어 보고, 많을 때만 줄입니다.</strong> 다시 렌더링은 버그가 아니라 React가 원래 일하는 방식입니다. 최적화 코드는 읽기 어렵고, 잘못 쓰면 효과도 없습니다. 이 절은 <strong>횟수를 직접 세어 보고</strong>, 무엇 때문에 다시 그려지는지 이해한 다음 줄이는 연습입니다.</p>
+</div>
+<hr />
+<h2>2. 준비 — 글 33개와 검색 · 쪽 나누기</h2>
+<p>글이 세 개면 차이가 보이지 않습니다. 11장 04절에서 DB에 넣은 연습 글 30개와 같은 모양으로 연습 글을 늘리고, 목록 화면에 <strong>검색</strong>과 <strong>쪽 나누기</strong>(한 쪽에 10개)를 붙입니다.</p>
+<p><code>src/data/samplePosts.js</code> — 아래로 바꿉니다.</p>
+<pre><code class="language-js">// 06절에서 서버에 연결하기 전까지 쓰는 연습용 글. 11장 board-api가 돌려주는 글과 모양이 같다
+
+// 11장 04절에서 DB에 넣은 연습 글 30개와 같은 모양 (34번 &quot;연습 글 30&quot; ~ 5번 &quot;연습 글 1&quot;)
+const practicePosts = Array.from({ length: 30 }, (_, i) =&gt; ({
+  id: 34 - i,
+  title: `연습 글 ${30 - i}`,
+  content: &quot;페이징 연습용 글입니다&quot;,
+  createdAt: &quot;2026-10-16T17:29:41&quot;,
+}));
+
+const samplePosts = [
+  { id: 36, title: &quot;검증과 예외 처리 정리&quot;, content: &quot;11장 05절&quot;, createdAt: &quot;2026-10-16T17:32:13&quot; },
+  ...practicePosts,
+  { id: 4, title: &quot;Spring과 react 연결 준비&quot;, content: &quot;13장에서 화면을 붙인다&quot;, createdAt: &quot;2026-10-16T16:41:55&quot; },
+  { id: 3, title: &quot;React 복습 (고침)&quot;, content: &quot;props와 state, 그리고 useEffect&quot;, createdAt: &quot;2026-10-16T16:41:54&quot; },
+];
+
+export default samplePosts;
+</code></pre>
+<p><code>Array.from({ length: 30 }, (_, i) =&gt; ...)</code>은 0부터 29까지 <code>i</code>를 바꿔 가며 30개짜리 배열을 만듭니다(5장). <code>_</code>는 쓰지 않는 첫째 인자 자리입니다.</p>
+<p>목록을 두 컴포넌트로 나눕니다. 글 목록(<code>PostList</code>)과 쪽 버튼(<code>Pagination</code>)입니다.</p>
+<p><code>src/components/PostList.jsx</code> — 새 파일</p>
+<pre><code class="language-jsx">import PostItem from &quot;./PostItem.jsx&quot;;
+
+function PostList({ posts }) {
+  console.log(&quot;PostList 렌더링&quot;);
+
+  if (posts.length === 0) {
+    return &lt;p className=&quot;count&quot;&gt;글이 없습니다.&lt;/p&gt;;
+  }
+
+  return (
+    &lt;ul className=&quot;post-list&quot;&gt;
+      {posts.map((post) =&gt; (
+        &lt;PostItem key={post.id} post={post} /&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}
+
+export default PostList;
+</code></pre>
+<p><code>src/components/Pagination.jsx</code> — 새 파일</p>
+<pre><code class="language-jsx">function Pagination({ page, totalPages, onChange }) {
+  console.log(&quot;Pagination 렌더링&quot;);
+
+  if (totalPages &lt;= 1) {
+    return null;
+  }
+
+  return (
+    &lt;div className=&quot;pagination&quot;&gt;
+      &lt;button type=&quot;button&quot; onClick={() =&gt; onChange(page - 1)} disabled={page === 1}&gt;
+        이전
+      &lt;/button&gt;
+      &lt;span&gt;
+        {page} / {totalPages}
+      &lt;/span&gt;
+      &lt;button type=&quot;button&quot; onClick={() =&gt; onChange(page + 1)} disabled={page === totalPages}&gt;
+        다음
+      &lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default Pagination;
+</code></pre>
+<p><code>return null</code>은 "아무것도 그리지 않는다"는 뜻입니다. 쪽이 하나뿐이면 버튼을 숨깁니다.</p>
+<p><code>src/components/PostItem.jsx</code> — <code>console.log</code> 한 줄을 더합니다.</p>
+<pre><code class="language-jsx">import { Link } from &quot;react-router&quot;;
+
+function PostItem({ post }) {
+  console.log(&quot;PostItem 렌더링&quot;, post.id);
+
+  return (
+    &lt;li className=&quot;post-item&quot;&gt;
+      &lt;Link to={`/posts/${post.id}`}&gt;{post.title}&lt;/Link&gt;
+      &lt;small&gt;{post.createdAt.slice(0, 10)}&lt;/small&gt;
+    &lt;/li&gt;
+  );
+}
+
+export default PostItem;
+</code></pre>
+<p><code>src/pages/PostListPage.jsx</code> — 아래로 바꿉니다.</p>
+<pre><code class="language-jsx">import { useState } from &quot;react&quot;;
+import PostList from &quot;../components/PostList.jsx&quot;;
+import Pagination from &quot;../components/Pagination.jsx&quot;;
+
+const PAGE_SIZE = 10;
+
+function PostListPage({ posts }) {
+  const [input, setInput] = useState(&quot;&quot;); // 입력칸에 친 글자
+  const [keyword, setKeyword] = useState(&quot;&quot;); // 검색 버튼을 눌러 정한 검색어
+  const [page, setPage] = useState(1); // 화면에 보이는 쪽 번호 (1부터)
+
+  console.log(&quot;PostListPage 렌더링&quot;);
+
+  const filtered = posts.filter((post) =&gt; post.title.toLowerCase().includes(keyword.toLowerCase()));
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const start = (page - 1) * PAGE_SIZE; // 계산할 때는 −1 (0부터)
+  const visiblePosts = filtered.slice(start, start + PAGE_SIZE);
+
+  function changePage(newPage) {
+    setPage(newPage);
+  }
+
+  function handleSearch(event) {
+    event.preventDefault();
+    setKeyword(input.trim());
+    setPage(1);
+  }
+
+  return (
+    &lt;section&gt;
+      &lt;h2&gt;글 목록&lt;/h2&gt;
+      &lt;form className=&quot;search-form&quot; onSubmit={handleSearch}&gt;
+        &lt;input
+          value={input}
+          onChange={(event) =&gt; setInput(event.target.value)}
+          placeholder=&quot;제목으로 찾기&quot;
+        /&gt;
+        &lt;button type=&quot;submit&quot;&gt;검색&lt;/button&gt;
+      &lt;/form&gt;
+      &lt;p className=&quot;count&quot;&gt;전체 {filtered.length}개&lt;/p&gt;
+      &lt;PostList posts={visiblePosts} /&gt;
+      &lt;Pagination page={page} totalPages={totalPages} onChange={changePage} /&gt;
+    &lt;/section&gt;
+  );
+}
+
+export default PostListPage;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>input</code> · <code>keyword</code></td>
+<td>입력칸 글자(<code>input</code>)와 [검색]을 눌러 정한 검색어(<code>keyword</code>)를 따로 둔다. 한 글자 칠 때마다 검색하지 않는다</td>
+</tr>
+<tr>
+<td><code>toLowerCase()</code></td>
+<td>대소문자를 가리지 않고 찾는다. <code>react</code>로 찾아도 <code>React 복습</code>이 나온다</td>
+</tr>
+<tr>
+<td><code>page</code> (1부터)</td>
+<td>사람에게 보이는 쪽 번호. 배열에서 자를 때는 <code>(page - 1) * PAGE_SIZE</code>처럼 <strong>1을 빼서</strong> 0부터 센다. 06절에서 서버(0부터)와 이을 때 이 "보여 줄 때 1부터, 계산할 때 0부터"가 다시 나온다</td>
+</tr>
+<tr>
+<td><code>Math.ceil(33 / 10)</code></td>
+<td>올림. 글 33개면 4쪽</td>
+</tr>
+<tr>
+<td><code>filtered.slice(start, start + PAGE_SIZE)</code></td>
+<td>그 쪽의 10개만 자른다</td>
+</tr>
+</tbody>
+</table></div>
+<p>브라우저에서 목록을 열면 <code>전체 33개</code>, 글 10줄, 아래에 <code>[이전] 1 / 4 [다음]</code>이 보입니다. [다음]을 세 번 누르면 4쪽에 <code>연습 글 1</code>, <code>Spring과 react 연결 준비</code>, <code>React 복습 (고침)</code> 세 줄이 나옵니다.</p>
+<hr />
+<h2>3. 렌더링 횟수 세는 법 — <code>console.log</code>를 VS Code 터미널로</h2>
+<p>컴포넌트 함수 맨 위에 넣은 <code>console.log</code>는 <strong>그 함수가 실행될 때마다</strong> 한 줄씩 찍힙니다. 03절의 <code>forwardConsole</code> 설정을 바꿔 <code>console.log</code>도 VS Code 터미널로 보냅니다.</p>
+<p><code>vite.config.js</code></p>
+<pre><code class="language-js">import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    forwardConsole: {
+      logLevels: [&quot;log&quot;],
+    },
+  },
+})
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>설정</th>
+<th>터미널로 보내는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>forwardConsole: true</code> (03절)</td>
+<td>오류(<code>Unhandled error</code>)와 <code>console.error</code> · <code>console.warn</code></td>
+</tr>
+<tr>
+<td><code>forwardConsole: { logLevels: ["log"] }</code> (지금)</td>
+<td>오류와 <code>console.log</code>. 오류(<code>unhandledErrors</code>)는 따로 끄지 않는 한 계속 보낸다</td>
+</tr>
+</tbody>
+</table></div>
+<p>저장하면 개발 서버가 저절로 다시 켜집니다. 브라우저를 새로고침합니다.</p>
+<div class="box core">
+<p><strong>왜 이 방법으로 세나요?</strong></p>
+<ul>
+<li><strong><code>console.log</code>는 함수가 실행된 횟수를 그대로 보여 줍니다.</strong> 컴포넌트 이름과 글 번호를 함께 찍으면 <strong>누가</strong> 다시 그려졌는지도 보입니다.</li>
+<li><strong>화면에 횟수를 표시하지 않는 이유</strong>: 렌더링 횟수를 화면에 보이려면 그 값을 state나 ref에 담아야 합니다. state를 바꾸면 그것 때문에 또 다시 그려지고, ref는 04절 4-2처럼 그리는 중에 읽고 쓰면 안 됩니다. 재는 도구가 재는 대상을 바꾸면 안 되므로, 화면 밖(터미널)에 찍습니다.</li>
+<li><strong>같은 줄이 두 번씩 찍힙니다.</strong> 개발 중에는 <code>StrictMode</code>가 실수를 일찍 찾으려고 컴포넌트를 <strong>한 번 더</strong> 실행하기 때문입니다(8장 07절 5). <code>npm run build</code>로 만든 배포용 화면에서는 한 번씩입니다. 이 절에서는 줄 수를 그대로 세되 "두 줄이 한 번"이라고 읽습니다.</li>
+</ul>
+</div>
+<p>출처: <a href="https://vite.dev/config/server-options#server-forwardconsole">Vite 문서 — server.forwardConsole</a> (GitHub의 <code>vitejs/vite</code> 저장소 <code>docs/config/server-options.md</code>에서 읽었습니다)</p>
+<hr />
+<h2>4. 재 보기 ① — 입력칸에 한 글자</h2>
+<p>VS Code 터미널에서 지금까지 찍힌 줄을 지웁니다(터미널을 오른쪽 클릭 → <strong>Clear</strong>). 그리고 검색 입력칸에 <strong><code>r</code> 한 글자</strong>만 칩니다. [검색]은 누르지 않습니다.</p>
+<p>실행 결과 (VS Code 터미널)</p>
+<pre><code class="language-text">7:32:16 PM [vite] (client) [console.log] PostListPage 렌더링
+7:32:16 PM [vite] (client) [console.log] PostListPage 렌더링
+7:32:16 PM [vite] (client) [console.log] PostList 렌더링
+7:32:16 PM [vite] (client) [console.log] PostList 렌더링
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 36
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 36
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 34
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 34
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 33
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 33
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 32
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 32
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 31
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 31
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 30
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 30
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 29
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 29
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 28
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 28
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 27
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 27
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 26
+7:32:16 PM [vite] (client) [console.log] PostItem 렌더링 26
+7:32:16 PM [vite] (client) [console.log] Pagination 렌더링
+7:32:16 PM [vite] (client) [console.log] Pagination 렌더링
+</code></pre>
+<p><strong>26줄</strong>입니다. 두 줄씩 짝이므로 <code>PostListPage</code> 1번, <code>PostList</code> 1번, <code>PostItem</code> 10번, <code>Pagination</code> 1번, 모두 13번 실행됐습니다.</p>
+<p>생각해 봅니다. <code>r</code>을 치면 바뀌는 것은 <code>input</code> state 하나입니다. 화면에서 바뀌어야 하는 것은 <strong>입력칸의 글자뿐</strong>이고, 글 목록과 쪽 버튼은 그대로입니다. 그런데도 모두 다시 그려졌습니다. <code>input</code>이 <code>PostListPage</code>의 state라서 <code>PostListPage</code> 함수가 다시 실행되고, 그 안에서 그리는 <strong>자식이 모두</strong> 다시 실행됐기 때문입니다.</p>
+<blockquote>
+<p>글이 10줄이라 사람은 느끼지 못합니다. 하지만 한 쪽에 글이 수백 줄이거나 줄마다 그림 · 차트를 그린다면, 한 글자 칠 때마다 그만큼 다시 실행됩니다. 이 절은 그 상황을 작게 만들어 연습합니다.</p>
+</blockquote>
+<hr />
+<h2>5. <code>memo</code> — props가 같으면 건너뛴다</h2>
+<p><code>memo</code>로 컴포넌트를 감싸면, 부모가 다시 그려져도 <strong>props가 이전과 모두 같을 때는</strong> 그 컴포넌트를 건너뜁니다. <code>PostList</code>와 <code>Pagination</code>을 감쌉니다.</p>
+<p><code>src/components/PostList.jsx</code> — 위에 <code>import</code>, 아래 <code>export</code>를 바꿉니다.</p>
+<pre><code class="language-jsx">import { memo } from &quot;react&quot;;
+import PostItem from &quot;./PostItem.jsx&quot;;
+</code></pre>
+<pre><code class="language-jsx">export default memo(PostList);
+</code></pre>
+<p><code>src/components/Pagination.jsx</code> — 같은 두 군데를 바꿉니다.</p>
+<pre><code class="language-jsx">import { memo } from &quot;react&quot;;
+
+function Pagination({ page, totalPages, onChange }) {
+</code></pre>
+<pre><code class="language-jsx">export default memo(Pagination);
+</code></pre>
+<p>터미널을 지우고, 브라우저를 새로고침한 뒤, 다시 <code>r</code> 한 글자를 칩니다.</p>
+<p>결과는 <strong>그대로 26줄</strong>입니다. <code>memo</code>를 붙였는데 하나도 건너뛰지 않았습니다. 이것이 <code>memo</code>를 처음 쓸 때 가장 많이 만나는 일입니다.</p>
+<figure class="figure">
+<p><img alt="제목: 부모의 state가 바뀌면 자식도 다시 그린다 — memo는 props가 같을 때만 건너뛴다. 왼쪽 위 PostListPage 상자에 state input · keyword · page가 있고, 입력칸에 r을 치면 input state가 바뀐다 → 이 함수 전체가 다시 실행된다고 적혀 있다. 그 안에 visiblePosts = filtered.slice(...) // 새 배열, changePage = (newPage) =&gt; ... // 새 함수 두 줄. 아래로 자식 셋이 이어진다. 검색 입력칸(페이지 안의 form), 파란 PostList(posts={visiblePosts}), 파란 Pagination(onChange={changePage}). PostList 아래에 PostItem × 10. 파란 상자는 memo(...)로 감싼 컴포넌트. 오른쪽 칸 memo가 하는 일: props를 칸마다 이전 값과 비교. Object.is — 숫자 · 글자는 값이 같으면 같다, 배열 · 객체 · 함수는 같은 것이어야 같다. posts 줄: filter · slice가 매번 새 배열을 만든다, ✗ 내용이 같아도 다른 배열 → PostList를 다시 그린다, ✓ useMemo: 검색어 · 쪽이 그대로면 전에 만든 배열을 준다. onChange 줄: 화살표 함수는 실행할 때마다 새로 생긴다, ✗ 하는 일이 같아도 다른 함수 → Pagination을 다시 그린다, ✓ useCallback: 전에 만든 함수를 그대로 준다. page 줄: 1 → 1 ✓ 숫자는 값이 같으면 같다. 모든 칸이 같아야 건너뛴다. 하나라도 다르면 다시 그린다. 아래 막대그래프: 입력칸에 r 한 글자를 쳤을 때 VS Code 터미널에 찍힌 줄 수, StrictMode 때문에 같은 줄이 두 번씩 찍힌다. ① 그대로 26줄 모두 다시 그린다, ② memo만 붙임 26줄 새 배열 · 새 함수라 그대로, ③ + useMemo 4줄 PostListPage · Pagination, ④ + useCallback 2줄 PostListPage만(입력칸 글자를 그려야 하니 이것은 꼭 필요하다)" src="img/rerender_memo.svg" /></p>
+<figcaption><code>memo</code>는 props를 한 칸씩 <code>Object.is</code>로 비교합니다. 배열과 함수는 다시 실행할 때마다 새로 만들어지므로, <code>useMemo</code> · <code>useCallback</code>으로 "같은 것"을 유지해야 <code>memo</code>가 건너뜁니다.</figcaption>
+</figure>
+<p><code>memo</code>는 props를 한 칸씩 <strong><code>Object.is</code></strong>로 비교합니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>값의 종류</th>
+<th>같다고 보는 때</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>숫자 · 글자 · <code>true</code>/<code>false</code></td>
+<td><strong>값</strong>이 같으면</td>
+<td><code>Object.is(1, 1)</code> → <code>true</code></td>
+</tr>
+<tr>
+<td>배열 · 객체 · 함수</td>
+<td><strong>같은 것</strong>(같은 상자)이어야. 내용이 같아도 새로 만들었으면 다르다</td>
+<td><code>Object.is([], [])</code> → <code>false</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>PostListPage</code>가 다시 실행될 때마다 <code>filter</code> · <code>slice</code>는 <strong>새 배열</strong>을 만들고, <code>function changePage</code>도 <strong>새 함수</strong>로 다시 만들어집니다. 내용은 같지만 "다른 것"이라서 <code>memo</code>는 props가 바뀌었다고 보고 다시 그립니다.</p>
+<p>출처: <a href="https://react.dev/reference/react/memo">React 공식 문서 — memo</a> (react.dev에 접속이 막혀 같은 문서를 GitHub의 <code>reactjs/react.dev</code> 저장소에서 읽었습니다. 이 절의 React 문서 출처는 모두 같습니다)</p>
+<hr />
+<h2>6. <code>useMemo</code> — 계산한 값을 기억한다</h2>
+<p><code>useMemo</code>는 계산한 값을 기억해 두었다가, <strong>의존성 배열의 값이 그대로면</strong> 다시 계산하지 않고 <strong>전에 만든 것을 그대로</strong> 줍니다. 그러면 <code>Object.is</code>로 비교해도 같습니다.</p>
+<p><code>src/pages/PostListPage.jsx</code> — <code>import</code>와 계산하는 두 곳을 바꿉니다.</p>
+<pre><code class="language-jsx">import { useMemo, useState } from &quot;react&quot;;
+</code></pre>
+<pre><code class="language-jsx">  const filtered = useMemo(
+    () =&gt; posts.filter((post) =&gt; post.title.toLowerCase().includes(keyword.toLowerCase())),
+    [posts, keyword],
+  );
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const visiblePosts = useMemo(() =&gt; {
+    const start = (page - 1) * PAGE_SIZE; // 계산할 때는 −1 (0부터)
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, page]);
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>useMemo(() =&gt; 계산, [재료])</code></td>
+<td>첫 인자는 계산하는 함수, 둘째는 <strong>재료 목록</strong>(의존성 배열). 재료가 하나라도 바뀌면 다시 계산한다</td>
+</tr>
+<tr>
+<td><code>[posts, keyword]</code></td>
+<td>글 배열이나 검색어가 바뀔 때만 다시 거른다. <code>input</code>(입력칸 글자)은 재료가 아니므로 <code>r</code>을 쳐도 그대로</td>
+</tr>
+<tr>
+<td><code>[filtered, page]</code></td>
+<td>걸러 낸 배열이나 쪽이 바뀔 때만 다시 자른다</td>
+</tr>
+</tbody>
+</table></div>
+<p>터미널을 지우고, 새로고침하고, <code>r</code> 한 글자를 칩니다.</p>
+<p>실행 결과 (VS Code 터미널)</p>
+<pre><code class="language-text">7:32:51 PM [vite] (client) [console.log] PostListPage 렌더링
+7:32:51 PM [vite] (client) [console.log] PostListPage 렌더링
+7:32:51 PM [vite] (client) [console.log] Pagination 렌더링
+7:32:51 PM [vite] (client) [console.log] Pagination 렌더링
+</code></pre>
+<p><strong>4줄</strong>입니다. <code>PostList</code>와 <code>PostItem</code> 10개가 빠졌습니다. <code>visiblePosts</code>가 "같은 배열"이 되어 <code>memo(PostList)</code>가 건너뛰었고, <code>PostList</code>가 실행되지 않으니 그 안의 <code>PostItem</code>도 실행되지 않았습니다. <code>Pagination</code>은 아직 남았습니다. <code>onChange</code>로 받는 <code>changePage</code>가 여전히 새 함수이기 때문입니다.</p>
+<p>출처: <a href="https://react.dev/reference/react/useMemo">React 공식 문서 — useMemo</a></p>
+<hr />
+<h2>7. <code>useCallback</code> — 만든 함수를 기억한다</h2>
+<p><code>useCallback</code>은 <strong>함수</strong>를 기억합니다. 의존성 배열의 값이 그대로면 전에 만든 함수를 그대로 줍니다.</p>
+<p><code>src/pages/PostListPage.jsx</code> — <code>import</code>와 <code>changePage</code>를 바꿉니다.</p>
+<pre><code class="language-jsx">import { useCallback, useMemo, useState } from &quot;react&quot;;
+</code></pre>
+<pre><code class="language-jsx">  const changePage = useCallback((newPage) =&gt; {
+    setPage(newPage);
+  }, []);
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>useCallback(함수, [])</code></td>
+<td>처음 만든 함수를 계속 쓴다. 안에서 쓰는 <code>setPage</code>는 React가 언제나 같은 함수로 주므로 재료 목록에 넣지 않아도 된다</td>
+</tr>
+</tbody>
+</table></div>
+<p>터미널을 지우고, 새로고침하고, <code>r</code> 한 글자를 칩니다.</p>
+<p>실행 결과 (VS Code 터미널)</p>
+<pre><code class="language-text">7:33:04 PM [vite] (client) [console.log] PostListPage 렌더링
+7:33:04 PM [vite] (client) [console.log] PostListPage 렌더링
+</code></pre>
+<p><strong>2줄</strong>입니다. 남은 <code>PostListPage</code>는 입력칸에 <code>r</code>을 그려야 하므로 <strong>꼭 필요한</strong> 실행입니다. 더 줄일 것이 없습니다.</p>
+<blockquote>
+<p><code>useCallback(fn, [])</code>은 <code>useMemo(() =&gt; fn, [])</code>와 같습니다. 함수를 기억할 때 덜 쓰도록 이름을 따로 만든 것입니다. 02절 끝의 "<code>useCallback</code>은 그 값이 함수일 때 쓰는 <code>useMemo</code>"가 이 뜻입니다.</p>
+</blockquote>
+<p>출처: <a href="https://react.dev/reference/react/useCallback">React 공식 문서 — useCallback</a></p>
+<hr />
+<h2>8. 재 보기 ② — 진짜 바뀔 때는 다시 그린다</h2>
+<p>같은 코드에서 이번에는 [다음]을 누릅니다. 터미널에는 다시 <strong>26줄</strong>이 찍히고, <code>PostItem</code> 번호가 <code>25</code>, <code>24</code> …로 바뀌어 있습니다. <code>page</code>가 바뀌어 <code>visiblePosts</code>를 <strong>새로 계산해야 하므로</strong> 다시 그리는 것이 맞습니다. <code>memo</code>는 필요 없는 실행만 건너뛰고, 필요한 실행은 막지 않습니다.</p>
+<p>입력칸에 <code>react</code>를 쓰고 [검색]을 누르면 <code>전체 2개</code>, <code>Spring과 react 연결 준비</code> · <code>React 복습 (고침)</code> 두 줄이 나오고 쪽 버튼이 사라집니다. 이때 터미널에는 10줄이 찍힙니다.</p>
+<pre><code class="language-text">7:33:07 PM [vite] (client) [console.log] PostListPage 렌더링
+7:33:07 PM [vite] (client) [console.log] PostListPage 렌더링
+7:33:07 PM [vite] (client) [console.log] PostList 렌더링
+7:33:07 PM [vite] (client) [console.log] PostList 렌더링
+7:33:07 PM [vite] (client) [console.log] PostItem 렌더링 4
+7:33:07 PM [vite] (client) [console.log] PostItem 렌더링 4
+7:33:07 PM [vite] (client) [console.log] PostItem 렌더링 3
+7:33:07 PM [vite] (client) [console.log] PostItem 렌더링 3
+7:33:07 PM [vite] (client) [console.log] Pagination 렌더링
+7:33:07 PM [vite] (client) [console.log] Pagination 렌더링
+</code></pre>
+<p><code>Pagination</code>은 <code>totalPages</code>가 4에서 1로 바뀌어 다시 실행됐고, <code>return null</code>로 아무것도 그리지 않았습니다.</p>
+<h3>8-1. 재 본 결과 모아 보기</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th><code>r</code> 한 글자</th>
+<th>[다음]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 그대로</td>
+<td>26줄</td>
+<td>26줄</td>
+</tr>
+<tr>
+<td>② <code>memo</code>만</td>
+<td>26줄</td>
+<td>26줄</td>
+</tr>
+<tr>
+<td>③ + <code>useMemo</code></td>
+<td>4줄</td>
+<td>26줄</td>
+</tr>
+<tr>
+<td>④ + <code>useCallback</code></td>
+<td><strong>2줄</strong></td>
+<td>26줄</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong><code>memo</code> · <code>useMemo</code> · <code>useCallback</code>은 한 세트로 씁니다.</strong> <code>memo</code>만 붙이면 props로 넘기는 배열 · 함수가 매번 새것이라 아무 효과가 없습니다(②). React 공식 문서도 "props가 <strong>언제나 다르면</strong> <code>memo</code>는 쓸모가 없다. 그래서 <code>useMemo</code> · <code>useCallback</code>을 함께 써야 할 때가 많다"고 말합니다.</p>
+<p><strong>모든 곳에 붙이지 않습니다.</strong> 공식 문서는 <code>memo</code>가 쓸모 있는 때를 "같은 props로 <strong>자주</strong> 다시 그려지고, 그리는 일이 <strong>무거운</strong> 컴포넌트"로 좁힙니다. 다시 그려도 느린 것이 느껴지지 않으면 필요 없고, 붙이면 코드만 읽기 어려워집니다. 이 게시판 목록은 연습을 위해 붙였습니다. 실제 프로젝트에서는 <strong>먼저 세어 보고</strong>, 많을 때 붙입니다.</p>
+</div>
+<hr />
+<h2>9. 세는 코드 지우기</h2>
+<p>다 쟀으면 <code>console.log</code>를 지웁니다. 다음 네 줄을 지우고 저장합니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>파일</th>
+<th>지울 줄</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/pages/PostListPage.jsx</code></td>
+<td><code>console.log("PostListPage 렌더링");</code></td>
+</tr>
+<tr>
+<td><code>src/components/PostList.jsx</code></td>
+<td><code>console.log("PostList 렌더링");</code></td>
+</tr>
+<tr>
+<td><code>src/components/PostItem.jsx</code></td>
+<td><code>console.log("PostItem 렌더링", post.id);</code></td>
+</tr>
+<tr>
+<td><code>src/components/Pagination.jsx</code></td>
+<td><code>console.log("Pagination 렌더링");</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>vite.config.js</code>의 <code>forwardConsole</code>은 그대로 둡니다. 06절에서 오류를 볼 때 씁니다.</p>
+<hr />
+<h2>10. <code>lazy</code> · <code>Suspense</code> — 화면 코드를 나눠 받기</h2>
+<p>지금까지는 <strong>실행 횟수</strong>를 줄였습니다. 이번에는 처음 화면을 열 때 <strong>내려받는 코드의 양</strong>을 봅니다.</p>
+<h3>10-1. 지금은 파일 하나 — <code>npm run build</code></h3>
+<p>VS Code 터미널에서 <code>Ctrl + C</code>로 개발 서버를 잠시 끄고, 배포용 파일을 만듭니다.</p>
+<pre><code class="language-text">npm run build
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">&gt; board-client@0.0.0 build
+&gt; vite build
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 35 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.46 kB │ gzip:  0.29 kB
+dist/assets/index-Cdi8P3Fk.css    2.32 kB │ gzip:  0.84 kB
+dist/assets/index-B81LdGPf.js   265.39 kB │ gzip: 84.45 kB
+
+✓ built in 531ms
+</code></pre>
+<p>VS Code 탐색기에 <code>dist</code> 폴더가 생깁니다. JavaScript는 <code>index-B81LdGPf.js</code> <strong>파일 하나</strong>입니다(이름 가운데 글자는 빌드할 때마다 내용에 따라 바뀝니다). 목록만 보러 온 사람도 글쓰기 · 고치기 · 상세 · 404 화면 코드까지 한 번에 받습니다.</p>
+<h3>10-2. 필요할 때 받게 바꾸기</h3>
+<p>처음 화면(목록)이 아닌 네 화면을 <code>lazy</code>로 바꿉니다.</p>
+<p><code>src/App.jsx</code> — 위쪽 <code>import</code> 부분을 아래로 바꿉니다. 아래쪽 <code>function App()</code>은 그대로입니다.</p>
+<pre><code class="language-jsx">import { lazy, useState } from &quot;react&quot;;
+import { Route, Routes } from &quot;react-router&quot;;
+import { NoticeProvider } from &quot;./context/NoticeContext.jsx&quot;;
+import Layout from &quot;./components/Layout.jsx&quot;;
+import PostListPage from &quot;./pages/PostListPage.jsx&quot;;
+import samplePosts from &quot;./data/samplePosts.js&quot;;
+import &quot;./App.css&quot;;
+
+// 처음 화면(목록)에 필요 없는 화면은 필요할 때 따로 내려받는다
+const PostDetailPage = lazy(() =&gt; import(&quot;./pages/PostDetailPage.jsx&quot;));
+const PostNewPage = lazy(() =&gt; import(&quot;./pages/PostNewPage.jsx&quot;));
+const PostEditPage = lazy(() =&gt; import(&quot;./pages/PostEditPage.jsx&quot;));
+const NotFoundPage = lazy(() =&gt; import(&quot;./pages/NotFoundPage.jsx&quot;));
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>import("./pages/PostNewPage.jsx")</code></td>
+<td>괄호가 붙은 <code>import()</code>는 <strong>실행될 때</strong> 파일을 불러온다. 빌드 도구는 이것을 보고 그 파일을 <strong>따로 떼어</strong> 만든다</td>
+</tr>
+<tr>
+<td><code>lazy(() =&gt; import(...))</code></td>
+<td>이 컴포넌트를 <strong>처음 그릴 때</strong> 위의 <code>import()</code>를 실행한다</td>
+</tr>
+<tr>
+<td>컴포넌트 <strong>밖</strong>, 파일 맨 위에 쓴다</td>
+<td>컴포넌트 안에 쓰면 다시 그릴 때마다 새 컴포넌트가 되어 화면의 state가 모두 사라진다. 공식 문서가 꼭 맨 위에 쓰라고 한다</td>
+</tr>
+</tbody>
+</table></div>
+<p>내려받는 동안 보여 줄 화면을 정합니다. 화면들이 들어가는 자리는 <code>Layout</code>의 <code>Outlet</code>이므로, 그곳을 <code>Suspense</code>로 감쌉니다.</p>
+<p><code>src/components/Layout.jsx</code> — <code>import</code> 한 줄을 더하고 <code>&lt;main&gt;</code> 안을 바꿉니다.</p>
+<pre><code class="language-jsx">import { Suspense } from &quot;react&quot;;
+import { Link, NavLink, Outlet } from &quot;react-router&quot;;
+import { useNotice } from &quot;../context/NoticeContext.jsx&quot;;
+</code></pre>
+<pre><code class="language-jsx">      &lt;main&gt;
+        &lt;Suspense fallback={&lt;p&gt;화면을 불러오는 중...&lt;/p&gt;}&gt;
+          &lt;Outlet /&gt;
+        &lt;/Suspense&gt;
+      &lt;/main&gt;
+</code></pre>
+<p><code>Suspense</code>의 <code>fallback</code>은 안쪽의 <code>lazy</code> 컴포넌트를 내려받는 동안 대신 보여 줄 화면입니다. 머리글 · 메뉴는 <code>Suspense</code> 밖에 있으므로 그대로 보이고, 본문 자리만 잠깐 바뀝니다. 내 PC에서는 너무 빨라서 거의 보이지 않고, 느린 인터넷에서 보입니다.</p>
+<p>다시 빌드합니다.</p>
+<pre><code class="language-text">npm run build
+</code></pre>
+<p>실행 결과</p>
+<pre><code class="language-text">&gt; board-client@0.0.0 build
+&gt; vite build
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 35 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                           0.46 kB │ gzip:  0.29 kB
+dist/assets/index-Cdi8P3Fk.css            2.32 kB │ gzip:  0.84 kB
+dist/assets/NotFoundPage-BBMvtU_6.js      0.31 kB │ gzip:  0.26 kB
+dist/assets/PostNewPage-BaSJyLCs.js       0.38 kB │ gzip:  0.31 kB
+dist/assets/PostEditPage-Dh6cn9zl.js      0.58 kB │ gzip:  0.42 kB
+dist/assets/PostDetailPage-DulRsT_k.js    0.88 kB │ gzip:  0.53 kB
+dist/assets/PostForm-C5KXvULh.js          0.99 kB │ gzip:  0.51 kB
+dist/assets/index-Cwy-sgn2.js           263.38 kB │ gzip: 84.06 kB
+
+✓ built in 887ms
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>파일</th>
+<th>언제 내려받나</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index-Cwy-sgn2.js</code></td>
+<td>처음 열 때. React · React Router · 목록 화면 · <code>Layout</code></td>
+</tr>
+<tr>
+<td><code>PostDetailPage-....js</code></td>
+<td>글 제목을 처음 눌렀을 때</td>
+</tr>
+<tr>
+<td><code>PostNewPage-....js</code> · <code>PostEditPage-....js</code></td>
+<td>글쓰기 · 고치기를 처음 열었을 때</td>
+</tr>
+<tr>
+<td><code>PostForm-....js</code></td>
+<td>글쓰기 · 고치기가 <strong>함께</strong> 쓰는 폼. 두 화면이 나눠 쓰도록 빌드 도구가 따로 떼었다</td>
+</tr>
+<tr>
+<td><code>NotFoundPage-....js</code></td>
+<td>없는 주소로 처음 들어왔을 때</td>
+</tr>
+</tbody>
+</table></div>
+<p>이렇게 빌드 결과를 나눈 조각 파일 하나하나를 <strong>청크</strong>(chunk)라고 합니다.</p>
+<h3>10-3. 결과를 정직하게 읽기</h3>
+<p>처음 받는 파일은 265.39 kB → 263.38 kB, <strong>약 2 kB</strong> 줄었습니다. 생각보다 작습니다. 처음 파일의 대부분은 <strong>React와 React Router 자체</strong>이고, 게시판 화면 코드는 원래 작기 때문입니다.</p>
+<div class="box core">
+<p><strong><code>lazy</code>는 무거운 화면에서 효과가 큽니다.</strong> 차트 라이브러리를 쓰는 통계 화면, 글자 꾸미기 편집기를 쓰는 글쓰기 화면처럼 <strong>큰 라이브러리를 가져오는 화면</strong>을 <code>lazy</code>로 나누면, 그 라이브러리가 처음 파일에서 빠져 첫 화면이 눈에 띄게 빨라집니다. 실행 횟수 최적화와 마찬가지로, <code>npm run build</code> 결과에서 <strong>큰 파일을 먼저 확인하고</strong> 나눌 곳을 정합니다.</p>
+</div>
+<p>빌드를 확인했으면 <code>npm run dev</code>로 개발 서버를 다시 켭니다. 화면은 이전과 똑같이 동작합니다. <code>dist</code> 폴더는 지워도 되고, 다음 빌드 때 새로 만들어집니다.</p>
+<p>출처: <a href="https://react.dev/reference/react/lazy">React 공식 문서 — lazy</a>, <a href="https://react.dev/reference/react/Suspense">React 공식 문서 — Suspense</a></p>
+<hr />
+<h2>11. React Compiler</h2>
+<div class="box more">
+<p><strong>React Compiler는 <code>memo</code> · <code>useMemo</code> · <code>useCallback</code>을 빌드할 때 알아서 붙여 줍니다.</strong> 2025년 10월에 1.0 정식 버전이 나왔고, 컴포넌트와 Hook을 <strong>고쳐 쓰지 않아도</strong> 자동으로 최적화한다고 공식 블로그가 설명합니다. <code>npm create vite@latest</code>의 목록에서 <code>JavaScript + React Compiler</code>를 고르면 처음부터 켜진 프로젝트가 만들어지고, 이미 있는 프로젝트에는 <code>babel-plugin-react-compiler</code>를 설치해 <code>vite.config.js</code>에 붙입니다.</p>
+<p>그래도 이 절에서 손으로 해 본 것은 쓸모가 있습니다. 왜 다시 그려지는지(부모 state, 새 배열 · 새 함수), 언제 건너뛸 수 있는지(<code>Object.is</code>)를 알아야 Compiler가 만든 결과를 이해하고, 이미 손으로 최적화된 코드도 읽을 수 있습니다. 기본 프로젝트에서 써 보고 싶으면 공식 문서의 설치 안내를 따릅니다.</p>
+</div>
+<p>출처: <a href="https://react.dev/blog/2025/10/07/react-compiler-1">React 블로그 — React Compiler v1.0 (2025-10-07)</a>, <a href="https://react.dev/learn/react-compiler/installation">React 공식 문서 — React Compiler 설치</a></p>
+<hr />
+<h2>핵심 정리</h2>
+<ul>
+<li>state가 바뀌면 그 컴포넌트와 <strong>모든 자식</strong>이 다시 실행된다. 실제 화면(DOM)은 React가 달라진 곳만 고친다.</li>
+<li>횟수는 컴포넌트 맨 위의 <code>console.log</code>로 센다. <code>forwardConsole: { logLevels: ["log"] }</code>로 VS Code 터미널에 찍고, 개발 중에는 StrictMode 때문에 두 줄이 한 번이다.</li>
+<li><code>memo</code>는 props를 <code>Object.is</code>로 비교해 모두 같을 때 건너뛴다. 배열 · 객체 · 함수는 새로 만들면 다르다.</li>
+<li>그래서 넘기는 배열은 <code>useMemo</code>, 함수는 <code>useCallback</code>으로 "같은 것"을 유지한다. 셋을 함께 써야 효과가 있다(26 → 26 → 4 → 2줄).</li>
+<li>먼저 세어 보고 많을 때만 붙인다. 진짜 바뀔 때(다음 쪽)는 다시 그리는 것이 맞다.</li>
+<li><code>lazy(() =&gt; import(...))</code>를 파일 맨 위에 두고 <code>Suspense</code>의 <code>fallback</code>으로 감싸면, 그 화면 코드가 따로 떨어진 청크가 된다. <code>npm run build</code> 결과에서 큰 파일을 보고 나눌 곳을 정한다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="04_상태-관리-기초-끌어올리기와-Context.html"><span class="lbl">← 이전 절</span>상태 관리 기초 — 끌어올리기, Context, useRef</a><a class="nxt" href="06_Spring-게시판-API에-React-화면-붙이기.html"><span class="lbl">다음 절 →</span>Spring 게시판 API에 React 화면 붙이기</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

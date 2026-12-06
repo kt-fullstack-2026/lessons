@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>화면을 나누고, 덜 그리고, Spring API에 붙인다 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="../12_Node.js-실시간-서버-WebSocket/08_실습문제와-힌트.html" data-next="02_용어-정리.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">13장 · React Router · 상태 관리 · 성능 최적화와 풀스택 연결, 체크포인트</span><span class="meta">1 / 8</span><span class="nav-btns"><a class="btn" href="../12_Node.js-실시간-서버-WebSocket/08_실습문제와-힌트.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="02_용어-정리.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>13장 · React Router · 상태 관리 · 성능 최적화와 풀스택 연결, 체크포인트</b><a class="cur" href="01_이-장에서-배우는-것.html">화면을 나누고, 덜 그리고, Spring API에 붙인다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_React-Router로-화면-나누기.html">React Router로 화면 나누기 — 주소마다 다른 화면</a><a class="" href="04_상태-관리-기초-끌어올리기와-Context.html">상태 관리 기초 — 끌어올리기, Context, useRef</a><a class="" href="05_컴포넌트-성능-최적화.html">컴포넌트 성능 최적화 — 세어 보고, 덜 그리고, 나눠 받기</a><a class="" href="06_Spring-게시판-API에-React-화면-붙이기.html">Spring 게시판 API에 React 화면 붙이기</a><a class="" href="07_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="08_체크포인트.html">체크포인트 — 보지 않고 게시판 화면 만들기</a></div><div class="md"><p class="chapter-name">13장. React Router · 상태 관리 · 성능 최적화와 풀스택 연결, 체크포인트</p><h1>화면을 나누고, 덜 그리고, Spring API에 붙인다</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>20분</span><span><b>개념 지도</b>전체 그림</span></div><h2>한 줄 요약</h2>
+<p>8장 메모장은 화면이 하나였습니다. 게시판은 <strong>목록 · 상세 · 작성 · 수정</strong> 화면이 따로 있고, 주소(<code>/posts/3</code>)마다 다른 화면이 나와야 합니다. 이 장에서는 새 React 프로젝트 <code>board-client</code>를 만들어 <strong>React Router</strong>로 화면을 주소마다 나누고, 여러 화면이 함께 쓰는 값을 <strong>state 끌어올리기</strong>와 <strong>Context</strong>로 정리하고, 필요 없는 다시 그리기를 <strong><code>memo</code> · <code>useMemo</code> · <code>useCallback</code></strong>으로 줄이고, 화면 코드를 <strong><code>lazy</code></strong>로 나눠 받습니다. 마지막으로 11장의 <strong>Spring <code>board-api</code></strong>에 연결해 진짜 게시판을 완성하고, 체크포인트에서 처음부터 혼자 만들어 봅니다.</p>
+<blockquote>
+<p>8장의 React(컴포넌트 · props · state · useEffect), 9장 11절의 CORS, 11장의 페이징 · 검증 · 오류 응답을 모두 다시 씁니다. Spring 쪽은 11장 09절 실습 문제까지 마친 <code>C:\workspace\board-api</code>를 그대로 씁니다.</p>
+</blockquote>
+<hr />
+<h2>1. 전체 그림</h2>
+<figure class="figure">
+<p><img alt="맨 위 왼쪽 회색 상자는 Vite 개발 서버(localhost:5173)로, 브라우저에 화면 파일(HTML · JS)을 한 번 보낸다. 그 아래 브라우저 상자 안에 파란 React board-client 상자가 있고, 안에 네 칸이 있다. 주소마다 다른 화면(03절, React Router · 목록 · 상세 · 작성 · 수정), 함께 쓰는 값(04절, state 끌어올리기 · Context 알림), 덜 그리고 나눠 받기(05절, memo · useMemo · useCallback · lazy), api.js — 서버 주소는 여기 한 곳(06절). 브라우저에서 가운데 Spring board-api(localhost:8080) 상자로 파란 굵은 화살표 HTTP / JSON(GET · POST · PUT · DELETE)이 가고, 파란 점선 화살표로 200 · 201 · 204 + JSON과 400 · 404 · 409 + ErrorResponse가 돌아온다. 화살표 아래에 출처가 달라서(5173 ↔ 8080) CORS 허락이 필요하다고 적혀 있다. Spring 상자 안에는 위에서부터 초록 WebConfig — CORS 허락(06절), Controller · @Valid · Pageable, Service · @Transactional, Repository (JPA), 주황 GlobalExceptionHandler가 있다. Spring에서 오른쪽 보라 원통 PostgreSQL board_db(localhost:5432)로 보라 화살표 SQL이 가고 결과 줄이 돌아온다. 위쪽 회색 점선 상자는 Node chat-server(12장, localhost:4000)로 브라우저와 회색 점선 WebSocket으로 이어지고, 이 장에서는 켜지 않는다고 적혀 있다. 맨 아래 띠에 03 → 04 → 05 → 06 → 08 순서" src="img/fullstack_overview.svg" /></p>
+<figcaption>화면(React) · API 서버(Spring) · DB(PostgreSQL)가 따로 실행되고, 화살표로 표시한 것(HTTP/JSON, SQL)을 주고받습니다. 이 장이 끝나면 그림의 모든 칸이 실제로 동작합니다.</figcaption>
+</figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>그림의 칸</th>
+<th>하는 일</th>
+<th>배우는 절</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vite 개발 서버 (5173)</td>
+<td>내 PC에서 화면 파일을 브라우저에 보내 준다. 화면이 열린 뒤에는 데이터를 주고받지 않는다</td>
+<td>03절</td>
+</tr>
+<tr>
+<td>React board-client</td>
+<td>주소마다 다른 화면을 그리고, 버튼을 누르면 <code>fetch</code>로 API를 부른다</td>
+<td>03 ~ 06절</td>
+</tr>
+<tr>
+<td>HTTP / JSON 화살표</td>
+<td>글 목록 · 하나 보기 · 쓰기 · 고치기 · 지우기 요청과 JSON 응답. 실패하면 11장의 <code>ErrorResponse</code>가 온다</td>
+<td>06절</td>
+</tr>
+<tr>
+<td>WebConfig (CORS)</td>
+<td>5173번 화면이 8080번 서버의 응답을 읽어도 된다고 <strong>서버가 허락</strong>한다</td>
+<td>06절</td>
+</tr>
+<tr>
+<td>Spring board-api (8080)</td>
+<td>10 · 11장에서 만든 그대로. 검증 · 페이징 · 오류 응답을 맡는다</td>
+<td>10 · 11장</td>
+</tr>
+<tr>
+<td>PostgreSQL board_db</td>
+<td>글과 댓글을 저장한다. 새로고침해도, 서버를 껐다 켜도 남는다</td>
+<td>9 · 10장</td>
+</tr>
+<tr>
+<td>Node chat-server (회색)</td>
+<td>12장의 실시간 서버. 이 장에서는 켜지 않고, 16장에서 Spring과 잇는다</td>
+<td>12 · 16장</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p><strong>상자는 따로 실행되는 프로그램, 화살표는 둘 사이에 오가는 것입니다.</strong> 이 그림처럼 시스템을 이루는 큰 덩어리와 연결을 그린 것을 <strong>아키텍처 그림</strong>이라고 합니다. 이 과정에서 처음 보는 아키텍처 그림이고, 해커톤 1일차에 팀 서비스를 같은 방식으로 직접 그립니다. 25장과 실무 통합 프로젝트 첫날에는 이 그림에 Docker · 캐시 · 여러 서비스를 더해 키웁니다.</p>
+</div>
+<div class="box more">
+<p><strong>이 그림은 C4 모델의 "컨테이너" 단계로 그렸습니다.</strong> C4 모델은 소프트웨어 구조를 지도처럼 확대해 가며 그리는 방법입니다. 1단계(시스템 컨텍스트)는 서비스 전체와 사용자, 2단계(컨테이너)는 그 안에서 따로 실행되는 것(화면 · API 서버 · DB)을 상자로 그립니다. 여기서 "컨테이너"는 14장 Docker 컨테이너가 아니라 "따로 실행되는 덩어리"라는 뜻입니다. 그리는 법은 해커톤 1일차에 배웁니다.</p>
+</div>
+<hr />
+<h2>2. 이 장이 이 과정에서 하는 역할</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>이 장에서 배우는 것</th>
+<th>나중에 다시 쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>React Router · 라우팅 설계</td>
+<td>해커톤 · 기본 프로젝트의 모든 화면, 18장 로그인한 사람만 들어가는 화면</td>
+</tr>
+<tr>
+<td>state 끌어올리기 · Context</td>
+<td>18장 로그인 정보(누가 로그인했나)를 앱 전체에서 쓰기, 12장 채팅 화면 다듬기</td>
+</tr>
+<tr>
+<td><code>memo</code> · <code>useMemo</code> · <code>useCallback</code> · <code>lazy</code></td>
+<td>목록이 긴 화면, 차트 · 편집기처럼 무거운 화면. 26장 Next.js</td>
+</tr>
+<tr>
+<td>React + Spring 연결 (CORS · fetch · 오류 표시)</td>
+<td><strong>해커톤</strong>: 이 장의 <code>board-client</code> 구조로 팀 프로젝트 화면을 시작한다. 14장 Docker로 함께 실행</td>
+</tr>
+<tr>
+<td>체크포인트</td>
+<td>결과로 <strong>보충 수업 대상</strong>과 <strong>해커톤 팀 편성</strong>을 정한다(08절)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>3. 이 장에서 손으로 익힐 것과 나중에 찾아볼 것</h2>
+<div class="box impl">
+<p><strong>손으로 익힐 것</strong>: <code>npm install react-router@7</code>, <code>BrowserRouter</code> · <code>Routes</code> · <code>Route</code>, <code>path</code>와 <code>:id</code>, <code>index</code>, <code>*</code>, 레이아웃 Route와 <code>Outlet</code>, <code>Link</code> · <code>NavLink</code>, <code>useParams</code>, <code>useNavigate</code>, <code>useSearchParams</code>, state 끌어올리기, <code>createContext</code> · <code>useContext</code>와 Provider, <code>useRef</code>(입력칸에 커서 옮기기), <code>console.log</code>로 렌더링 횟수 세기, <code>memo</code> · <code>useMemo</code> · <code>useCallback</code>, <code>lazy</code> · <code>Suspense</code>, <code>npm run build</code>, Spring <code>WebMvcConfigurer</code>의 <code>addCorsMappings</code>, <code>api.js</code> 한 곳에 모은 <code>fetch</code>, 서버 오류(<code>errors.title</code>)를 입력칸 아래에 보여 주기</p>
+</div>
+<div class="box more">
+<p><strong>필요할 때 찾아볼 것</strong>: React Router의 데이터 모드(<code>createBrowserRouter</code>, <code>loader</code>, <code>action</code>)와 프레임워크 모드, 로그인한 사람만 들어가는 화면(18장), 상태 관리 라이브러리(Zustand · Redux Toolkit), 서버 데이터 전용 도구(TanStack Query), React Compiler, 개발 서버 프록시(<code>server.proxy</code>), 배포할 때의 주소 설정(15장). 필요해지면 <a href="https://reactrouter.com/">reactrouter.com</a>과 <a href="https://ko.react.dev/">react.dev</a>에서 찾아봅니다.</p>
+</div>
+<div class="box core">
+<p><strong>이 장에서 가장 자주 쓰는 모양은 아래 코드입니다.</strong> 주소에 맞는 화면을 고르고(<code>Route</code>), 주소의 번호를 꺼내(<code>useParams</code>), 그 번호로 서버에 묻습니다(<code>fetch</code>).</p>
+<pre><code class="language-jsx">&lt;Route path=&quot;posts/:id&quot; element={&lt;PostDetailPage /&gt;} /&gt;   // App.jsx: 주소 → 화면
+
+function PostDetailPage() {
+  const { id } = useParams();                             // &quot;/posts/3&quot; → id는 &quot;3&quot;
+  const [post, setPost] = useState(null);
+  useEffect(() =&gt; {
+    async function loadPost() {
+      setPost(await getPost(id));                          // api.js: GET /api/posts/3
+    }
+    loadPost();
+  }, [id]);
+  ...
+}
+</code></pre>
+</div>
+<hr />
+<h2>4. 실습 방법</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>절</th>
+<th>프로젝트</th>
+<th>켜 둘 것</th>
+<th>확인 방법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>03 · 04절</td>
+<td><code>C:\workspace\board-client</code> (새로 만든다)</td>
+<td>VS Code 터미널: <code>npm run dev</code></td>
+<td>브라우저 <code>http://localhost:5173</code> 화면. 데이터는 연습용 배열</td>
+</tr>
+<tr>
+<td>05절</td>
+<td><code>board-client</code></td>
+<td>위와 같다</td>
+<td>화면 + <strong>VS Code 터미널</strong>에 찍히는 <code>console.log</code>, <code>npm run build</code> 결과</td>
+</tr>
+<tr>
+<td>06절</td>
+<td><code>board-client</code> + <code>C:\workspace\board-api</code></td>
+<td>VS Code <code>npm run dev</code> + IntelliJ <code>BoardApiApplication</code> ▶</td>
+<td>화면 + IntelliJ <strong>Run 창</strong>의 SQL 기록</td>
+</tr>
+<tr>
+<td>08절</td>
+<td>새 폴더 <code>C:\workspace\board-checkpoint</code></td>
+<td>06절과 같다</td>
+<td>08절의 확인표</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box core">
+<p>결과는 언제나 <strong>화면</strong>, <strong>VS Code 터미널</strong>, <strong>IntelliJ Run 창</strong> 셋 중 하나로 확인합니다. 05절에서 렌더링 횟수를 셀 때도 <code>console.log</code>를 VS Code 터미널로 보내는 Vite 설정을 씁니다.</p>
+</div>
+<p>준비물은 모두 지난 장에서 설치했습니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>준비물</th>
+<th>확인하는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js 24</td>
+<td>VS Code 터미널에서 <code>node -v</code> → <code>v24.</code>로 시작하면 된다</td>
+</tr>
+<tr>
+<td>IntelliJ IDEA + JDK 21, PostgreSQL</td>
+<td><code>board-api</code>를 ▶로 켜면 Run 창에 <code>Tomcat started on port 8080</code></td>
+</tr>
+<tr>
+<td>11장 끝의 <code>board-api</code></td>
+<td>글 목록이 <code>{"content": [...], "page": 0, ...}</code> 모양이고, 같은 제목으로 쓰면 409가 나온다(11장 09절 문제 3). 이 장을 시작하기 전에 수업에서 함께 확인한 해답 코드로 맞춰 둔다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>5. 교재와 함께 보기</h2>
+<p>주교재 <strong>『리액트 잘하는 개발자 되기』</strong>에서 라우터 · Context · 성능 최적화 부분을, <strong>『RESTful API 서버 구현』</strong> 6장을 함께 찾아 복습합니다. 교재와 이 교안의 코드가 조금 다르면(버전 · 파일 이름 등) <strong>이 교안을 기준</strong>으로 합니다. 특히 옛 자료에서 <code>react-router-dom</code>을 설치하는 코드를 보면, 지금은 <strong><code>react-router</code> 하나</strong>로 바뀌었다고 이해하면 됩니다(03절).</p></div></div><div class="pager"><a class="prv" href="../12_Node.js-실시간-서버-WebSocket/08_실습문제와-힌트.html"><span class="lbl">← 이전 절</span>실습문제와 힌트 — 기본 · 필수 · 도전</a><a class="nxt" href="02_용어-정리.html"><span class="lbl">다음 절 →</span>용어 정리</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 976" font-family="Pretendard, 'Malgun Gothic', sans-serif">
+<rect width="960" height="976" fill="#ffffff"/>
+<text x="30" y="38" font-size="22" font-weight="700" fill="#1c1c1e">JOIN 일곱 가지 — 칠해진 부분이 결과에 남는 행</text>
+<text x="930" y="38" font-size="14" fill="#5b6b7b" text-anchor="end">A = FROM 쪽(왼쪽) 표 · B = JOIN 쪽(오른쪽) 표</text>
+<defs>
+<clipPath id="ca0"><circle cx="80" cy="126.0" r="40"/></clipPath>
+<mask id="nb0"><rect x="0" y="66.0" width="300" height="120" fill="#fff"/><circle cx="136" cy="126.0" r="40" fill="#000"/></mask>
+<mask id="na0"><rect x="0" y="66.0" width="300" height="120" fill="#fff"/><circle cx="80" cy="126.0" r="40" fill="#000"/></mask>
+<clipPath id="ca1"><circle cx="80" cy="250.0" r="40"/></clipPath>
+<mask id="nb1"><rect x="0" y="190.0" width="300" height="120" fill="#fff"/><circle cx="136" cy="250.0" r="40" fill="#000"/></mask>
+<mask id="na1"><rect x="0" y="190.0" width="300" height="120" fill="#fff"/><circle cx="80" cy="250.0" r="40" fill="#000"/></mask>
+<clipPath id="ca2"><circle cx="80" cy="374.0" r="40"/></clipPath>
+<mask id="nb2"><rect x="0" y="314.0" width="300" height="120" fill="#fff"/><circle cx="136" cy="374.0" r="40" fill="#000"/></mask>
+<mask id="na2"><rect x="0" y="314.0" width="300" height="120" fill="#fff"/><circle cx="80" cy="374.0" r="40" fill="#000"/></mask>
+<clipPath id="ca3"><circle cx="80" cy="498.0" r="40"/></clipPath>
+<mask id="nb3"><rect x="0" y="438.0" width="300" height="120" fill="#fff"/><circle cx="136" cy="498.0" r="40" fill="#000"/></mask>
+<mask id="na3"><rect x="0" y="438.0" width="300" height="120" fill="#fff"/><circle cx="80" cy="498.0" r="40" fill="#000"/></mask>
+<clipPath id="ca4"><circle cx="80" cy="622.0" r="40"/></clipPath>
+<mask id="nb4"><rect x="0" y="562.0" width="300" height="120" fill="#fff"/><circle cx="136" cy="622.0" r="40" fill="#000"/></mask>
+<mask id="na4"><rect x="0" y="562.0" width="300" height="120" fill="#fff"/><circle cx="80" cy="622.0" r="40" fill="#000"/></mask>
+<clipPath id="ca5"><circle cx="80" cy="746.0" r="40"/></clipPath>
+<mask id="nb5"><rect x="0" y="686.0" width="300" height="120" fill="#fff"/><circle cx="136" cy="746.0" r="40" fill="#000"/></mask>
+<mask id="na5"><rect x="0" y="686.0" width="300" height="120" fill="#fff"/><circle cx="80" cy="746.0" r="40" fill="#000"/></mask>
+<clipPath id="ca6"><circle cx="80" cy="870.0" r="40"/></clipPath>
+<mask id="nb6"><rect x="0" y="810.0" width="300" height="120" fill="#fff"/><circle cx="136" cy="870.0" r="40" fill="#000"/></mask>
+<mask id="na6"><rect x="0" y="810.0" width="300" height="120" fill="#fff"/><circle cx="80" cy="870.0" r="40" fill="#000"/></mask>
+</defs>
+<circle cx="136" cy="126.0" r="40" fill="#cfe0ff" clip-path="url(#ca0)"/>
+<circle cx="80" cy="126.0" r="40" fill="none" stroke="#1f6feb" stroke-width="2"/>
+<circle cx="136" cy="126.0" r="40" fill="none" stroke="#1f6feb" stroke-width="2"/>
+<text x="62" y="132.0" font-size="17" font-weight="700" fill="#1c1c1e" text-anchor="middle">A</text>
+<text x="154" y="132.0" font-size="17" font-weight="700" fill="#1c1c1e" text-anchor="middle">B</text>
+<text x="200" y="120.0" font-size="15" fill="#5b6b7b">첫째</text>
+<text x="200" y="142.0" font-size="15" font-weight="700" fill="#1c1c1e">짝이 있는 행만</text>
+<rect x="380" y="86.0" width="550" height="80" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="396" y="111.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">SELECT</tspan> <tspan fill="#1c1c1e">*</tspan></text>
+<text x="396" y="131.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">FROM</tspan> <tspan fill="#1c1c1e">A</tspan></text>
+<text x="396" y="151.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">INNER</tspan> <tspan fill="#1f6feb" font-weight="700">JOIN</tspan> <tspan fill="#1c1c1e">B</tspan> <tspan fill="#1f6feb" font-weight="700">ON</tspan> <tspan fill="#1c1c1e">A.key</tspan> <tspan fill="#1c1c1e">=</tspan> <tspan fill="#1c1c1e">B.key</tspan></text>
+<line x1="30" y1="188" x2="930" y2="188" stroke="#d0d7de"/>
+<circle cx="80" cy="250.0" r="40" fill="#cfe0ff" mask="url(#nb1)"/>
+<circle cx="136" cy="250.0" r="40" fill="#cfe0ff" mask="url(#na1)"/>
+<circle cx="136" cy="250.0" r="40" fill="#cfe0ff" clip-path="url(#ca1)"/>
+<circle cx="80" cy="250.0" r="40" fill="none" stroke="#1f6feb" stroke-width="2"/>
+<circle cx="136" cy="250.0" r="40" fill="none" stroke="#1f6feb" stroke-width="2"/>
+<text x="62" y="256.0" font-size="17" font-weight="700" fill="#1c1c1e" text-anchor="middle">A</text>
+<text x="154" y="256.0" font-size="17" font-weight="700" fill="#1c1c1e" text-anchor="middle">B</text>
+<text x="200" y="244.0" font-size="15" fill="#5b6b7b">둘째</text>
+<text x="200" y="266.0" font-size="15" font-weight="700" fill="#1c1c1e">양쪽 행 모두</text>
+<rect x="380" y="210.0" width="550" height="80" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="396" y="235.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">SELECT</tspan> <tspan fill="#1c1c1e">*</tspan></text>
+<text x="396" y="255.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">FROM</tspan> <tspan fill="#1c1c1e">A</tspan></text>
+<text x="396" y="275.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">FULL</tspan> <tspan fill="#1f6feb" font-weight="700">JOIN</tspan> <tspan fill="#1c1c1e">B</tspan> <tspan fill="#1f6feb" font-weight="700">ON</tspan> <tspan fill="#1c1c1e">A.key</tspan> <tspan fill="#1c1c1e">=</tspan> <tspan fill="#1c1c1e">B.key</tspan></text>
+<line x1="30" y1="312" x2="930" y2="312" stroke="#d0d7de"/>
+<circle cx="80" cy="374.0" r="40" fill="#cfe0ff" mask="url(#nb2)"/>
+<circle cx="136" cy="374.0" r="40" fill="#cfe0ff" mask="url(#na2)"/>
+<circle cx="80" cy="374.0" r="40" fill="none" stroke="#1f6feb" stroke-width="2"/>
+<circle cx="136" cy="374.0" r="40" fill="none" stroke="#1f6feb" stroke-width="2"/>
+<text x="62" y="380.0" font-size="17" font-weight="700" fill="#1c1c1e" text-anchor="middle">A</text>
+<text x="154" y="380.0" font-size="17" font-weight="700" fill="#1c1c1e" text-anchor="middle">B</text>
+<text x="200" y="368.0" font-size="15" fill="#5b6b7b">셋째</text>
+<text x="200" y="390.0" font-size="15" font-weight="700" fill="#1c1c1e">짝이 없는 행만</text>
+<rect x="380" y="324.0" width="550" height="100" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="396" y="349.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">SELECT</tspan> <tspan fill="#1c1c1e">*</tspan></text>
+<text x="396" y="369.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">FROM</tspan> <tspan fill="#1c1c1e">A</tspan></text>
+<text x="396" y="389.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">FULL</tspan> <tspan fill="#1f6feb" font-weight="700">JOIN</tspan> <tspan fill="#1c1c1e">B</tspan> <tspan fill="#1f6feb" font-weight="700">ON</tspan> <tspan fill="#1c1c1e">A.key</tspan> <tspan fill="#1c1c1e">=</tspan> <tspan fill="#1c1c1e">B.key</tspan></text>
+<text x="396" y="409.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">WHERE</tspan> <tspan fill="#1c1c1e">A.key</tspan> <tspan fill="#1f6feb" font-weight="700">IS</tspan> <tspan fill="#1f6feb" font-weight="700">NULL</tspan> <tspan fill="#1f6feb" font-weight="700">OR</tspan> <tspan fill="#1c1c1e">B.key</tspan> <tspan fill="#1f6feb" font-weight="700">IS</tspan> <tspan fill="#1f6feb" font-weight="700">NULL</tspan></text>
+<line x1="30" y1="436" x2="930" y2="436" stroke="#d0d7de"/>
+<circle cx="80" cy="498.0" r="40" fill="#cfe0ff" mask="url(#nb3)"/>
+<circle cx="136" cy="498.0" r="40" fill="#cfe0ff" clip-path="url(#ca3)"/>
+<circle cx="80" cy="498.0" r="40" fill="none" stroke="#1f6feb" stroke-width="2"/>
+<circle cx="136" cy="498.0" r="40" fill="none" stroke="#1f6feb" stroke-width="2"/>
+<text x="62" y="504.0" font-size="17" font-weight="700" fill="#1c1c1e" text-anchor="middle">A</text>
+<text x="154" y="504.0" font-size="17" font-weight="700" fill="#1c1c1e" text-anchor="middle">B</text>
+<text x="200" y="492.0" font-size="15" fill="#5b6b7b">넷째</text>
+<text x="200" y="514.0" font-size="15" font-weight="700" fill="#1c1c1e">A 행 모두</text>
+<rect x="380" y="458.0" width="550" height="80" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="396" y="483.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">SELECT</tspan> <tspan fill="#1c1c1e">*</tspan></text>
+<text x="396" y="503.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">FROM</tspan> <tspan fill="#1c1c1e">A</tspan></text>
+<text x="396" y="523.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">LEFT</tspan> <tspan fill="#1f6feb" font-weight="700">JOIN</tspan> <tspan fill="#1c1c1e">B</tspan> <tspan fill="#1f6feb" font-weight="700">ON</tspan> <tspan fill="#1c1c1e">A.key</tspan> <tspan fill="#1c1c1e">=</tspan> <tspan fill="#1c1c1e">B.key</tspan></text>
+<line x1="30" y1="560" x2="930" y2="560" stroke="#d0d7de"/>
+<circle cx="80" cy="622.0" r="40" fill="#cfe0ff" mask="url(#nb4)"/>
+<circle cx="80" cy="622.0" r="40" fill="none" stroke="#1f6feb" stroke-width="2"/>
+<circle cx="136" cy="622.0" r="40" fill="none" stroke="#1f6feb" stroke-width="2"/>
+<text x="62" y="628.0" font-size="17" font-weight="700" fill="#1c1c1e" text-anchor="middle">A</text>
+<text x="154" y="628.0" font-size="17" font-weight="700" fill="#1c1c1e" text-anchor="middle">B</text>
+<text x="200" y="616.0" font-size="15" fill="#5b6b7b">다섯째</text>
+<text x="200" y="638.0" font-size="15" font-weight="700" fill="#1c1c1e">B와 짝이 없는 A 행만</text>
+<rect x="380" y="572.0" width="550" height="100" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="396" y="597.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">SELECT</tspan> <tspan fill="#1c1c1e">*</tspan></text>
+<text x="396" y="617.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">FROM</tspan> <tspan fill="#1c1c1e">A</tspan></text>
+<text x="396" y="637.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">LEFT</tspan> <tspan fill="#1f6feb" font-weight="700">JOIN</tspan> <tspan fill="#1c1c1e">B</tspan> <tspan fill="#1f6feb" font-weight="700">ON</tspan> <tspan fill="#1c1c1e">A.key</tspan> <tspan fill="#1c1c1e">=</tspan> <tspan fill="#1c1c1e">B.key</tspan></text>
+<text x="396" y="657.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">WHERE</tspan> <tspan fill="#1c1c1e">B.key</tspan> <tspan fill="#1f6feb" font-weight="700">IS</tspan> <tspan fill="#1f6feb" font-weight="700">NULL</tspan></text>
+<line x1="30" y1="684" x2="930" y2="684" stroke="#d0d7de"/>
+<circle cx="136" cy="746.0" r="40" fill="#cfe0ff" mask="url(#na5)"/>
+<circle cx="136" cy="746.0" r="40" fill="#cfe0ff" clip-path="url(#ca5)"/>
+<circle cx="80" cy="746.0" r="40" fill="none" stroke="#1f6feb" stroke-width="2"/>
+<circle cx="136" cy="746.0" r="40" fill="none" stroke="#1f6feb" stroke-width="2"/>
+<text x="62" y="752.0" font-size="17" font-weight="700" fill="#1c1c1e" text-anchor="middle">A</text>
+<text x="154" y="752.0" font-size="17" font-weight="700" fill="#1c1c1e" text-anchor="middle">B</text>
+<text x="200" y="740.0" font-size="15" fill="#5b6b7b">여섯째</text>
+<text x="200" y="762.0" font-size="15" font-weight="700" fill="#1c1c1e">B 행 모두</text>
+<rect x="380" y="706.0" width="550" height="80" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="396" y="731.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">SELECT</tspan> <tspan fill="#1c1c1e">*</tspan></text>
+<text x="396" y="751.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">FROM</tspan> <tspan fill="#1c1c1e">A</tspan></text>
+<text x="396" y="771.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">RIGHT</tspan> <tspan fill="#1f6feb" font-weight="700">JOIN</tspan> <tspan fill="#1c1c1e">B</tspan> <tspan fill="#1f6feb" font-weight="700">ON</tspan> <tspan fill="#1c1c1e">A.key</tspan> <tspan fill="#1c1c1e">=</tspan> <tspan fill="#1c1c1e">B.key</tspan></text>
+<line x1="30" y1="808" x2="930" y2="808" stroke="#d0d7de"/>
+<circle cx="136" cy="870.0" r="40" fill="#cfe0ff" mask="url(#na6)"/>
+<circle cx="80" cy="870.0" r="40" fill="none" stroke="#1f6feb" stroke-width="2"/>
+<circle cx="136" cy="870.0" r="40" fill="none" stroke="#1f6feb" stroke-width="2"/>
+<text x="62" y="876.0" font-size="17" font-weight="700" fill="#1c1c1e" text-anchor="middle">A</text>
+<text x="154" y="876.0" font-size="17" font-weight="700" fill="#1c1c1e" text-anchor="middle">B</text>
+<text x="200" y="864.0" font-size="15" fill="#5b6b7b">일곱째</text>
+<text x="200" y="886.0" font-size="15" font-weight="700" fill="#1c1c1e">A와 짝이 없는 B 행만</text>
+<rect x="380" y="820.0" width="550" height="100" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="396" y="845.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">SELECT</tspan> <tspan fill="#1c1c1e">*</tspan></text>
+<text x="396" y="865.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">FROM</tspan> <tspan fill="#1c1c1e">A</tspan></text>
+<text x="396" y="885.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">RIGHT</tspan> <tspan fill="#1f6feb" font-weight="700">JOIN</tspan> <tspan fill="#1c1c1e">B</tspan> <tspan fill="#1f6feb" font-weight="700">ON</tspan> <tspan fill="#1c1c1e">A.key</tspan> <tspan fill="#1c1c1e">=</tspan> <tspan fill="#1c1c1e">B.key</tspan></text>
+<text x="396" y="905.0" font-size="15" font-family="Consolas, 'D2Coding', monospace" xml:space="preserve"><tspan fill="#1f6feb" font-weight="700">WHERE</tspan> <tspan fill="#1c1c1e">A.key</tspan> <tspan fill="#1f6feb" font-weight="700">IS</tspan> <tspan fill="#1f6feb" font-weight="700">NULL</tspan></text>
+<text x="30" y="960" font-size="13" fill="#5b6b7b">원은 어느 쪽 행이 남는지만 보여 준다. 짝이 여럿이면 같은 행이 여러 번 나오므로 행의 수는 원의 넓이와 다르다.</text>
+</svg>

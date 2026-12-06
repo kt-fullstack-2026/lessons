@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정리와 체크리스트 — 풀스택 개발 과정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body data-prev="06_Spring-게시판-API에-React-화면-붙이기.html" data-next="08_체크포인트.html">
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">13장 · React Router · 상태 관리 · 성능 최적화와 풀스택 연결, 체크포인트</span><span class="meta">7 / 8</span><span class="nav-btns"><a class="btn" href="06_Spring-게시판-API에-React-화면-붙이기.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="08_체크포인트.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>13장 · React Router · 상태 관리 · 성능 최적화와 풀스택 연결, 체크포인트</b><a class="" href="01_이-장에서-배우는-것.html">화면을 나누고, 덜 그리고, Spring API에 붙인다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_React-Router로-화면-나누기.html">React Router로 화면 나누기 — 주소마다 다른 화면</a><a class="" href="04_상태-관리-기초-끌어올리기와-Context.html">상태 관리 기초 — 끌어올리기, Context, useRef</a><a class="" href="05_컴포넌트-성능-최적화.html">컴포넌트 성능 최적화 — 세어 보고, 덜 그리고, 나눠 받기</a><a class="" href="06_Spring-게시판-API에-React-화면-붙이기.html">Spring 게시판 API에 React 화면 붙이기</a><a class="cur" href="07_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="08_체크포인트.html">체크포인트 — 보지 않고 게시판 화면 만들기</a></div><div class="md"><p class="chapter-name">13장. React Router · 상태 관리 · 성능 최적화와 풀스택 연결, 체크포인트</p><h1>정리와 체크리스트</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>20분</span><span><b>개념 지도</b>전체 그림</span></div><h2>13장에서 배운 것</h2>
+<ul>
+<li><strong>React Router</strong> — <code>npm install react-router@7</code>, <code>import</code>는 모두 <code>"react-router"</code>. <code>main.jsx</code>에서 <code>BrowserRouter</code>로 감싸고, <code>Routes</code> · <code>Route</code>로 주소와 화면을 잇는다. <code>path</code> 없는 레이아웃 Route + <code>Outlet</code>, <code>index</code>, <code>posts/:id</code>, <code>*</code>(404). 이동은 <code>Link</code> · <code>NavLink</code>(active, <code>end</code>)와 <code>useNavigate</code>, 주소 값은 <code>useParams</code>(언제나 글자)와 <code>useSearchParams</code>.</li>
+<li><strong>상태 관리</strong> — 함께 쓰는 state는 공통 부모로 끌어올린다. 쓰지도 않는 props를 건네기만 하면 prop drilling. 앱 전체가 쓰는 값은 Context(<code>createContext</code> → <code>&lt;SomeContext value&gt;</code> → <code>useContext</code>, 커스텀 Hook <code>useNotice</code>). <code>useRef</code>는 다시 그려도 남고 바꿔도 다시 그리지 않는 상자(입력칸 <code>focus()</code>, 채팅 자동 재입장).</li>
+<li><strong>성능 최적화</strong> — state가 바뀌면 그 컴포넌트와 모든 자식이 다시 실행된다. <code>console.log</code> + <code>forwardConsole</code>로 세고(StrictMode라 두 줄이 한 번), <code>memo</code> + <code>useMemo</code> + <code>useCallback</code>을 함께 써서 26 → 2줄. 먼저 세어 보고 많을 때만. <code>lazy(() =&gt; import(...))</code> + <code>Suspense</code>로 화면 코드를 청크로 나누고 <code>npm run build</code>로 확인.</li>
+<li><strong>풀스택 연결</strong> — 서버 주소와 <code>fetch</code>는 <code>api.js</code> 한 곳. Spring은 <code>WebMvcConfigurer</code>의 <code>addCorsMappings</code>로 <code>/api/**</code>에 5173 출처와 GET · POST · PUT · DELETE를 허락한다. 쪽 번호는 보낼 때 −1, 보여 줄 때 +1. 서버의 <code>errors.title</code>은 입력칸 아래, <code>message</code>(409 등)는 폼 위.</li>
+</ul>
+<hr />
+<h2>한눈에 보는 핵심</h2>
+<blockquote>
+<p><strong>주소가 화면을 고른다 — Routes가 고르고, Outlet에 그린다</strong></p>
+<p><strong>함께 쓰면 끌어올리고, 어디서나 쓰면 Context</strong></p>
+<p><strong>세어 보고 줄인다 — memo는 useMemo · useCallback과 한 세트</strong></p>
+<p><strong>허락은 서버가 한다 — 출처도, 메서드도</strong></p>
+</blockquote>
+<hr />
+<h2>자주 쓰는 것 한 장 요약</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>하고 싶은 일</th>
+<th>코드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>설치</td>
+<td><code>npm install react-router@7</code></td>
+</tr>
+<tr>
+<td>주소 지켜보기 (<code>main.jsx</code>)</td>
+<td><code>&lt;BrowserRouter&gt;&lt;App /&gt;&lt;/BrowserRouter&gt;</code></td>
+</tr>
+<tr>
+<td>주소 → 화면</td>
+<td><code>&lt;Routes&gt;&lt;Route element={&lt;Layout /&gt;}&gt;&lt;Route index element={&lt;PostListPage /&gt;} /&gt;&lt;Route path="posts/:id" element={&lt;PostDetailPage /&gt;} /&gt;&lt;Route path="*" element={&lt;NotFoundPage /&gt;} /&gt;&lt;/Route&gt;&lt;/Routes&gt;</code></td>
+</tr>
+<tr>
+<td>자식 화면 자리</td>
+<td><code>&lt;Outlet /&gt;</code></td>
+</tr>
+<tr>
+<td>링크 · 메뉴</td>
+<td><code>&lt;Link to="/posts/3"&gt;</code> · <code>&lt;NavLink to="/" end&gt;</code></td>
+</tr>
+<tr>
+<td>주소의 <code>:id</code></td>
+<td><code>const { id } = useParams();</code> → <code>Number(id)</code></td>
+</tr>
+<tr>
+<td>코드에서 옮기기</td>
+<td><code>const navigate = useNavigate();</code> → <code>navigate("/posts/3")</code></td>
+</tr>
+<tr>
+<td>주소의 <code>?page=2</code></td>
+<td><code>const [searchParams, setSearchParams] = useSearchParams();</code> → <code>searchParams.get("page")</code> · <code>setSearchParams({ page: 2 })</code></td>
+</tr>
+<tr>
+<td>Context 만들기 · 넣기 · 꺼내기</td>
+<td><code>createContext(null)</code> · <code>&lt;NoticeContext value={{ notice, showNotice }}&gt;</code> · <code>useContext(NoticeContext)</code></td>
+</tr>
+<tr>
+<td>입력칸 가리키기</td>
+<td><code>const titleRef = useRef(null);</code> · <code>&lt;input ref={titleRef}&gt;</code> · <code>titleRef.current.focus()</code></td>
+</tr>
+<tr>
+<td>브라우저 콘솔을 VS Code 터미널로</td>
+<td><code>server: { forwardConsole: { logLevels: ["log"] } }</code> (<code>vite.config.js</code>)</td>
+</tr>
+<tr>
+<td>props가 같으면 건너뛰기</td>
+<td><code>export default memo(PostList);</code></td>
+</tr>
+<tr>
+<td>값 기억 · 함수 기억</td>
+<td><code>useMemo(() =&gt; 계산, [재료])</code> · <code>useCallback((p) =&gt; ..., [재료])</code></td>
+</tr>
+<tr>
+<td>화면 코드 나누기</td>
+<td><code>const PostNewPage = lazy(() =&gt; import("./pages/PostNewPage.jsx"));</code> + <code>&lt;Suspense fallback={&lt;p&gt;화면을 불러오는 중...&lt;/p&gt;}&gt;</code></td>
+</tr>
+<tr>
+<td>빌드 결과 보기</td>
+<td><code>npm run build</code></td>
+</tr>
+<tr>
+<td>Spring CORS</td>
+<td><code>registry.addMapping("/api/**").allowedOrigins("http://localhost:5173").allowedMethods("GET", "POST", "PUT", "DELETE");</code></td>
+</tr>
+<tr>
+<td>서버 오류 받기 (<code>api.js</code>)</td>
+<td><code>if (!response.ok) { const error = new Error(data.message); error.errors = data.errors ?? {}; throw error; }</code></td>
+</tr>
+<tr>
+<td>칸별 오류 보여 주기</td>
+<td><code>{errors.title &amp;&amp; &lt;p className="field-error"&gt;{errors.title}&lt;/p&gt;}</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>체크리스트</h2>
+<p>말로 설명할 수 있으면 통과입니다. 오늘 퀴즈는 이 목록에서 나옵니다.</p>
+<ul>
+<li>[ ] 주소마다 화면을 나누면 좋은 점 세 가지(새로고침 · 뒤로 가기 · 주소 공유)를 말할 수 있다.</li>
+<li>[ ] 화면 주소 <code>/posts/3</code>과 API 주소 <code>/api/posts/3</code>이 각각 누가 답하는 주소인지 말할 수 있다.</li>
+<li>[ ] <code>react-router-dom</code>을 설치하는 옛 자료를 보았을 때 이 장에서는 어떻게 하는지 말할 수 있다.</li>
+<li>[ ] <code>BrowserRouter</code>로 감싸지 않으면 무슨 일이 생기고, 그 까닭을 어디서 읽을 수 있는지 말할 수 있다.</li>
+<li>[ ] 레이아웃 Route와 <code>Outlet</code>이 하는 일을 말할 수 있다.</li>
+<li>[ ] <code>NavLink to="/"</code>에 <code>end</code>가 없으면 생기는 일을 말할 수 있다.</li>
+<li>[ ] <code>&lt;a href&gt;</code>가 아니라 <code>Link</code>를 쓰는 이유를 말할 수 있다.</li>
+<li>[ ] <code>useParams</code>로 꺼낸 <code>id</code>를 <code>Number(id)</code>로 바꾸는 이유를 말할 수 있다.</li>
+<li>[ ] <code>Link</code>와 <code>useNavigate</code>를 각각 언제 쓰는지 말할 수 있다.</li>
+<li>[ ] 글 배열을 <code>App</code>으로 끌어올린 이유와, 06절에서 그것이 어디로 옮겨 갔는지 말할 수 있다.</li>
+<li>[ ] prop drilling이 무엇이고, Context를 언제 쓰는지(언제 쓰지 않는지) 말할 수 있다.</li>
+<li>[ ] Context를 만들고 · 넣고 · 꺼내는 세 단계를 말할 수 있다.</li>
+<li>[ ] 게시판의 값 하나(입력칸 글자, 알림, 글 목록, 쪽 번호)를 로컬 UI 상태 · 공유 앱 상태 · 서버 데이터 · 주소 상태 중 어디에 둘지 고르고 까닭을 말할 수 있다.</li>
+<li>[ ] state와 ref의 차이를 두 가지 말할 수 있다.</li>
+<li>[ ] 12장 채팅의 <code>onConnect</code>가 최신 닉네임 · 방을 읽으려면 왜 ref가 필요한지 말할 수 있다.</li>
+<li>[ ] 다시 렌더링이 무엇이고, 입력칸에 한 글자를 쳤는데 목록까지 다시 그려지는 이유를 말할 수 있다.</li>
+<li>[ ] 렌더링 횟수를 <code>console.log</code>로 세는 이유와, 같은 줄이 두 번씩 찍히는 이유를 말할 수 있다.</li>
+<li>[ ] <code>memo</code>만 붙였을 때 26줄 그대로였던 이유를 <code>Object.is</code>로 설명할 수 있다.</li>
+<li>[ ] <code>useMemo</code>와 <code>useCallback</code>이 각각 무엇을 기억하는지, 의존성 배열이 무엇인지 말할 수 있다.</li>
+<li>[ ] [다음]을 누르면 다시 26줄인 것이 맞는 이유를 말할 수 있다.</li>
+<li>[ ] <code>memo</code>를 모든 컴포넌트에 붙이지 않는 이유를 말할 수 있다.</li>
+<li>[ ] <code>lazy</code>를 컴포넌트 밖 파일 맨 위에 쓰는 이유와, <code>Suspense</code>의 <code>fallback</code>이 하는 일을 말할 수 있다.</li>
+<li>[ ] <code>lazy</code>를 붙였는데도 처음 파일이 2 kB만 줄어든 이유와, 효과가 큰 경우를 말할 수 있다.</li>
+<li>[ ] 서버 주소와 <code>fetch</code>를 <code>api.js</code>에 모으는 이유를 말할 수 있다.</li>
+<li>[ ] 쪽 번호를 "보낼 때 −1, 보여 줄 때 +1" 하는 이유와, 쪽 번호를 주소에 두는 이유를 말할 수 있다.</li>
+<li>[ ] <code>Failed to fetch</code>를 보았을 때 Run 창으로 출처 문제 · 메서드 문제 · 서버 꺼짐을 구분하는 법을 말할 수 있다.</li>
+<li>[ ] 목록 · 글쓰기는 되는데 고치기 · 지우기만 막혔던 이유(예비 요청, 기본 허락 메서드)를 말할 수 있다.</li>
+<li>[ ] Vite 프록시를 쓰면 Spring에 CORS 설정이 없어도 되는 이유와, 배포에서는 그대로 쓸 수 없는 이유를 말할 수 있다.</li>
+<li>[ ] 화면에서도 서버에서도 입력을 검사하는 이유를 말할 수 있다.</li>
+<li>[ ] 서버의 <code>errors.title</code>과 <code>message</code>를 각각 화면 어디에 보여 주는지 말할 수 있다.</li>
+</ul></div></div><div class="pager"><a class="prv" href="06_Spring-게시판-API에-React-화면-붙이기.html"><span class="lbl">← 이전 절</span>Spring 게시판 API에 React 화면 붙이기</a><a class="nxt" href="08_체크포인트.html"><span class="lbl">다음 절 →</span>체크포인트 — 보지 않고 게시판 화면 만들기</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

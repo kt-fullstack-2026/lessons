@@ -852,6 +852,65 @@ ORDER BY p.id;
   4 | SQL 기초        |             3
 </code></pre>
 <p>잇고(<code>JOIN</code>) → 글마다 묶고(<code>GROUP BY</code>) → 셉니다(<code>COUNT</code>). 그런데 <code>INNER JOIN</code>이라 댓글 0개인 글은 목록에 없습니다. 0개인 글까지 보여 주는 법은 12의 연습 3에서 직접 찾아봅니다.</p>
+<h3>9-5. 한눈에 보기 — JOIN 일곱 가지</h3>
+<figure class="figure">
+<p><img alt="위에서 아래로 일곱 줄이 있고, 줄마다 왼쪽에는 원 A와 원 B가 겹친 그림과 남는 행의 짧은 설명, 오른쪽에는 SQL이 있다. 첫째 줄은 겹친 가운데만 칠해져 있고 SELECT * FROM A INNER JOIN B ON A.key = B.key. 둘째 줄은 두 원이 모두 칠해져 있고 FULL JOIN. 셋째 줄은 가운데만 빼고 칠해져 있고 FULL JOIN 뒤에 WHERE A.key IS NULL OR B.key IS NULL. 넷째 줄은 원 A 전체가 칠해져 있고 LEFT JOIN. 다섯째 줄은 원 A에서 가운데를 뺀 부분만 칠해져 있고 LEFT JOIN 뒤에 WHERE B.key IS NULL. 여섯째 줄은 원 B 전체가 칠해져 있고 RIGHT JOIN. 일곱째 줄은 원 B에서 가운데를 뺀 부분만 칠해져 있고 RIGHT JOIN 뒤에 WHERE A.key IS NULL. 맨 아래에 원은 어느 쪽 행이 남는지만 보여 주고 행의 수는 보여 주지 않는다는 설명이 있다" src="img/sql_join_types.svg" /></p>
+<figcaption>A는 FROM 쪽(왼쪽) 표, B는 JOIN 쪽(오른쪽) 표입니다. 칠해진 부분이 결과에 남는 행입니다.</figcaption>
+</figure>
+<ul>
+<li>이 절에서 직접 쓴 것은 첫째 줄(<code>INNER JOIN</code>, 9-2)과 넷째 줄(<code>LEFT JOIN</code>, 9-3)입니다.</li>
+<li>다섯째 줄은 9-3의 표에 나온 <strong>"댓글 없는 글 찾기"</strong>입니다. <code>LEFT JOIN</code> 뒤에 오른쪽 칸이 <code>NULL</code>인 행만 고릅니다.</li>
+<li><code>RIGHT JOIN</code>은 방향만 반대입니다. <strong>오른쪽</strong> 표의 행을 모두 남깁니다. <code>FULL JOIN</code>은 <strong>양쪽</strong> 표의 행을 모두 남깁니다.</li>
+<li>원은 <strong>어느 쪽 행이 남는지</strong>만 보여 줍니다. 행의 수는 보여 주지 않습니다. 9-2에서 본 것처럼 짝이 여럿이면 같은 글이 여러 번 나옵니다.</li>
+</ul>
+<p>그림의 <code>A</code>를 <code>posts p</code>, <code>B</code>를 <code>comments c</code>, <code>A.key = B.key</code>를 <code>p.id = c.post_id</code>로 바꿔 <code>sql_practice</code>에 대 보면 이렇게 나옵니다.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>줄</th>
+<th>바꾼 SQL의 핵심</th>
+<th>결과 행 수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>첫째</td>
+<td><code>JOIN comments c ON c.post_id = p.id</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>둘째</td>
+<td><code>FULL JOIN comments c ON c.post_id = p.id</code></td>
+<td>9</td>
+</tr>
+<tr>
+<td>셋째</td>
+<td>둘째 + <code>WHERE p.id IS NULL OR c.post_id IS NULL</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>넷째</td>
+<td><code>LEFT JOIN comments c ON c.post_id = p.id</code></td>
+<td>9</td>
+</tr>
+<tr>
+<td>다섯째</td>
+<td>넷째 + <code>WHERE c.post_id IS NULL</code></td>
+<td>3 (2 · 5 · 6번 글)</td>
+</tr>
+<tr>
+<td>여섯째</td>
+<td><code>RIGHT JOIN comments c ON c.post_id = p.id</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>일곱째</td>
+<td>여섯째 + <code>WHERE p.id IS NULL</code></td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>여섯째 줄이 첫째 줄과 같고, 일곱째 줄은 0행입니다. 4-1에서 <code>post_id</code>에 <code>NOT NULL</code>과 외래 키를 걸었기 때문입니다. 모든 댓글에 짝이 되는 글이 반드시 있으니 "B에만 있는 행"이 생기지 않습니다. 같은 까닭으로 둘째 줄은 넷째 줄과, 셋째 줄은 다섯째 줄과 결과가 같습니다.</p>
 <div class="box more">
 <p><strong>10장부터는 JPA가 JOIN을 대신 씁니다.</strong> 10장 08절에서 <code>Comment</code>가 <code>@ManyToOne</code>으로 <code>Post</code>를 가리키면, JPA는 이 절의 <code>post_id</code> 외래 키를 만들고 필요할 때 <code>JOIN</code>이 들어간 SQL을 보냅니다. IntelliJ Run 창에 찍히는 <code>from comments c1_0 where c1_0.post_id=?</code>의 <code>c1_0</code>도 JPA가 붙인 <strong>별명</strong>입니다. 직접 쓰지 않더라도 찍힌 SQL을 읽을 수 있어야 느린 곳과 틀린 곳을 찾습니다. 목록을 읽을 때 SQL이 여러 번 나가는 문제(N+1)와 JOIN으로 한 번에 읽는 법은 19장에서 다룹니다.</p>
 </div>
@@ -1098,13 +1157,18 @@ const sql = `SELECT id, email FROM injection_demo WHERE email = '${email}'`;
 <td><code>BEGIN</code> 또는 <code>START TRANSACTION</code></td>
 </tr>
 <tr>
-<td><code>SELECT</code> · <code>WHERE</code> · <code>JOIN</code> · <code>GROUP BY</code></td>
+<td><code>FULL JOIN</code> (9-5)</td>
+<td>쓸 수 있다</td>
+<td>없다. <code>LEFT JOIN</code> 결과와 <code>RIGHT JOIN</code> 결과를 <code>UNION</code>으로 합친다</td>
+</tr>
+<tr>
+<td><code>SELECT</code> · <code>WHERE</code> · <code>JOIN</code>(<code>INNER</code> · <code>LEFT</code> · <code>RIGHT</code>) · <code>GROUP BY</code></td>
 <td>이 절 그대로</td>
 <td>같다</td>
 </tr>
 </tbody>
 </table></div>
-<p>출처: <a href="https://www.postgresql.org/docs/current/indexes-intro.html">PostgreSQL 문서 — 11.1. Indexes Introduction</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/example-auto-increment.html">MySQL 8.4 문서 — Using AUTO_INCREMENT</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/string-comparison-functions.html">MySQL 8.4 문서 — String Comparison Functions</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/insert.html">MySQL 8.4 문서 — INSERT Statement</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/commit.html">MySQL 8.4 문서 — START TRANSACTION, COMMIT, and ROLLBACK</a></p>
+<p>출처: <a href="https://www.postgresql.org/docs/current/indexes-intro.html">PostgreSQL 문서 — 11.1. Indexes Introduction</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/example-auto-increment.html">MySQL 8.4 문서 — Using AUTO_INCREMENT</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/string-comparison-functions.html">MySQL 8.4 문서 — String Comparison Functions</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/insert.html">MySQL 8.4 문서 — INSERT Statement</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/commit.html">MySQL 8.4 문서 — START TRANSACTION, COMMIT, and ROLLBACK</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/join.html">MySQL 8.4 문서 — JOIN Clause</a></p>
 <hr />
 <h2>12. 연습 — <code>sql_practice</code>에서 직접 쓰기</h2>
 <p>이 절을 처음부터 따라 한 상태(1번 글 조회수 121, 인덱스 만듦)에서 풉니다. 먼저 스스로 써 보고, 막히면 힌트를 펼칩니다.</p>
@@ -1134,7 +1198,7 @@ const sql = `SELECT id, email FROM injection_demo WHERE email = '${email}'`;
 <li>NULL은 "모른다". <code>= NULL</code>이 아니라 <code>IS NULL</code>로 찾고, <code>&lt;&gt;</code> 조건에서는 NULL 행이 빠진다.</li>
 <li><code>WHERE</code>는 행을, <code>HAVING</code>은 묶음을 거른다. 처리 순서는 <code>FROM</code> → <code>WHERE</code> → <code>GROUP BY</code> → <code>HAVING</code> → <code>SELECT</code> → <code>ORDER BY</code> → <code>LIMIT</code>.</li>
 <li>순서가 필요하면 늘 <code>ORDER BY</code>. <code>LIMIT</code> · <code>OFFSET</code>으로 쪽을 나눈다(11장 04절).</li>
-<li><code>INNER JOIN</code>은 짝이 있는 행만, <code>LEFT JOIN</code>은 왼쪽 표를 모두 남기고 없는 짝은 NULL로 채운다.</li>
+<li><code>INNER JOIN</code>은 짝이 있는 행만, <code>LEFT JOIN</code>은 왼쪽 표를 모두 남기고 없는 짝은 NULL로 채운다. <code>RIGHT JOIN</code>은 그 반대, <code>FULL JOIN</code>은 양쪽을 모두 남긴다.</li>
 <li>함께 바뀌어야 하는 문장은 트랜잭션으로 묶는다. Spring의 <code>@Transactional</code>이 이것을 대신한다(11장 03절).</li>
 <li>인덱스는 책 뒤의 찾아보기다. 읽기는 빨라지고 쓰기는 조금 느려진다.</li>
 <li>서버 코드에서 사용자 값은 SQL에 이어 붙이지 않고 <code>$1</code>로 넘긴다(10절 5). 이어 붙이면 <code>' OR '1'='1</code>로 모든 행이, <code>UNION SELECT</code>로 다른 열까지 새어 나간다(11-2).</li>
