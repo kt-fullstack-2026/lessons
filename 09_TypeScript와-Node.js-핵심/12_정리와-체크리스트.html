@@ -14,7 +14,7 @@
 <li><strong>Express</strong> — 미들웨어(<code>app.use</code>, <code>next()</code>) → 라우터(<code>express.Router()</code>) → 핸들러(<code>req</code> · <code>res</code>). 맨 아래에 404와 에러 처리 미들웨어.</li>
 <li><strong>REST</strong> — 주소는 명사, 메서드는 동사. 200 · 201 · 204 · 400 · 404 · 500. 본문은 JSON, 오류는 <code>{ "message" }</code>.</li>
 <li><strong>SQL</strong> — 모양은 DDL(<code>CREATE TABLE</code>), 행은 DML(<code>INSERT</code> · <code>UPDATE</code> · <code>DELETE</code>), 묻기는 <code>SELECT</code>(<code>WHERE</code> · <code>ORDER BY</code> · <code>LIMIT</code> · <code>GROUP BY</code> · <code>JOIN</code>), 묶기는 트랜잭션(<code>BEGIN</code> · <code>COMMIT</code> · <code>ROLLBACK</code>). 제약 조건과 외래 키는 DB가 지키는 규칙, NULL은 <code>IS NULL</code>로.</li>
-<li><strong>PostgreSQL</strong> — pgAdmin으로 DB · 테이블을 만들고, <code>pg</code>의 <code>Pool</code>로 <code>pool.query("... $1", [값])</code>. 접속 정보는 <code>.env</code>.</li>
+<li><strong>PostgreSQL</strong> — DBeaver로 DB · 테이블을 만들고, <code>pg</code>의 <code>Pool</code>로 <code>pool.query("... $1", [값])</code>. 접속 정보는 <code>.env</code>.</li>
 <li><strong>비동기 패턴</strong> — async 핸들러의 오류는 Express 5가 에러 처리 미들웨어로 넘긴다. 상관없는 기다림은 <code>Promise.all</code>.</li>
 <li><strong>CORS</strong> — 다른 출처의 응답은 서버가 허락해야 브라우저가 읽게 한다. <code>cors({ origin })</code>를 라우터 위에.</li>
 </ul>

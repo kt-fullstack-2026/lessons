@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="Pretendard, 'Malgun Gothic', sans-serif">
+  <defs>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f6feb"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8f45"/></marker>
+  </defs>
+  <rect width="960" height="560" fill="#ffffff"/>
+  <text x="480" y="30" text-anchor="middle" font-size="16" font-weight="800" fill="#1c1c1e">8장 메모장 → 10장 board-api → board_db: 허락은 Spring이, 검사는 브라우저가</text>
+
+  <!-- 위: 연결 구조 -->
+  <rect x="20" y="50" width="250" height="190" rx="12" fill="#eef4ff" stroke="#1f6feb" stroke-width="2"/>
+  <text x="145" y="76" text-anchor="middle" font-size="15" font-weight="800" fill="#1f6feb">브라우저 — React 메모장</text>
+  <text x="145" y="96" text-anchor="middle" font-size="12" fill="#5b6b7b" font-family="Consolas, 'D2Coding', monospace">http://localhost:5173</text>
+  <rect x="40" y="108" width="210" height="118" rx="6" fill="#ffffff" stroke="#1f6feb" stroke-width="1"/>
+  <text x="54" y="130" font-size="13" fill="#1c1c1e" font-family="Consolas, 'D2Coding', monospace">App.jsx</text>
+  <text x="54" y="152" font-size="12" fill="#1c1c1e">처음 열 때 → GET 목록</text>
+  <text x="54" y="172" font-size="12" fill="#1c1c1e">[저장] → POST</text>
+  <text x="54" y="192" font-size="12" fill="#1c1c1e">[삭제] → DELETE</text>
+  <text x="54" y="214" font-size="12" fill="#5b6b7b">나머지 부품은 그대로</text>
+
+  <rect x="350" y="50" width="330" height="190" rx="12" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="515" y="76" text-anchor="middle" font-size="15" font-weight="800" fill="#7c3aed">board-api (Spring)</text>
+  <text x="515" y="96" text-anchor="middle" font-size="12" fill="#5b6b7b" font-family="Consolas, 'D2Coding', monospace">http://localhost:8080/api/posts</text>
+  <rect x="368" y="108" width="294" height="44" rx="6" fill="#ebf8f0" stroke="#1a8f45" stroke-width="2"/>
+  <text x="515" y="128" text-anchor="middle" font-size="13" font-weight="800" fill="#1a8f45">common/WebConfig — 이 절에서 새로 만든다</text>
+  <text x="515" y="145" text-anchor="middle" font-size="12" fill="#1c1c1e">5173 화면에 GET · POST · PUT · DELETE 허락</text>
+  <rect x="368" y="162" width="294" height="62" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+  <text x="515" y="184" text-anchor="middle" font-size="12" fill="#1c1c1e">PostController → PostService → PostRepository</text>
+  <text x="515" y="206" text-anchor="middle" font-size="12" fill="#5b6b7b">07절 · 10절 코드 그대로 (고치지 않는다)</text>
+
+  <rect x="760" y="50" width="180" height="190" rx="12" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="850" y="76" text-anchor="middle" font-size="15" font-weight="800" fill="#7c3aed">PostgreSQL</text>
+  <text x="850" y="96" text-anchor="middle" font-size="12" fill="#5b6b7b" font-family="Consolas, 'D2Coding', monospace">board_db.posts</text>
+  <text x="850" y="140" text-anchor="middle" font-size="12" fill="#1c1c1e">메모 = 글 한 줄</text>
+  <text x="850" y="162" text-anchor="middle" font-size="12" fill="#1c1c1e">새로고침해도 남는다</text>
+
+  <line x1="272" y1="125" x2="346" y2="125" stroke="#1f6feb" stroke-width="2" marker-end="url(#b)"/>
+  <text x="309" y="116" text-anchor="middle" font-size="12" fill="#1f6feb">요청</text>
+  <line x1="346" y1="190" x2="272" y2="190" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#o)"/>
+  <text x="309" y="210" text-anchor="middle" font-size="12" fill="#c2410c">JSON</text>
+  <line x1="682" y1="125" x2="756" y2="125" stroke="#1f6feb" stroke-width="2" marker-end="url(#b)"/>
+  <text x="719" y="116" text-anchor="middle" font-size="12" fill="#1f6feb">SQL</text>
+  <line x1="756" y1="190" x2="682" y2="190" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#o)"/>
+
+  <rect x="20" y="250" width="920" height="30" rx="6" fill="#f3f4f6"/>
+  <text x="480" y="270" text-anchor="middle" font-size="13" fill="#1c1c1e">메모 모양 <tspan font-family="Consolas, 'D2Coding', monospace">{ id, title, content, createdAt }</tspan> = 07절 <tspan font-family="Consolas, 'D2Coding', monospace">PostResponse</tspan> 모양. 이름이 같아서 화면 부품을 고치지 않는다</text>
+
+  <!-- 아래: 세 장면 -->
+  <text x="20" y="306" font-size="15" font-weight="800" fill="#1c1c1e">이 절에서 만나는 세 장면</text>
+
+  <rect x="20" y="318" width="920" height="70" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+  <text x="36" y="342" font-size="15" font-weight="800" fill="#c2410c">① WebConfig가 없을 때 (3)</text>
+  <text x="36" y="364" font-size="13" fill="#1c1c1e">GET 목록 → Spring은 200과 JSON을 보냈지만 허락 헤더가 없다 → 브라우저가 응답을 버린다</text>
+  <text x="36" y="380" font-size="12" fill="#5b6b7b">Run 창: select SQL이 찍힌다 · 화면: 메모를 불러오지 못했습니다. (Failed to fetch)</text>
+
+  <rect x="20" y="396" width="920" height="70" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+  <text x="36" y="420" font-size="15" font-weight="800" fill="#c2410c">② allowedOrigins만 적었을 때 (4 · 5)</text>
+  <text x="36" y="442" font-size="13" fill="#1c1c1e">목록 · 저장은 된다. [삭제]는 예비 요청(OPTIONS)에서 403 Invalid CORS request → DELETE를 보내지도 않는다</text>
+  <text x="36" y="458" font-size="12" fill="#5b6b7b">Run 창: 아무것도 없다 · 화면: 메모를 지우지 못했습니다. (Failed to fetch)</text>
+
+  <rect x="20" y="474" width="920" height="70" rx="10" fill="#ebf8f0" stroke="#1a8f45" stroke-width="2"/>
+  <text x="36" y="498" font-size="15" font-weight="800" fill="#1a8f45">③ allowedMethods("GET", "POST", "PUT", "DELETE")까지 적었을 때 (5)</text>
+  <text x="36" y="520" font-size="13" fill="#1c1c1e">예비 요청 200 → DELETE 204. 목록 · 저장 · 삭제가 모두 되고, 새로고침해도 메모가 남는다</text>
+  <text x="36" y="536" font-size="12" fill="#5b6b7b">Run 창: delete from posts where id=? 가 찍힌다</text>
+</svg>

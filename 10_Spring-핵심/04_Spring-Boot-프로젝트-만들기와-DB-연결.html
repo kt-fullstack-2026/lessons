@@ -5,8 +5,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
 <link rel="stylesheet" href="../assets/style.css">
 </head><body data-prev="03_Java-핵심-요약.html" data-next="05_IoC-컨테이너와-의존성-주입.html">
-<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">10장 · Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</span><span class="meta">4 / 10</span><span class="nav-btns"><a class="btn" href="03_Java-핵심-요약.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="05_IoC-컨테이너와-의존성-주입.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>10장 · Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</b><a class="" href="01_이-장에서-배우는-것.html">같은 게시판 API를 Java와 Spring으로 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_Java-핵심-요약.html">Java 핵심 요약 — JavaScript와 비교하며</a><a class="cur" href="04_Spring-Boot-프로젝트-만들기와-DB-연결.html">Spring Boot 프로젝트 만들기와 PostgreSQL 연결</a><a class="" href="05_IoC-컨테이너와-의존성-주입.html">IoC 컨테이너와 의존성 주입 — new는 Spring이 한다</a><a class="" href="06_요청-흐름과-계층-Entity와-DTO.html">요청 흐름과 계층 — Controller · Service · Repository, Entity와 DTO</a><a class="" href="07_따라하기-게시판-CRUD-API.html">따라하기 — 게시판 CRUD API</a><a class="" href="08_응용-구현-댓글-기능.html">응용 구현 — 댓글 기능을 같은 구조로 붙이기</a><a class="" href="09_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="10_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수</a></div><div class="md"><p class="chapter-name">10장. Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</p><h1>Spring Boot 프로젝트 만들기와 PostgreSQL 연결</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 20분</span><span><b>개념 지도</b>04 프로젝트</span></div><h2>한 줄 요약</h2>
-<p><strong>start.spring.io</strong>에서 이 과정의 기준인 <strong>Spring Boot 4.1.x</strong>로 프로젝트 기본 틀을 내려받아 IntelliJ로 엽니다. pgAdmin으로 만든 <code>board_db</code>에 연결하는 설정을 <code>application.properties</code>에 적습니다. 비밀번호는 9장처럼 <strong><code>.env</code></strong> 파일에 둡니다. ▶ 버튼을 눌러 로그에 <code>Tomcat started on port 8080</code>이 나오면 서버가 켜진 것입니다.</p>
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">10장 · Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</span><span class="meta">4 / 11</span><span class="nav-btns"><a class="btn" href="03_Java-핵심-요약.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="05_IoC-컨테이너와-의존성-주입.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>10장 · Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</b><a class="" href="01_이-장에서-배우는-것.html">같은 게시판 API를 Java와 Spring으로 만든다</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_Java-핵심-요약.html">Java 핵심 요약 — JavaScript와 비교하며</a><a class="cur" href="04_Spring-Boot-프로젝트-만들기와-DB-연결.html">Spring Boot 프로젝트 만들기와 PostgreSQL 연결</a><a class="" href="05_IoC-컨테이너와-의존성-주입.html">IoC 컨테이너와 의존성 주입 — new는 Spring이 한다</a><a class="" href="06_요청-흐름과-계층-Entity와-DTO.html">요청 흐름과 계층 — Controller · Service · Repository, Entity와 DTO</a><a class="" href="07_따라하기-게시판-CRUD-API.html">따라하기 — 게시판 CRUD API</a><a class="" href="08_응용-구현-댓글-기능.html">응용 구현 — 댓글 기능을 같은 구조로 붙이기</a><a class="" href="09_정리와-체크리스트.html">정리와 체크리스트</a><a class="" href="10_실습문제와-힌트.html">실습문제와 힌트 — 기본 · 필수</a><a class="" href="11_따라하기-메모장을-Spring에-연결하기.html">따라하기 — 메모장을 Spring에 연결하기 (CORS 첫 만남)</a></div><div class="md"><p class="chapter-name">10장. Spring 핵심 — Java 핵심 요약, 요청 흐름과 게시판 CRUD</p><h1>Spring Boot 프로젝트 만들기와 PostgreSQL 연결</h1><div class="lesson-meta"><span>1단계 핵심</span><span><b>시간</b>1시간 20분</span><span><b>개념 지도</b>04 프로젝트</span></div><h2>한 줄 요약</h2>
+<p><strong>start.spring.io</strong>에서 이 과정의 기준인 <strong>Spring Boot 4.1.x</strong>로 프로젝트 기본 틀을 내려받아 IntelliJ로 엽니다. DBeaver로 만든 <code>board_db</code>에 연결하는 설정을 <code>application.properties</code>에 적습니다. 비밀번호는 9장처럼 <strong><code>.env</code></strong> 파일에 둡니다. ▶ 버튼을 눌러 로그에 <code>Tomcat started on port 8080</code>이 나오면 서버가 켜진 것입니다.</p>
 <blockquote>
 <p>9장에서 <code>npm init</code> → <code>npm install express pg</code> → <code>.env</code> → <code>npm run dev</code>로 하던 일을, 이 절에서는 start.spring.io → Gradle → <code>.env</code> · <code>application.properties</code> → ▶ 버튼으로 합니다.</p>
 </blockquote>
@@ -294,13 +294,13 @@ public class BoardApiApplication {
 </table></div>
 <p><strong>이 파일은 고치지 않습니다.</strong> 03절과 같은 <code>main</code> 메서드가 있으니 ▶ 버튼으로 실행합니다.</p>
 <hr />
-<h2>5. pgAdmin에서 <code>board_db</code> 만들기</h2>
+<h2>5. DBeaver에서 <code>board_db</code> 만들기</h2>
 <p>9장 10절 3-1과 같은 순서입니다.</p>
 <ol>
-<li>시작 메뉴에서 <strong>pgAdmin 4</strong>를 엽니다.</li>
-<li>왼쪽 <strong>Object Explorer</strong>에서 <strong>Servers → PostgreSQL</strong>을 누르고, 비밀번호를 넣습니다.</li>
-<li><strong>Databases</strong>를 오른쪽 클릭 → <strong>Create → Database...</strong>를 고릅니다.</li>
-<li><strong>Database</strong> 칸에 <code>board_db</code>를 쓰고 <strong>Save</strong>를 누릅니다.</li>
+<li>시작 메뉴에서 <strong>DBeaver</strong>를 엽니다.</li>
+<li>왼쪽 <strong>Connections</strong>에서 <strong>PostgreSQL 17 → Databases → <code>postgres</code></strong>를 오른쪽 클릭 → <strong>SQL Editor → New SQL script</strong>를 고릅니다(<code>Ctrl + ]</code>).</li>
+<li><code>CREATE DATABASE board_db;</code>를 쓰고 <code>Ctrl + Enter</code>로 실행합니다.</li>
+<li>왼쪽 <strong>Databases</strong>를 고르고 <code>F5</code>(새로고침)를 누르면 <code>board_db</code>가 보입니다.</li>
 </ol>
 <p><strong>테이블은 만들지 않습니다.</strong> 9장에서는 <code>CREATE TABLE</code>을 직접 실행했지만, 이 장에서는 07절에서 Entity 클래스를 만들면 Spring이 테이블을 만들어 줍니다.</p>
 <hr />
@@ -486,7 +486,7 @@ No static resource .
 </tr>
 <tr>
 <td><code>FATAL: database "board_db" does not exist</code></td>
-<td>pgAdmin에서 DB를 안 만들었거나 이름이 다르다</td>
+<td>DBeaver에서 DB를 안 만들었거나 이름이 다르다</td>
 <td>5를 다시 한다</td>
 </tr>
 <tr>

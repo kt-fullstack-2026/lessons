@@ -79,7 +79,7 @@
   <text x="518" y="417" font-size="12" fill="#1c1c1e">React 시작하기</text><text x="680" y="417" font-size="12" fill="#1c1c1e">예제가 좋아요</text>
   <line x1="506" y1="424" x2="924" y2="424" stroke="#d0d7de"/>
   <rect x="507" y="425" width="416" height="22" fill="#fff7ed"/>
-  <text x="518" y="441" font-size="12" fill="#1c1c1e">useState 정리</text><text x="680" y="441" font-family="Consolas, 'D2Coding', monospace" font-size="12" font-weight="700" fill="#c2410c">[null]</text>
+  <text x="518" y="441" font-size="12" fill="#1c1c1e">useState 정리</text><text x="680" y="441" font-family="Consolas, 'D2Coding', monospace" font-size="12" font-weight="700" fill="#c2410c">[NULL]</text>
   <line x1="506" y1="448" x2="924" y2="448" stroke="#d0d7de"/>
   <text x="518" y="465" font-size="12" fill="#1c1c1e">Express 첫 서버</text><text x="680" y="465" font-size="12" fill="#1c1c1e">포트가 3000번 맞나요?</text>
   <line x1="506" y1="472" x2="924" y2="472" stroke="#d0d7de"/>
@@ -90,10 +90,10 @@
   <text x="518" y="537" font-size="12" fill="#1c1c1e">SQL 기초</text><text x="680" y="537" font-size="12" fill="#1c1c1e">다음 글 기대해요</text>
   <line x1="506" y1="544" x2="924" y2="544" stroke="#d0d7de"/>
   <rect x="507" y="545" width="416" height="22" fill="#fff7ed"/>
-  <text x="518" y="561" font-size="12" fill="#1c1c1e">JOIN 이해하기</text><text x="680" y="561" font-family="Consolas, 'D2Coding', monospace" font-size="12" font-weight="700" fill="#c2410c">[null]</text>
+  <text x="518" y="561" font-size="12" fill="#1c1c1e">JOIN 이해하기</text><text x="680" y="561" font-family="Consolas, 'D2Coding', monospace" font-size="12" font-weight="700" fill="#c2410c">[NULL]</text>
   <line x1="506" y1="568" x2="924" y2="568" stroke="#d0d7de"/>
   <rect x="507" y="569" width="416" height="22" fill="#fff7ed"/>
-  <text x="518" y="585" font-size="12" fill="#1c1c1e">첫 회고</text><text x="680" y="585" font-family="Consolas, 'D2Coding', monospace" font-size="12" font-weight="700" fill="#c2410c">[null]</text>
+  <text x="518" y="585" font-size="12" fill="#1c1c1e">첫 회고</text><text x="680" y="585" font-family="Consolas, 'D2Coding', monospace" font-size="12" font-weight="700" fill="#c2410c">[NULL]</text>
   <line x1="670" y1="352" x2="670" y2="592" stroke="#d0d7de"/>
   <text x="506" y="616" font-size="12" font-weight="700" fill="#c2410c">9행 = 댓글 6 + 댓글 없는 글 3</text>
 </svg>
