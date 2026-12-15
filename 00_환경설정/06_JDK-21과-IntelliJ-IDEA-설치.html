@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&display=swap">
 <link rel="stylesheet" href="../assets/style.css">
 </head><body data-prev="05_Node.js-24-LTS-설치와-확인.html" data-next="07_Docker-Desktop-설치와-hello-world.html">
-<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">0장 · 환경설정 — 과정 전체 개발 도구 설치</span><span class="meta">6 / 9</span><span class="nav-btns"><a class="btn" href="05_Node.js-24-LTS-설치와-확인.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="07_Docker-Desktop-설치와-hello-world.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>0장 · 환경설정 — 과정 전체 개발 도구 설치</b><a class="" href="01_이-장에서-배우는-것.html">도구는 한 번에 다 설치하지 않고, 쓰기 직전에 하나씩</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_설치-전-확인.html">설치 전 확인 — 확장자, 작업 폴더</a><a class="" href="04_VS-Code와-확장.html">VS Code와 확장 설치</a><a class="" href="05_Node.js-24-LTS-설치와-확인.html">Node.js 24 LTS 설치와 node -v · npm -v 확인</a><a class="cur" href="06_JDK-21과-IntelliJ-IDEA-설치.html">JDK 21(Eclipse Temurin)과 IntelliJ IDEA 설치</a><a class="" href="07_Docker-Desktop-설치와-hello-world.html">Docker Desktop(WSL 2) 설치와 docker run hello-world 확인</a><a class="" href="08_PostgreSQL-17-설치와-pgAdmin.html">PostgreSQL 17 설치판과 pgAdmin 4</a><a class="" href="09_정리와-실습-설치-확인-체크리스트.html">정리와 실습 — 설치 확인 체크리스트</a></div><div class="md"><p class="chapter-name">0장. 환경설정 — 과정 전체 개발 도구 설치</p><h1>JDK 21(Eclipse Temurin)과 IntelliJ IDEA 설치</h1><div class="lesson-meta"><span>준비</span><span><b>시간</b>40분</span><span><b>개념 지도</b>06 JDK · IntelliJ</span></div><h2>한 줄 요약</h2>
+<div class="topbar"><a class="home" href="../index.html">풀스택 개발 과정</a><span class="ch">0장 · 환경설정 — 과정 전체 개발 도구 설치</span><span class="meta">6 / 9</span><span class="nav-btns"><a class="btn" href="05_Node.js-24-LTS-설치와-확인.html">← 이전</a><a class="btn" href="../index.html">목차</a><a class="btn" href="07_Docker-Desktop-설치와-hello-world.html">다음 →</a></span><span class="brand">Fullstack Lab</span></div><div class="wrap"><div class="content"><div class="chip-nav"><b>0장 · 환경설정 — 과정 전체 개발 도구 설치</b><a class="" href="01_이-장에서-배우는-것.html">도구는 한 번에 다 설치하지 않고, 쓰기 직전에 하나씩</a><a class="" href="02_용어-정리.html">용어 정리</a><a class="" href="03_설치-전-확인.html">설치 전 확인 — 확장자, 작업 폴더</a><a class="" href="04_VS-Code와-확장.html">VS Code와 확장 설치</a><a class="" href="05_Node.js-24-LTS-설치와-확인.html">Node.js 24 LTS 설치와 node -v · npm -v 확인</a><a class="cur" href="06_JDK-21과-IntelliJ-IDEA-설치.html">JDK 21(Eclipse Temurin)과 IntelliJ IDEA 설치</a><a class="" href="07_Docker-Desktop-설치와-hello-world.html">Docker Desktop(WSL 2) 설치와 docker run hello-world 확인</a><a class="" href="08_PostgreSQL-17-설치와-DBeaver.html">PostgreSQL 17 설치판과 DBeaver</a><a class="" href="09_정리와-실습-설치-확인-체크리스트.html">정리와 실습 — 설치 확인 체크리스트</a></div><div class="md"><p class="chapter-name">0장. 환경설정 — 과정 전체 개발 도구 설치</p><h1>JDK 21(Eclipse Temurin)과 IntelliJ IDEA 설치</h1><div class="lesson-meta"><span>준비</span><span><b>시간</b>40분</span><span><b>개념 지도</b>06 JDK · IntelliJ</span></div><h2>한 줄 요약</h2>
 <p>10장부터 Spring 서버를 Java로 만듭니다. Java 코드를 실행하려면 <strong>JDK</strong>가, 편하게 쓰고 실행하려면 <strong>IntelliJ IDEA</strong>가 필요합니다. JDK는 무료 배포판인 <strong>Eclipse Temurin 21</strong>(LTS)을 설치하고, 설치 중 <strong><code>JAVA_HOME</code> 설정</strong> 칸 하나를 켭니다. IntelliJ IDEA는 2025.3부터 무료판과 유료판이 <strong>하나의 프로그램</strong>으로 합쳐졌습니다. 그대로 설치하면 이 과정에 필요한 기능은 모두 무료로 씁니다. 마지막으로 IntelliJ가 JDK 21을 알아보는지 확인합니다.</p>
 <blockquote>
 <p><strong>설치 시점: 10장 직전.</strong></p>
@@ -153,7 +153,7 @@ OpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode,
 </tr>
 <tr>
 <td>DB 표 안의 데이터 보기 · SQL 실행</td>
-<td>구독이 필요하다. 이 과정은 <strong>pgAdmin</strong>(08절)으로 한다</td>
+<td>구독이 필요하다. 이 과정은 <strong>DBeaver</strong>(08절)로 한다</td>
 </tr>
 </tbody>
 </table></div>
@@ -241,7 +241,7 @@ OpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode,
 <ul>
 <li>JDK는 adoptium.net에서 <strong>Temurin 21, Windows x64, JDK, <code>.msi</code></strong>를 받는다. 설치 중 <strong>Set JAVA_HOME variable</strong>만 켠다(기본은 꺼져 있다).</li>
 <li>새 터미널에서 <code>java -version</code>이 <code>"21.</code> · <code>Temurin</code>을, <code>$env:JAVA_HOME</code>이 JDK 경로를 보여 주면 된다.</li>
-<li>IntelliJ IDEA는 2025.3부터 하나로 합쳐졌다. 구독 없이 이 과정에 필요한 기능을 쓰고, HTTP Client는 VS Code REST Client로, DB 데이터 보기는 pgAdmin으로 대신한다.</li>
+<li>IntelliJ IDEA는 2025.3부터 하나로 합쳐졌다. 구독 없이 이 과정에 필요한 기능을 쓰고, HTTP Client는 VS Code REST Client로, DB 데이터 보기는 DBeaver로 대신한다.</li>
 <li>설치 옵션은 "Open Folder as Project"만 켠다.</li>
 <li>New Project의 JDK 목록에 21이 보이는지 확인한다. 없으면 Add JDK from disk.</li>
 </ul></div></div><div class="pager"><a class="prv" href="05_Node.js-24-LTS-설치와-확인.html"><span class="lbl">← 이전 절</span>Node.js 24 LTS 설치와 node -v · npm -v 확인</a><a class="nxt" href="07_Docker-Desktop-설치와-hello-world.html"><span class="lbl">다음 절 →</span>Docker Desktop(WSL 2) 설치와 docker run hello-world 확인</a></div><footer class="foot"><b>Fullstack Lab</b></footer></div><script src="../assets/app.js"></script></body></html>

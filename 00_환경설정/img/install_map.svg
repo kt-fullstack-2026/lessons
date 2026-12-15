@@ -31,7 +31,7 @@
     <text x="450" y="72" text-anchor="middle" font-weight="700" fill="#7c3aed">9장 전</text>
     <rect x="370" y="118" width="160" height="96" rx="8" fill="#f3efff" stroke="#7c3aed"/>
     <text x="450" y="142" text-anchor="middle" font-weight="700" fill="#111827">08 PostgreSQL 17</text>
-    <text x="450" y="162" text-anchor="middle" font-weight="700" fill="#111827">+ pgAdmin 4</text>
+    <text x="450" y="162" text-anchor="middle" font-weight="700" fill="#111827">+ DBeaver</text>
     <text x="450" y="204" text-anchor="middle" font-size="12" fill="#6b7280">9~13장 DB (설치판)</text>
 
     <!-- step 4 -->
@@ -82,7 +82,7 @@
     <text x="677" y="302" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3aed">DB</text>
     <text x="616" y="326" fill="#111827">PostgreSQL 17</text>
     <text x="616" y="344" fill="#374151">(설치판, 5432번)</text>
-    <text x="616" y="370" fill="#111827">pgAdmin 4</text>
+    <text x="616" y="370" fill="#111827">DBeaver</text>
     <text x="616" y="388" fill="#374151">표를 눈으로 본다</text>
 
     <rect x="772" y="280" width="152" height="140" rx="8" fill="#ffffff" stroke="#1a8f45" stroke-dasharray="6 4"/>
